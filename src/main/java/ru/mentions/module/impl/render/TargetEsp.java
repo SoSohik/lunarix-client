@@ -1871,7 +1871,7 @@ public class TargetEsp extends Module implements ModulePreview {
       if (alphaPC <= 0.001F) return;
 
       double t = animSeconds(now, speed);
-      double duration = 1500.0 / Math.max(0.2, (double)speed);
+      double duration = 1600.0 / Math.max(0.2, (double)speed);
       double elapsed = (double)now % duration;
       boolean down = elapsed > duration / 2.0;
       double raw = elapsed / (duration / 2.0);
@@ -1879,116 +1879,163 @@ public class TargetEsp extends Module implements ModulePreview {
       // Smooth sine/hermite easing
       double progress = raw < 0.5 ? 2.0 * raw * raw : 1.0 - Math.pow(-2.0 * raw + 2.0, 2.0) / 2.0;
 
-      float yBase = (float)progress * Math.max(0.2F, height - 0.15F);
+      float scanBaseY = (float)progress * Math.max(0.1F, height - 0.12F);
       float direction = down ? -1.0F : 1.0F;
-      float scanHeight = Math.max(0.14F, height * 0.22F);
-      float yTop = yBase + direction * scanHeight;
-
-      // Exact player body box dimensions: width ~0.65-0.75, height ~height
-      float hw = 0.38F; // half-width
-      float hd = 0.38F; // half-depth
+      float scanHeight = Math.max(0.22F, height * 0.28F);
+      float scanTrailY = scanBaseY + direction * scanHeight;
 
       class_2960 glowTex = visualTexture("glow.png");
-      class_4588 buffer = immediate.method_73477(ROMB_ESP.apply(glowTex));
+      class_4588 glowBuffer = immediate.method_73477(ROMB_ESP.apply(glowTex));
+      class_4588 lineBuffer = immediate.method_73477(RING_LINE_LAYER);
 
       matrices.method_22903();
       matrices.method_22904(tx, ty, tz);
       Matrix4f matrix = matrices.method_23760().method_23761();
 
-      int ringAlpha = (int)(Math.min(255.0F, 225.0F * glowMultiplier * alphaPC));
-      int trailAlpha = (int)(Math.min(255.0F, 70.0F * glowMultiplier * alphaPC));
+      int segs = 48; // Smooth anatomical skin contour resolution
+      int baseAlpha = (int)(Math.min(255.0F, 235.0F * glowMultiplier * alphaPC));
+      int trailAlpha = (int)(Math.min(255.0F, 25.0F * glowMultiplier * alphaPC));
+      int lineAlpha = (int)(Math.min(255.0F, 255.0F * glowMultiplier * alphaPC));
 
-      // 1. Futuristic 4-sided scanning laser beam curtain wrapping the player's rectangular body
-      float[][] corners = new float[][]{
-         {-hw, -hd},
-         { hw, -hd},
-         { hw,  hd},
-         {-hw,  hd}
-      };
+      // Calculate deformed perimeter around the player skin at given height y
+      // Simulates organic skin distortion, plasma bending and wave contouring (like shader esp flame fbm)
+      float[] xBase = new float[segs + 1];
+      float[] zBase = new float[segs + 1];
+      float[] xTrail = new float[segs + 1];
+      float[] zTrail = new float[segs + 1];
 
-      for (int i = 0; i < 4; i++) {
-         float x0 = corners[i][0];
-         float z0 = corners[i][1];
-         float x1 = corners[(i + 1) % 4][0];
-         float z1 = corners[(i + 1) % 4][1];
+      for (int i = 0; i <= segs; i++) {
+         double angle = (double)i * (Math.PI * 2.0 / (double)segs);
+         double cosA = Math.cos(angle);
+         double sinA = Math.sin(angle);
 
-         int c0 = ColorUtil.fade((int)(i * 45 + t * 140.0));
-         int c1 = ColorUtil.fade((int)((i + 1) * 45 + t * 140.0));
+         // 1. Skin-hugging anatomical radius at scanBaseY
+         float normY0 = Math.max(0.0F, Math.min(1.0F, scanBaseY / Math.max(0.1F, height)));
+         float bodyR0 = getBodySkinRadius(normY0, cosA, sinA);
+         // Dynamic organic curving / wave distortion (sine + harmonic flame warp)
+         float warp0 = (float)(
+            Math.sin(angle * 4.0 + t * 4.5 + scanBaseY * 6.0) * 0.045
+            + Math.cos(angle * 6.0 - t * 3.2 + scanBaseY * 4.0) * 0.025
+            + Math.sin(angle * 2.0 + t * 2.0) * 0.03
+         );
+         float r0 = Math.max(0.12F, bodyR0 + warp0);
+         xBase[i] = (float)(cosA * (double)r0);
+         zBase[i] = (float)(sinA * (double)r0);
 
-         int c0Base = ColorUtil.replAlpha(c0, ringAlpha);
-         int c1Base = ColorUtil.replAlpha(c1, ringAlpha);
+         // 2. Skin-hugging anatomical radius at scanTrailY
+         float normY1 = Math.max(0.0F, Math.min(1.0F, scanTrailY / Math.max(0.1F, height)));
+         float bodyR1 = getBodySkinRadius(normY1, cosA, sinA);
+         float warp1 = (float)(
+            Math.sin(angle * 4.0 + t * 4.5 + scanTrailY * 6.0) * 0.045
+            + Math.cos(angle * 6.0 - t * 3.2 + scanTrailY * 4.0) * 0.025
+            + Math.sin(angle * 2.0 + t * 2.0) * 0.03
+         );
+         float r1 = Math.max(0.12F, bodyR1 + warp1);
+         xTrail[i] = (float)(cosA * (double)r1);
+         zTrail[i] = (float)(sinA * (double)r1);
+      }
+
+      // A. Curved, skin-hugging scan beam curtain (double-sided with flame distortion)
+      for (int i = 0; i < segs; i++) {
+         float xb0 = xBase[i];
+         float zb0 = zBase[i];
+         float xb1 = xBase[i + 1];
+         float zb1 = zBase[i + 1];
+
+         float xt0 = xTrail[i];
+         float zt0 = zTrail[i];
+         float xt1 = xTrail[i + 1];
+         float zt1 = zTrail[i + 1];
+
+         double angle0 = (double)i * (Math.PI * 2.0 / (double)segs);
+         double angle1 = (double)(i + 1) * (Math.PI * 2.0 / (double)segs);
+
+         int c0 = ColorUtil.fade((int)(angle0 * 60.0 + t * 160.0));
+         int c1 = ColorUtil.fade((int)(angle1 * 60.0 + t * 160.0));
+
+         int c0Base = ColorUtil.replAlpha(c0, baseAlpha);
+         int c1Base = ColorUtil.replAlpha(c1, baseAlpha);
          int c0Top = ColorUtil.replAlpha(c0, trailAlpha);
          int c1Top = ColorUtil.replAlpha(c1, trailAlpha);
 
-         // Outer wall
-         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         // Outer ribbon face
+         glowBuffer.method_22918(matrix, xb0, scanBaseY, zb0).method_39415(c0Base).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         glowBuffer.method_22918(matrix, xb1, scanBaseY, zb1).method_39415(c1Base).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         glowBuffer.method_22918(matrix, xt1, scanTrailY, zt1).method_39415(c1Top).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         glowBuffer.method_22918(matrix, xt0, scanTrailY, zt0).method_39415(c0Top).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
 
-         // Inner wall
-         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         // Inner ribbon face
+         glowBuffer.method_22918(matrix, xt0, scanTrailY, zt0).method_39415(c0Top).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         glowBuffer.method_22918(matrix, xt1, scanTrailY, zt1).method_39415(c1Top).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         glowBuffer.method_22918(matrix, xb1, scanBaseY, zb1).method_39415(c1Base).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         glowBuffer.method_22918(matrix, xb0, scanBaseY, zb0).method_39415(c0Base).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+
+         // Sharp crisp contour laser lines tracing the distorted skin perimeter at scanBaseY
+         int cLine0 = ColorUtil.replAlpha(c0, lineAlpha);
+         int cLine1 = ColorUtil.replAlpha(c1, lineAlpha);
+         lineBuffer.method_22918(matrix, xb0, scanBaseY, zb0).method_39415(cLine0);
+         lineBuffer.method_22918(matrix, xb1, scanBaseY, zb1).method_39415(cLine1);
       }
 
-      // 2. Glowing rectangular scan slice filling at yBase
-      int planeColor = ColorUtil.fade((int)(t * 140.0));
-      int planeAlpha = (int)(Math.min(255.0F, 85.0F * glowMultiplier * alphaPC));
-      int cPlane = ColorUtil.replAlpha(planeColor, planeAlpha);
+      // B. Secondary distorted contour ring (slightly above / below for rich volumetric neon body hugging)
+      float subOffset = direction * 0.04F;
+      for (int i = 0; i < segs; i++) {
+         float xb0 = xBase[i] * 1.04F;
+         float zb0 = zBase[i] * 1.04F;
+         float xb1 = xBase[i + 1] * 1.04F;
+         float zb1 = zBase[i + 1] * 1.04F;
+         int c0 = ColorUtil.fade((int)((double)i * 60.0 + t * 160.0 + 90.0));
+         int cLine = ColorUtil.replAlpha(c0, (int)(lineAlpha * 0.65F));
+         lineBuffer.method_22918(matrix, xb0, scanBaseY + subOffset, zb0).method_39415(cLine);
+         lineBuffer.method_22918(matrix, xb1, scanBaseY + subOffset, zb1).method_39415(cLine);
+      }
 
-      buffer.method_22918(matrix, -hw, yBase, -hd).method_39415(cPlane).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-      buffer.method_22918(matrix,  hw, yBase, -hd).method_39415(cPlane).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-      buffer.method_22918(matrix,  hw, yBase,  hd).method_39415(cPlane).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-      buffer.method_22918(matrix, -hw, yBase,  hd).method_39415(cPlane).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+      // C. Cross-section skin fill slice (fades from center to distorted skin edge)
+      int centerColor = ColorUtil.fade((int)(t * 160.0));
+      int cCenter = ColorUtil.replAlpha(centerColor, (int)(Math.min(255.0F, 110.0F * glowMultiplier * alphaPC)));
+      for (int i = 0; i < segs; i++) {
+         int cEdge0 = ColorUtil.replAlpha(ColorUtil.fade((int)((double)i * 60.0 + t * 160.0)), baseAlpha);
+         int cEdge1 = ColorUtil.replAlpha(ColorUtil.fade((int)((double)(i + 1) * 60.0 + t * 160.0)), baseAlpha);
 
-      buffer.method_22918(matrix, -hw, yBase,  hd).method_39415(cPlane).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
-      buffer.method_22918(matrix,  hw, yBase,  hd).method_39415(cPlane).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
-      buffer.method_22918(matrix,  hw, yBase, -hd).method_39415(cPlane).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
-      buffer.method_22918(matrix, -hw, yBase, -hd).method_39415(cPlane).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
+         // Top and bottom cap for the scan plane
+         glowBuffer.method_22918(matrix, 0.0F, scanBaseY, 0.0F).method_39415(cCenter).method_22913(0.5F, 0.5F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         glowBuffer.method_22918(matrix, xBase[i], scanBaseY, zBase[i]).method_39415(cEdge0).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         glowBuffer.method_22918(matrix, xBase[i + 1], scanBaseY, zBase[i + 1]).method_39415(cEdge1).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         glowBuffer.method_22918(matrix, 0.0F, scanBaseY, 0.0F).method_39415(cCenter).method_22913(0.5F, 0.5F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
 
-      // 3. Sci-fi high-tech corner brackets around the entity frame
-      float bracketLen = 0.14F;
-      float bracketThick = 0.02F * glowMultiplier;
-      int bracketAlpha = (int)(Math.min(255.0F, 255.0F * glowMultiplier * alphaPC));
-      int cBracket = ColorUtil.replAlpha(planeColor, bracketAlpha);
-
-      // 4 corners: (-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd)
-      float[][] bDirs = new float[][]{
-         { 1.0F,  0.0F,  0.0F,  1.0F},
-         {-1.0F,  0.0F,  0.0F,  1.0F},
-         {-1.0F,  0.0F,  0.0F, -1.0F},
-         { 1.0F,  0.0F,  0.0F, -1.0F}
-      };
-
-      for (int i = 0; i < 4; i++) {
-         float cx = corners[i][0];
-         float cz = corners[i][1];
-         float dx1 = bDirs[i][0] * bracketLen;
-         float dz1 = bDirs[i][1] * bracketLen;
-         float dx2 = bDirs[i][2] * bracketLen;
-         float dz2 = bDirs[i][3] * bracketLen;
-
-         // Arm 1
-         buffer.method_22918(matrix, cx, yBase - bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, cx + dx1, yBase - bracketThick, cz + dz1).method_39415(cBracket).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, cx + dx1, yBase + bracketThick, cz + dz1).method_39415(cBracket).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, cx, yBase + bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-
-         // Arm 2
-         buffer.method_22918(matrix, cx, yBase - bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, cx + dx2, yBase - bracketThick, cz + dz2).method_39415(cBracket).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, cx + dx2, yBase + bracketThick, cz + dz2).method_39415(cBracket).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, cx, yBase + bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         glowBuffer.method_22918(matrix, 0.0F, scanBaseY, 0.0F).method_39415(cCenter).method_22913(0.5F, 0.5F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
+         glowBuffer.method_22918(matrix, xBase[i + 1], scanBaseY, zBase[i + 1]).method_39415(cEdge1).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
+         glowBuffer.method_22918(matrix, xBase[i], scanBaseY, zBase[i]).method_39415(cEdge0).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
+         glowBuffer.method_22918(matrix, 0.0F, scanBaseY, 0.0F).method_39415(cCenter).method_22913(0.5F, 0.5F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
       }
 
       matrices.method_22909();
 
-      // 4. Centered neon laser glow at scan line height
-      float scanY = (float)(ty + (double)yBase);
-      float bloomSize = hw * 2.8F;
-      int bloomAlpha = (int)(Math.min(255.0F, 150.0F * glowMultiplier * alphaPC));
-      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.45F, 0.0F, glowTex, planeColor, bloomAlpha);
+      // D. Centered neon glow bloom tracking scan position tightly
+      float scanY = (float)(ty + (double)scanBaseY);
+      float bloomSize = 0.85F;
+      int bloomAlpha = (int)(Math.min(255.0F, 160.0F * glowMultiplier * alphaPC));
+      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.45F, 0.0F, glowTex, centerColor, bloomAlpha);
+   }
+
+   /**
+    * Calculates the anatomical Minecraft player model radius at a given normalized height [0..1]
+    * taking into account body proportions (legs, torso & arms, head) and torso oblongness.
+    */
+   private static float getBodySkinRadius(float normY, double cosA, double sinA) {
+      float baseR;
+      if (normY > 0.82F) {
+         // Head: approximately round or slightly square, radius ~0.24-0.26
+         baseR = 0.25F;
+      } else if (normY > 0.40F) {
+         // Torso and arms: wider on X/Z axis, radius ~0.34 to 0.40
+         // Minecraft player torso + arms width is 8+4+4 = 16 pixels wide, 4 pixels deep (wider along X than Z)
+         double oblong = Math.abs(cosA) * 0.10 + Math.abs(sinA) * 0.04;
+         baseR = (float)(0.30 + oblong);
+      } else {
+         // Legs: radius ~0.24 to 0.28
+         baseR = 0.26F;
+      }
+      return baseR;
    }
 }

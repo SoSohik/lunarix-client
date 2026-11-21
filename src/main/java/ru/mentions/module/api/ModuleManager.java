@@ -110,6 +110,7 @@ import ru.mentions.module.impl.render.SpinBot;
 import ru.mentions.module.impl.render.Structures;
 import ru.mentions.module.impl.render.Svetoch;
 import ru.mentions.module.impl.render.SwingAnimation;
+import ru.mentions.module.impl.render.TargetEsp;
 import ru.mentions.module.impl.render.TntTimer;
 import ru.mentions.module.impl.render.TotemGhost;
 import ru.mentions.module.impl.render.Tracers;
@@ -223,6 +224,7 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new ItemEsp(),
          new Wings(),
          new PlayerChams(),
+         new TargetEsp(),
          new ViewModel(),
          new ItemReplacer(),
          new InterFace(),
