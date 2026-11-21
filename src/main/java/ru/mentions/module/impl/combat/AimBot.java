@@ -213,6 +213,9 @@ public class AimBot extends Module {
       this.subpixelYaw = 0.0F;
       this.subpixelPitch = 0.0F;
       this.legitSprintResumeAt = 0L;
+      this.maceHitDone = false;
+      this.wasMaceAirborne = false;
+      this.lastMaceTarget = null;
       this.resetAim();
       super.onDisable();
    }
@@ -234,9 +237,6 @@ public class AimBot extends Module {
    }
 
    private void resetAim() {
-      this.maceHitDone = false;
-      this.wasMaceAirborne = false;
-      this.lastMaceTarget = null;
       this.subpixelYaw = 0.0F;
       this.subpixelPitch = 0.0F;
       this.lastFrameTime = 0L;
@@ -518,13 +518,12 @@ public class AimBot extends Module {
                            boolean onGround = mc.field_1724.method_24828();
                            if (!onGround) {
                               this.wasMaceAirborne = true;
-                           } else if (this.wasMaceAirborne) {
-                              this.maceHitDone = false;
-                              this.wasMaceAirborne = false;
-                           }
-
-                           if (this.onlyOnClick.getValue() && !this.isClicking()) {
-                              this.maceHitDone = false;
+                           } else {
+                              // Скинути maceHitDone тільки коли гравець повністю приземлився і пройшов стрибок
+                              if (this.wasMaceAirborne) {
+                                 this.maceHitDone = false;
+                                 this.wasMaceAirborne = false;
+                              }
                            }
                         }
                         double maxReach = holdingMace ? 3.5 : (double)this.attackDistance.getValue().floatValue();
@@ -532,14 +531,6 @@ public class AimBot extends Module {
                         if (aimedTarget == null && target != null) {
                            if (this.isAimingAtTarget(target, maxReach)) {
                               aimedTarget = target;
-                           } else if (holdingMace) {
-                              class_243 eyePos = mc.field_1724.method_33571();
-                              class_243 lookVec = mc.field_1724.method_5828(1.0F).method_1029();
-                              class_243 toTarget = target.method_73189().method_1031(0.0, target.method_17682() * 0.5, 0.0).method_1020(eyePos).method_1029();
-                              double dot = lookVec.method_1026(toTarget);
-                              if (dot > 0.30) {
-                                 aimedTarget = target;
-                              }
                            }
                         }
 
