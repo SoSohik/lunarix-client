@@ -1874,11 +1874,19 @@ public class TargetEsp extends Module implements ModulePreview {
       double scanWave = (Math.sin(t * 2.2) + 1.0) * 0.5; // 0.0 to 1.0 up and down
       double scanY = ty + (double)height * (0.05 + 0.90 * scanWave);
 
-      class_4588 fillBuf = immediate.method_73477(RING_FILL_LAYER);
-      class_4588 lineBuf = immediate.method_73477(RING_LINE_LAYER);
+      class_2960 glowTex = visualTexture("glow.png");
+      class_4588 buffer = immediate.method_73477(ROMB_ESP.apply(glowTex));
 
+      // 1. Moving horizontal scanning discs and rings at scanY
+      float discR = radius * 1.35F;
+      int discAlpha = (int)(Math.min(255.0F, 220.0F * glowMultiplier * alphaPC));
+      int beamColor = ColorUtil.fade((int)(t * 110.0));
+      drawGroundDiscTESP(immediate, matrices, tx, scanY, tz, discR, (float)(t * 60.0), glowTex, beamColor, discAlpha);
+      drawGroundDiscTESP(immediate, matrices, tx, scanY, tz, discR * 1.55F, (float)(-t * 45.0), glowTex, beamColor, (int)((float)discAlpha * 0.55F));
+
+      // 2. Multi-tiered wavy scanning ribbons wrapped around target
       int rings = 6;
-      int segs = 60;
+      int segs = 40;
       float dAngle = (float)(Math.PI * 2.0 / (double)segs);
 
       matrices.method_22903();
@@ -1893,18 +1901,22 @@ public class TargetEsp extends Module implements ModulePreview {
          float intensity = (float)Math.max(0.0, 1.0 - distToScan * 2.5);
          intensity = (float)Math.pow(intensity, 1.5);
 
-         float baseR = radius * (1.05F + 0.12F * (float)Math.sin(ringProgress * Math.PI));
+         float baseR = radius * (1.08F + 0.12F * (float)Math.sin(ringProgress * Math.PI));
          int ringColor = ColorUtil.fade((int)(r * 60 + t * 90.0));
          int finalColor = ColorUtil.multAlpha(ringColor, alphaPC);
+
+         float bandH = (0.08F + 0.16F * intensity) * glowMultiplier;
+         int quadAlpha = (int)(Math.min(255.0F, (55.0F + 190.0F * intensity) * glowMultiplier * alphaPC));
+         int cMid = ColorUtil.replAlpha(finalColor, quadAlpha);
+         int cEdge = ColorUtil.replAlpha(finalColor, 0);
 
          for (int i = 0; i < segs; i++) {
             float a0 = (float)i * dAngle;
             float a1 = (float)(i + 1) * dAngle;
 
-            // Wavy curvature wrapping around player
-            double wave0 = Math.sin((double)a0 * 4.0 + t * 4.5 + (double)r * 1.5) * 0.09 * (1.0 + intensity * 0.5)
+            double wave0 = Math.sin((double)a0 * 4.0 + t * 4.5 + (double)r * 1.5) * 0.08 * (1.0 + intensity * 0.5)
                          + Math.cos((double)a0 * 2.0 - t * 2.0) * 0.05;
-            double wave1 = Math.sin((double)a1 * 4.0 + t * 4.5 + (double)r * 1.5) * 0.09 * (1.0 + intensity * 0.5)
+            double wave1 = Math.sin((double)a1 * 4.0 + t * 4.5 + (double)r * 1.5) * 0.08 * (1.0 + intensity * 0.5)
                          + Math.cos((double)a1 * 2.0 - t * 2.0) * 0.05;
 
             float r0 = (float)(baseR + wave0);
@@ -1918,45 +1930,31 @@ public class TargetEsp extends Module implements ModulePreview {
             float yCur0 = (float)(ry + Math.sin((double)a0 * 3.0 + t * 3.0) * 0.04);
             float yCur1 = (float)(ry + Math.sin((double)a1 * 3.0 + t * 3.0) * 0.04);
 
-            float bandH = (0.07F + 0.16F * intensity) * glowMultiplier;
-            int fillAlpha = (int)(Math.min(255.0F, (35.0F + 160.0F * intensity) * glowMultiplier * alphaPC));
-            int lineAlpha = (int)(Math.min(255.0F, (80.0F + 175.0F * intensity) * glowMultiplier * alphaPC));
+            float u0 = (float)i / (float)segs;
+            float u1 = (float)(i + 1) / (float)segs;
 
-            int cFill = ColorUtil.replAlpha(finalColor, fillAlpha);
-            int cFade = ColorUtil.replAlpha(finalColor, 0);
-            int cLine = ColorUtil.replAlpha(finalColor, lineAlpha);
+            // Textured quad ribbon facing outward
+            buffer.method_22918(matrix, x0, yCur0 - bandH, z0).method_39415(cEdge).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            buffer.method_22918(matrix, x1, yCur1 - bandH, z1).method_39415(cEdge).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            buffer.method_22918(matrix, x1, yCur1 + bandH, z1).method_39415(cMid).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            buffer.method_22918(matrix, x0, yCur0 + bandH, z0).method_39415(cMid).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
 
-            // Glowing vertical trail/ribbon
-            fillBuf.method_22918(matrix, x0, yCur0 - bandH, z0).method_39415(cFade);
-            fillBuf.method_22918(matrix, x1, yCur0 - bandH, z1).method_39415(cFade);
-            fillBuf.method_22918(matrix, x1, yCur1 + bandH, z1).method_39415(cFade);
-            fillBuf.method_22918(matrix, x0, yCur1 + bandH, z0).method_39415(cFade);
-
-            fillBuf.method_22918(matrix, x0, yCur0, z0).method_39415(cFill);
-            fillBuf.method_22918(matrix, x1, yCur1, z1).method_39415(cFill);
-            fillBuf.method_22918(matrix, x1, yCur1 + bandH * 0.5F, z1).method_39415(cFade);
-            fillBuf.method_22918(matrix, x0, yCur0 + bandH * 0.5F, z0).method_39415(cFade);
-
-            fillBuf.method_22918(matrix, x0, yCur0 - bandH * 0.5F, z0).method_39415(cFade);
-            fillBuf.method_22918(matrix, x1, yCur1 - bandH * 0.5F, z1).method_39415(cFade);
-            fillBuf.method_22918(matrix, x1, yCur1, z1).method_39415(cFill);
-            fillBuf.method_22918(matrix, x0, yCur0, z0).method_39415(cFill);
-
-            // Vivid contoured lines
-            lineBuf.method_22918(matrix, x0, yCur0, z0).method_39415(cLine);
-            lineBuf.method_22918(matrix, x1, yCur1, z1).method_39415(cLine);
+            // Double sided for inside visibility
+            buffer.method_22918(matrix, x0, yCur0 + bandH, z0).method_39415(cMid).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+            buffer.method_22918(matrix, x1, yCur1 + bandH, z1).method_39415(cMid).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+            buffer.method_22918(matrix, x1, yCur1 - bandH, z1).method_39415(cEdge).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+            buffer.method_22918(matrix, x0, yCur0 - bandH, z0).method_39415(cEdge).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
          }
       }
 
       matrices.method_22909();
 
-      // Heavy bloom billboards tracking the active scan beam
-      class_2960 bloomTex = visualTexture("glow.png");
-      float bloomSize = (radius * 3.8F) * (0.85F + 0.25F * (float)Math.sin(t * 4.0));
-      int bloomAlpha = (int)(Math.min(255.0F, 190.0F * glowMultiplier * alphaPC));
+      // 3. Glowing scan billboards tracking beam
+      float bloomSize = (radius * 3.4F) * (0.85F + 0.25F * (float)Math.sin(t * 4.0));
+      int bloomAlpha = (int)(Math.min(255.0F, 200.0F * glowMultiplier * alphaPC));
       int bloomColor = ColorUtil.fade((int)(t * 120.0));
 
-      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.65F, 0.0F, bloomTex, bloomColor, bloomAlpha);
-      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize * 1.5F, bloomSize * 0.9F, 0.0F, bloomTex, bloomColor, (int)(bloomAlpha * 0.55F));
+      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.65F, 0.0F, glowTex, bloomColor, bloomAlpha);
+      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize * 1.5F, bloomSize * 0.9F, 0.0F, glowTex, bloomColor, (int)((float)bloomAlpha * 0.55F));
    }
 }
