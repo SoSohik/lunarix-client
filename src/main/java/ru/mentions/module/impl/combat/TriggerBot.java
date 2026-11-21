@@ -41,6 +41,11 @@ public class TriggerBot extends Module {
    public ModeSetting typeSprint = new ModeSetting(this, "Тип спринта", "Packet", "Silent", "Legit");
    public BooleanSetting smartCrit = new BooleanSetting(this, "Умные криты", false);
    public BooleanSetting onlyCrits = new BooleanSetting(this, "Только криты", false);
+   public BooleanSetting customCooldown = new BooleanSetting(this, "Кастомный кд", false);
+   public SliderSetting customCooldownPercent = new SliderSetting(this, "Процент кд", 100.0F, 0.0F, 100.0F, 5.0F)
+      .setVisible(() -> this.customCooldown.getValue());
+   public BooleanSetting tpsSync = new BooleanSetting(this, "Синхронизация TPS", false);
+   public BooleanSetting weaponOnly = new BooleanSetting(this, "Только с оружием", true);
    public BooleanSetting hitOfBlock = new BooleanSetting(this, "Бить через блоки", false);
    public BooleanSetting nohitead = new BooleanSetting(this, "Не бить при еде", false);
    public SliderSetting reactionDelayMs = new SliderSetting(this, "Реакция на цель (мс)", 50.0F, 0.0F, 400.0F, 10.0F);
@@ -95,10 +100,14 @@ public class TriggerBot extends Module {
    }
 
    public void attackEntity(class_1309 target) {
+      if (this.weaponOnly.getValue() && !this.isHoldingWeapon()) {
+         return;
+      }
       float reach = this.maxReach();
       if (!(AuraUtil.getStrictDistance(target) >= (double)reach) && TriggerUAttack.anyEntityOnRay(target, (double)reach)) {
          long now = TimeUnit.NANOSECONDS.toMillis(System.nanoTime());
-         boolean cooldownReady = TriggerUAttack.msCooldownReached() && mc.field_1724.method_7261(0.0F) >= 0.95F;
+         float reqCoold = this.customCooldown.getValue() ? (this.customCooldownPercent.getValue() / 100.0F) : 0.95F;
+         boolean cooldownReady = TriggerUAttack.msCooldownReached() && mc.field_1724.method_7261(0.0F) >= reqCoold;
          long maximumDelay = this.randomizeTiming.getValue() ? this.randomDelayMs.getValue().longValue() : 0L;
          long minimumDelay = this.randomizeTiming.getValue() ? this.minimumDelayMs.getValue().longValue() : 0L;
          if (this.attackTiming
@@ -191,5 +200,14 @@ public class TriggerBot extends Module {
       }
 
       return !(target instanceof class_1308) || this.mobs.getValue();
+   }
+
+   private boolean isHoldingWeapon() {
+      if (mc.field_1724 == null) {
+         return false;
+      } else {
+         String name = mc.field_1724.method_6047().method_7909().toString().toLowerCase();
+         return name.contains("sword") || name.contains("axe") || name.contains("mace");
+      }
    }
 }

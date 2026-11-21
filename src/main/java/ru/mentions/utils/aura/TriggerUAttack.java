@@ -33,6 +33,52 @@ public final class TriggerUAttack implements IMinecraft {
    private static final StopWatch cooldownTimer = new StopWatch();
    private static boolean missDetected;
    private static int counterTo0PostMissHits;
+   private static boolean fallStateValid;
+   private static boolean fallStateFlag;
+   private static int lastFallTick = -1;
+   private static double lastFallY;
+
+   public static void updateFallState() {
+      if (mc.field_1724 == null) {
+         fallStateValid = false;
+         fallStateFlag = false;
+         lastFallTick = -1;
+         lastFallY = 0.0;
+         return;
+      }
+      int tick = mc.field_1724.field_6012;
+      if (!fallStateValid || lastFallTick != tick) {
+         double curY = mc.field_1724.method_23318();
+         boolean flag = (!fallStateValid || tick != lastFallTick + 1) ? false : (lastFallY <= curY);
+         fallStateFlag = flag;
+         fallStateValid = true;
+         lastFallTick = tick;
+         lastFallY = curY;
+      }
+   }
+
+   public static boolean isFallingSystem() {
+      if (mc.field_1724 == null) {
+         return false;
+      }
+      updateFallState();
+      boolean onGround = mc.field_1724.method_24828();
+      double velY = mc.field_1724.method_18798().field_1351;
+      double fallDist = mc.field_1724.field_6017;
+      boolean inWeb = AuraUtil.isPlayerInWeb();
+      boolean climbing = mc.field_1724.method_6101();
+      boolean inWater = mc.field_1724.method_5771();
+      boolean inLava = mc.field_1724.method_5869();
+      boolean riding = mc.field_1724.method_5799();
+      boolean movementRestr = AttackUtil.hasMovementRestrictions();
+
+      if (onGround || inWeb || climbing || inWater || inLava || riding || movementRestr) {
+         return false;
+      }
+
+      // System DLC: !fallStateFlag (curY < lastFallY) with downward motion and fallDist
+      return !fallStateFlag && (velY < -0.05 || fallDist > 0.0);
+   }
 
    private static TriggerBot triggerBot() {
       return Instance.get(TriggerBot.class);
@@ -168,20 +214,12 @@ public final class TriggerUAttack implements IMinecraft {
          if (!smartCrits && !onlyCrits) {
             return true;
          } else {
-            boolean onGround = mc.field_1724.method_24828();
-            boolean holdingJump = mc.field_1690.field_1903.method_1434();
-            double velY = mc.field_1724.method_18798().field_1351;
-            double fallDist = mc.field_1724.field_6017;
-            boolean isFallingCrit = (!onGround || fallDist > 0.0) && (velY <= 0.005 || fallDist > 0.0 || AttackUtil.isPlayerInCriticalState());
+            boolean isFallingCrit = isFallingSystem();
             if (onlyCrits) {
-               if (!smartCrits) {
-                  return isFallingCrit;
-               } else {
-                  return !holdingJump && onGround ? true : isFallingCrit;
-               }
-            } else if (!smartCrits) {
-               return true;
+               return isFallingCrit;
             } else {
+               boolean onGround = mc.field_1724.method_24828();
+               boolean holdingJump = mc.field_1690.field_1903.method_1434();
                return !holdingJump && onGround ? true : isFallingCrit;
             }
          }
@@ -231,6 +269,20 @@ public final class TriggerUAttack implements IMinecraft {
          msCooldown = Math.max(msCooldown, 450L);
          if (ServerUtil.isCopyTime()) {
             msCooldown = ThreadLocalRandom.current().nextBoolean() ? 550L : 500L;
+         }
+
+         TriggerBot tb = triggerBot();
+         if (tb != null) {
+            if (tb.customCooldown.getValue()) {
+               float percent = tb.customCooldownPercent.getValue() / 100.0F;
+               msCooldown = (long)(msCooldown * Math.max(0.05F, percent));
+            }
+            if (tb.tpsSync.getValue()) {
+               float tps = ServerUtil.TPS;
+               if (tps > 0.0F && tps < 20.0F) {
+                  msCooldown = (long)(msCooldown * (20.0F / tps));
+               }
+            }
          }
 
          return msCooldown;

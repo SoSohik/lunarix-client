@@ -3,8 +3,12 @@ package ru.mentions.module.impl.pasted;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_1268;
+import net.minecraft.class_1297;
 import net.minecraft.class_1309;
+import net.minecraft.class_1675;
+import net.minecraft.class_238;
 import net.minecraft.class_239;
+import net.minecraft.class_243;
 import net.minecraft.class_3966;
 import net.minecraft.class_239.class_240;
 import ru.mentions.Client;
@@ -16,6 +20,8 @@ import ru.mentions.module.api.ModuleInfo;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
+import ru.mentions.utils.aura.TriggerUAttack;
+import ru.mentions.utils.math.ServerUtil;
 
 @ModuleInfo(
    name = "Trigger Bot",
@@ -35,39 +41,71 @@ public class TriggerBotSystem extends Module {
    public final BooleanSetting tpsSync = new BooleanSetting(this, "Синхронизация TPS", false);
    public final BooleanSetting comboLunge = new BooleanSetting(this, "Комбо выпад", false);
 
+   private boolean fallStateValid;
+   private boolean fallStateFlag;
+   private int lastFallTick = -1;
+   private double lastFallY;
+
+   @Override
+   protected void onDisable() {
+      this.fallStateValid = false;
+      this.fallStateFlag = false;
+      this.lastFallTick = -1;
+      this.lastFallY = 0.0;
+   }
+
    @EventHandler
    public void onUpdate(EventUpdate event) {
       if (mc.field_1724 != null && mc.field_1687 != null && mc.field_1761 != null) {
+         int tick = mc.field_1724.field_6012;
+         if (!this.fallStateValid || this.lastFallTick != tick) {
+            double curY = mc.field_1724.method_23318();
+            boolean flag = (!this.fallStateValid || tick != this.lastFallTick + 1) ? false : (this.lastFallY <= curY);
+            this.fallStateFlag = flag;
+            this.fallStateValid = true;
+            this.lastFallTick = tick;
+            this.lastFallY = curY;
+         }
+
          if (mc.field_1755 == null) {
             if (!mc.field_1761.method_2923()) {
                if (!mc.field_1724.method_6115()) {
                   if (!this.weaponOnly.getValue() || this.isHoldingWeapon()) {
-                     class_239 hit = mc.field_1765;
-                     if (hit != null && hit.method_17783() == class_240.field_1331) {
-                        if (((class_3966)hit).method_17782() instanceof class_1309 target) {
-                           if (target.method_5805() && target != mc.field_1724) {
-                              String name = target.method_5477().getString();
-                              if (!Client.get().friendManager().isFriend(name)) {
-                                 if (!(mc.field_1724.method_5739(target) > this.reach.getValue())) {
-                                    if (this.hitConditions.is("Только криты")) {
-                                       boolean isFalling = !mc.field_1724.method_24828()
-                                          && !mc.field_1724.method_5869()
-                                          && !mc.field_1724.method_5799()
-                                          && mc.field_1724.method_18798().field_1351 < -0.05
-                                          && mc.field_1724.field_6017 > 0.0;
-                                       if (!isFalling) {
-                                          return;
-                                       }
-                                    }
+                     class_1309 target = this.resolveRayTarget();
+                     if (target != null && target.method_5805() && target != mc.field_1724) {
+                        String name = target.method_5477().getString();
+                        if (!Client.get().friendManager().isFriend(name)) {
+                           if (!((double)mc.field_1724.method_5739(target) > (double)this.reach.getValue())) {
+                              if (this.hitConditions.is("Только криты")) {
+                                 boolean onGround = mc.field_1724.method_24828();
+                                 double velY = mc.field_1724.method_18798().field_1351;
+                                 double fallDist = mc.field_1724.field_6017;
+                                 boolean inLava = mc.field_1724.method_5869();
+                                 boolean riding = mc.field_1724.method_5799();
+                                 boolean inWater = mc.field_1724.method_5771();
 
-                                    float progress = mc.field_1724.method_7261(0.0F);
-                                    float needed = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.95F;
-                                    if (!(progress < needed)) {
-                                       mc.field_1761.method_2918(mc.field_1724, target);
-                                       mc.field_1724.method_6104(class_1268.field_5808);
-                                       mc.field_1724.method_7350();
-                                    }
+                                 // System DLC exact tick and fall criteria
+                                 boolean isFalling = !onGround && !inLava && !riding && !inWater
+                                    && !this.fallStateFlag
+                                    && (velY < -0.05 || fallDist > 0.0);
+                                 if (!isFalling) {
+                                    return;
                                  }
+                              }
+
+                              float progress = mc.field_1724.method_7261(0.0F);
+                              float needed = this.customCooldown.getValue() ? (this.customCooldownPercent.getValue() / 100.0F) : 0.95F;
+                              if (this.tpsSync.getValue()) {
+                                 float tps = ServerUtil.TPS;
+                                 if (tps > 0.0F && tps < 20.0F) {
+                                    needed = Math.min(1.0F, needed * (20.0F / tps));
+                                 }
+                              }
+
+                              if (!(progress < needed)) {
+                                 mc.field_1761.method_2918(mc.field_1724, target);
+                                 mc.field_1724.method_6104(class_1268.field_5808);
+                                 mc.field_1724.method_7350();
                               }
                            }
                         }
@@ -77,6 +115,31 @@ public class TriggerBotSystem extends Module {
             }
          }
       }
+   }
+
+   private class_1309 resolveRayTarget() {
+      if (this.throughEntities.getValue()) {
+         float tickDelta = mc.method_61966().method_60637(true);
+         class_243 eyeVec = mc.field_1724.method_5836(tickDelta);
+         class_243 lookVec = mc.field_1724.method_5828(1.0F).method_1029();
+         double reachDist = (double)this.reach.getValue();
+         class_243 endVec = eyeVec.method_1019(lookVec.method_1021(reachDist));
+         class_238 box = mc.field_1724.method_5829().method_18804(lookVec.method_1021(reachDist)).method_1014(1.0);
+         class_3966 hit = class_1675.method_18075(
+            mc.field_1724, eyeVec, endVec, box, x -> !x.method_7325() && x.method_5805() && x.method_5863(), reachDist * reachDist
+         );
+         if (hit != null && hit.method_17782() instanceof class_1309 living) {
+            return living;
+         }
+      }
+
+      class_239 hit = mc.field_1765;
+      if (hit != null && hit.method_17783() == class_240.field_1331) {
+         if (((class_3966)hit).method_17782() instanceof class_1309 target) {
+            return target;
+         }
+      }
+      return null;
    }
 
    private boolean isHoldingWeapon() {
