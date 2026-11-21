@@ -1871,90 +1871,107 @@ public class TargetEsp extends Module implements ModulePreview {
       if (alphaPC <= 0.001F) return;
 
       double t = animSeconds(now, speed);
-      double scanWave = (Math.sin(t * 2.2) + 1.0) * 0.5; // 0.0 to 1.0 up and down
-      double scanY = ty + (double)height * (0.05 + 0.90 * scanWave);
+      double duration = 1400.0 / Math.max(0.2, (double)speed);
+      double elapsed = (double)now % duration;
+      boolean down = elapsed > duration / 2.0;
+      double raw = elapsed / (duration / 2.0);
+      raw = down ? raw - 1.0 : 1.0 - raw;
+      // Smooth sine/hermite easing
+      double progress = raw < 0.5 ? 2.0 * raw * raw : 1.0 - Math.pow(-2.0 * raw + 2.0, 2.0) / 2.0;
+
+      float yBase = (float)progress * Math.max(0.2F, height - 0.15F);
+      float direction = down ? -1.0F : 1.0F;
+      float scanHeight = Math.max(0.12F, height * 0.28F);
+      float yTop = yBase + direction * scanHeight;
+
+      // Tight body-hugging radius right against the player's hitbox:
+      // Entity width is ~0.6 blocks, so radius is ~0.3 blocks (body tight fit: 0.38F - 0.44F)
+      float bodyRadius = Math.max(0.38F, radius * 0.60F);
 
       class_2960 glowTex = visualTexture("glow.png");
       class_4588 buffer = immediate.method_73477(ROMB_ESP.apply(glowTex));
 
-      // 1. Moving horizontal scanning discs and rings at scanY
-      float discR = radius * 1.35F;
-      int discAlpha = (int)(Math.min(255.0F, 220.0F * glowMultiplier * alphaPC));
-      int beamColor = ColorUtil.fade((int)(t * 110.0));
-      drawGroundDiscTESP(immediate, matrices, tx, scanY, tz, discR, (float)(t * 60.0), glowTex, beamColor, discAlpha);
-      drawGroundDiscTESP(immediate, matrices, tx, scanY, tz, discR * 1.55F, (float)(-t * 45.0), glowTex, beamColor, (int)((float)discAlpha * 0.55F));
-
-      // 2. Multi-tiered wavy scanning ribbons wrapped around target
-      int rings = 6;
-      int segs = 40;
+      int segs = 64;
       float dAngle = (float)(Math.PI * 2.0 / (double)segs);
 
       matrices.method_22903();
       matrices.method_22904(tx, ty, tz);
       Matrix4f matrix = matrices.method_23760().method_23761();
 
-      for (int r = 0; r < rings; r++) {
-         double ringPhase = (double)r / (double)rings;
-         double ringProgress = (scanWave + ringPhase) % 1.0;
-         double ry = (double)height * (0.05 + 0.90 * ringProgress);
-         double distToScan = Math.abs(ry - (scanY - ty)) / (double)Math.max(0.01F, height);
-         float intensity = (float)Math.max(0.0, 1.0 - distToScan * 2.5);
-         intensity = (float)Math.pow(intensity, 1.5);
+      int ringAlpha = (int)(Math.min(255.0F, 220.0F * glowMultiplier * alphaPC));
+      int trailAlpha = (int)(Math.min(255.0F, 90.0F * glowMultiplier * alphaPC));
 
-         float baseR = radius * (1.08F + 0.12F * (float)Math.sin(ringProgress * Math.PI));
-         int ringColor = ColorUtil.fade((int)(r * 60 + t * 90.0));
-         int finalColor = ColorUtil.multAlpha(ringColor, alphaPC);
+      // 1. Sleek scanning cylinder / sleeve tightly wrapping the body
+      for (int i = 0; i < segs; i++) {
+         float a0 = (float)i * dAngle;
+         float a1 = (float)(i + 1) * dAngle;
 
-         float bandH = (0.08F + 0.16F * intensity) * glowMultiplier;
-         int quadAlpha = (int)(Math.min(255.0F, (55.0F + 190.0F * intensity) * glowMultiplier * alphaPC));
-         int cMid = ColorUtil.replAlpha(finalColor, quadAlpha);
-         int cEdge = ColorUtil.replAlpha(finalColor, 0);
+         float x0 = (float)Math.cos((double)a0) * bodyRadius;
+         float z0 = (float)Math.sin((double)a0) * bodyRadius;
+         float x1 = (float)Math.cos((double)a1) * bodyRadius;
+         float z1 = (float)Math.sin((double)a1) * bodyRadius;
 
-         for (int i = 0; i < segs; i++) {
-            float a0 = (float)i * dAngle;
-            float a1 = (float)(i + 1) * dAngle;
+         int c0 = ColorUtil.fade((int)(i * 6 + t * 140.0));
+         int c1 = ColorUtil.fade((int)((i + 1) * 6 + t * 140.0));
 
-            double wave0 = Math.sin((double)a0 * 4.0 + t * 4.5 + (double)r * 1.5) * 0.08 * (1.0 + intensity * 0.5)
-                         + Math.cos((double)a0 * 2.0 - t * 2.0) * 0.05;
-            double wave1 = Math.sin((double)a1 * 4.0 + t * 4.5 + (double)r * 1.5) * 0.08 * (1.0 + intensity * 0.5)
-                         + Math.cos((double)a1 * 2.0 - t * 2.0) * 0.05;
+         int c0Base = ColorUtil.replAlpha(c0, ringAlpha);
+         int c1Base = ColorUtil.replAlpha(c1, ringAlpha);
+         int c0Top = ColorUtil.replAlpha(c0, trailAlpha);
+         int c1Top = ColorUtil.replAlpha(c1, trailAlpha);
+         int cZero = ColorUtil.replAlpha(c0, 0);
 
-            float r0 = (float)(baseR + wave0);
-            float r1 = (float)(baseR + wave1);
+         float u0 = (float)i / (float)segs;
+         float u1 = (float)(i + 1) / (float)segs;
 
-            float x0 = (float)Math.cos((double)a0) * r0;
-            float z0 = (float)Math.sin((double)a0) * r0;
-            float x1 = (float)Math.cos((double)a1) * r1;
-            float z1 = (float)Math.sin((double)a1) * r1;
+         // Outer face
+         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
 
-            float yCur0 = (float)(ry + Math.sin((double)a0 * 3.0 + t * 3.0) * 0.04);
-            float yCur1 = (float)(ry + Math.sin((double)a1 * 3.0 + t * 3.0) * 0.04);
+         // Inner face
+         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+      }
 
-            float u0 = (float)i / (float)segs;
-            float u1 = (float)(i + 1) / (float)segs;
+      // 2. Bright sharp scanning rim line at yBase right on the body perimeter
+      float rimThick = 0.025F * glowMultiplier;
+      float rInner = bodyRadius - rimThick;
+      float rOuter = bodyRadius + rimThick;
 
-            // Textured quad ribbon facing outward
-            buffer.method_22918(matrix, x0, yCur0 - bandH, z0).method_39415(cEdge).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            buffer.method_22918(matrix, x1, yCur1 - bandH, z1).method_39415(cEdge).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            buffer.method_22918(matrix, x1, yCur1 + bandH, z1).method_39415(cMid).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            buffer.method_22918(matrix, x0, yCur0 + bandH, z0).method_39415(cMid).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+      for (int i = 0; i < segs; i++) {
+         float a0 = (float)i * dAngle;
+         float a1 = (float)(i + 1) * dAngle;
 
-            // Double sided for inside visibility
-            buffer.method_22918(matrix, x0, yCur0 + bandH, z0).method_39415(cMid).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-            buffer.method_22918(matrix, x1, yCur1 + bandH, z1).method_39415(cMid).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-            buffer.method_22918(matrix, x1, yCur1 - bandH, z1).method_39415(cEdge).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-            buffer.method_22918(matrix, x0, yCur0 - bandH, z0).method_39415(cEdge).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-         }
+         float x0In = (float)Math.cos((double)a0) * rInner;
+         float z0In = (float)Math.sin((double)a0) * rInner;
+         float x1In = (float)Math.cos((double)a1) * rInner;
+         float z1In = (float)Math.sin((double)a1) * rInner;
+
+         float x0Out = (float)Math.cos((double)a0) * rOuter;
+         float z0Out = (float)Math.sin((double)a0) * rOuter;
+         float x1Out = (float)Math.cos((double)a1) * rOuter;
+         float z1Out = (float)Math.sin((double)a1) * rOuter;
+
+         int c = ColorUtil.fade((int)(i * 6 + t * 140.0));
+         int cBright = ColorUtil.replAlpha(c, (int)(Math.min(255.0F, 255.0F * glowMultiplier * alphaPC)));
+
+         buffer.method_22918(matrix, x0In, yBase, z0In).method_39415(cBright).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, x1In, yBase, z1In).method_39415(cBright).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, x1Out, yBase, z1Out).method_39415(cBright).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, x0Out, yBase, z0Out).method_39415(cBright).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
       }
 
       matrices.method_22909();
 
-      // 3. Glowing scan billboards tracking beam
-      float bloomSize = (radius * 3.4F) * (0.85F + 0.25F * (float)Math.sin(t * 4.0));
-      int bloomAlpha = (int)(Math.min(255.0F, 200.0F * glowMultiplier * alphaPC));
-      int bloomColor = ColorUtil.fade((int)(t * 120.0));
-
-      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.65F, 0.0F, glowTex, bloomColor, bloomAlpha);
-      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize * 1.5F, bloomSize * 0.9F, 0.0F, glowTex, bloomColor, (int)((float)bloomAlpha * 0.55F));
+      // 3. Subtle body-centered neon scan glow
+      float scanY = (float)(ty + (double)yBase);
+      float bloomSize = bodyRadius * 2.3F;
+      int bloomAlpha = (int)(Math.min(255.0F, 140.0F * glowMultiplier * alphaPC));
+      int beamColor = ColorUtil.fade((int)(t * 140.0));
+      drawGroundDiscTESP(immediate, matrices, tx, scanY, tz, bodyRadius * 1.08F, (float)(t * 60.0), glowTex, beamColor, (int)((float)bloomAlpha * 0.75F));
+      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.5F, 0.0F, glowTex, beamColor, bloomAlpha);
    }
 }
