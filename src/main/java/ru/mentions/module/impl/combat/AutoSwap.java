@@ -224,6 +224,16 @@ public class AutoSwap extends Module {
          } else {
             class_1703 screenHandler = mc.field_1724.field_7512;
             if (this.bypassActive) {
+               if (mc.field_1724.method_6115() || (AutoTotem.isActive() && !this.bypassItemName.contains("Тотем"))) {
+                  this.bypassActive = false;
+                  this.bypassSwapped = false;
+                  this.bypassSlot = -1;
+                  this.bypassItemName = "";
+                  this.legitSwapReadyAt = 0L;
+                  this.setKey(true);
+                  return;
+               }
+
                if (this.mode.is("Legit") && System.currentTimeMillis() < this.legitSwapReadyAt) {
                   this.forceSprintStop();
                   return;
@@ -263,9 +273,18 @@ public class AutoSwap extends Module {
       }
    }
 
+   public boolean canPerformSwap(class_1792 targetItem) {
+      if (mc.field_1724 == null) return false;
+      if (mc.field_1724.method_6115()) return false;
+      if (AutoTotem.isActive() && targetItem != class_1802.field_8288) return false;
+      return true;
+   }
+
    @EventHandler
    public void input(EventKey event) {
       if (mc.field_1755 == null) {
+         if (this.bypassActive || this.invStep > 0) return;
+         if (mc.field_1724 != null && mc.field_1724.method_6115()) return;
          if (this.mode.is("Inventory")) {
             if (this.invStyle.is("Двойной")) {
                if (this.bind.get() != -1 && event.getKey() == this.bind.get()) {
@@ -341,6 +360,10 @@ public class AutoSwap extends Module {
             targetToSwap = firstTarget;
          }
 
+         if (!this.canPerformSwap(targetToSwap.item)) {
+            return;
+         }
+
          if (!this.matchesItem(offhand, targetToSwap.item, targetToSwap.onlyEnchanted)) {
             if (isInventoryMode) {
                this.startInventorySwap(targetToSwap.item, targetToSwap.name, targetToSwap.onlyEnchanted);
@@ -352,36 +375,36 @@ public class AutoSwap extends Module {
    }
 
    private void handleLegitInput(int keyCode) {
-      if (this.matches(this.pearlBind, keyCode)) {
+      if (this.matches(this.pearlBind, keyCode) && this.canPerformSwap(class_1802.field_8634)) {
          this.legitSwap(class_1802.field_8634, "Эндер-перл", false);
-      } else if (this.matches(this.windChargeBind, keyCode)) {
+      } else if (this.matches(this.windChargeBind, keyCode) && this.canPerformSwap(class_1802.field_49098)) {
          this.legitSwap(class_1802.field_49098, "Заряд ветра", false);
-      } else if (this.matches(this.sphereBind, keyCode)) {
+      } else if (this.matches(this.sphereBind, keyCode) && this.canPerformSwap(class_1802.field_8575)) {
          this.legitSwap(class_1802.field_8575, "Шар", false);
       } else if (this.matches(this.totemBind, keyCode)) {
          this.legitSwap(class_1802.field_8288, "Тотем", this.onlyEnchanted.getValue());
-      } else if (this.matches(this.gappleBind, keyCode)) {
+      } else if (this.matches(this.gappleBind, keyCode) && this.canPerformSwap(class_1802.field_8463)) {
          this.legitSwap(class_1802.field_8463, "Золотое яблоко", false);
       } else {
-         if (this.matches(this.shieldBind, keyCode)) {
+         if (this.matches(this.shieldBind, keyCode) && this.canPerformSwap(class_1802.field_8255)) {
             this.legitSwap(class_1802.field_8255, "Щит", false);
          }
       }
    }
 
    private void handleInventoryBinds(int keyCode) {
-      if (this.matches(this.pearlBind, keyCode)) {
+      if (this.matches(this.pearlBind, keyCode) && this.canPerformSwap(class_1802.field_8634)) {
          this.startInventorySwap(class_1802.field_8634, "Эндер-перл", false);
-      } else if (this.matches(this.windChargeBind, keyCode)) {
+      } else if (this.matches(this.windChargeBind, keyCode) && this.canPerformSwap(class_1802.field_49098)) {
          this.startInventorySwap(class_1802.field_49098, "Заряд ветра", false);
-      } else if (this.matches(this.sphereBind, keyCode)) {
+      } else if (this.matches(this.sphereBind, keyCode) && this.canPerformSwap(class_1802.field_8575)) {
          this.startInventorySwap(class_1802.field_8575, "Шар", false);
       } else if (this.matches(this.totemBind, keyCode)) {
          this.startInventorySwap(class_1802.field_8288, "Тотем", this.onlyEnchanted.getValue());
-      } else if (this.matches(this.gappleBind, keyCode)) {
+      } else if (this.matches(this.gappleBind, keyCode) && this.canPerformSwap(class_1802.field_8463)) {
          this.startInventorySwap(class_1802.field_8463, "Золотое яблоко", false);
       } else {
-         if (this.matches(this.shieldBind, keyCode)) {
+         if (this.matches(this.shieldBind, keyCode) && this.canPerformSwap(class_1802.field_8255)) {
             this.startInventorySwap(class_1802.field_8255, "Щит", false);
          }
       }
@@ -535,6 +558,9 @@ public class AutoSwap extends Module {
       if (mc.field_1724 != null) {
          class_1799 target = this.tripleSlotItems[slotIndex];
          if (target != null && !target.method_7960()) {
+            if (!this.canPerformSwap(target.method_7909())) {
+               return;
+            }
             class_1799 offhand = mc.field_1724.method_6079();
             if (!this.matchesStack(offhand, target)) {
                int slot = this.findSlotByStack(target);
@@ -557,6 +583,9 @@ public class AutoSwap extends Module {
          if (slotIndex >= 0 && slotIndex < this.tripleSlotItems.length) {
             class_1799 target = this.tripleSlotItems[slotIndex];
             if (target != null && !target.method_7960()) {
+               if (!this.canPerformSwap(target.method_7909())) {
+                  return;
+               }
                class_1799 offhand = mc.field_1724.method_6079();
                if (!this.matchesStack(offhand, target)) {
                   int slot = this.findSlotByStack(target);

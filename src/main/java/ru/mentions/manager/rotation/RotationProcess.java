@@ -1015,7 +1015,16 @@ public class RotationProcess extends Component {
             } else if (espMode.equals("Мечи")) {
                TargetEsp.renderSwordsESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
             } else if (espMode.equals("Скан")) {
-               TargetEsp.renderScanESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL, 1.0F, 1.5F);
+               float spd = 1.0F;
+               float glow = 1.5F;
+               if (aura != null && aura.isEnabled() && aura.typeTargetESP.is("Скан")) {
+                  spd = aura.scanSpeed.getValue();
+                  glow = aura.scanGlow.getValue();
+               } else if (aimBot != null && aimBot.isEnabled() && aimBot.typeTargetESP.is("Скан")) {
+                  spd = aimBot.scanSpeed.getValue();
+                  glow = aimBot.scanGlow.getValue();
+               }
+               TargetEsp.renderScanESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL, spd, glow);
             }
          }
 

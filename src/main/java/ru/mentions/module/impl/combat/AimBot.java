@@ -139,6 +139,8 @@ public class AimBot extends Module {
    public SliderSetting cubeThickness = new SliderSetting(this, "Толщина куба", 2.2F, 0.6F, 5.0F, 0.1F).setVisible(() -> this.typeTargetESP.is("Куб"));
    public BooleanSetting cubeColorOnHit = new BooleanSetting(this, "Цвет куба при ударе", true).setVisible(() -> this.typeTargetESP.is("Куб"));
    public BooleanSetting cubeGlow = new BooleanSetting(this, "Свечение куба", true).setVisible(() -> this.typeTargetESP.is("Куб"));
+   public SliderSetting scanSpeed = new SliderSetting(this, "Скорость скана", 1.0F, 0.2F, 3.0F, 0.1F).setVisible(() -> this.typeTargetESP.is("Скан"));
+   public SliderSetting scanGlow = new SliderSetting(this, "Блум свечение", 1.5F, 0.5F, 3.0F, 0.1F).setVisible(() -> this.typeTargetESP.is("Скан"));
    public ModeSetting sysEffect = new ModeSetting(this, "Эффект", "Кольцо", "Треугольник", "Молния", "Спираль", "Орбита", "Угли", "Руны", "Пульс")
       .setVisible(this::isParticleTargetEsp);
    public SliderSetting sysRadius = new SliderSetting(this, "Радиус", 0.7F, 0.4F, 1.6F, 0.05F).setVisible(this::isParticleTargetEsp);

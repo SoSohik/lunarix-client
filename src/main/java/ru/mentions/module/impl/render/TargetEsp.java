@@ -262,6 +262,8 @@ public class TargetEsp extends Module implements ModulePreview {
    private class_1309 resolveTarget() {
       if (AttackAura.target != null && AttackAura.target.method_5805()) {
          return AttackAura.target;
+      } else if (ru.mentions.module.impl.combat.AimBot.target != null && ru.mentions.module.impl.combat.AimBot.target.method_5805()) {
+         return ru.mentions.module.impl.combat.AimBot.target;
       } else {
          return this.lastHitTarget != null && this.lastHitTarget.method_5805() && System.currentTimeMillis() - this.lastHitAt < 4000L
             ? this.lastHitTarget

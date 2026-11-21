@@ -66,6 +66,12 @@ public class AutoTotem extends Module {
    public final SliderSetting swapBackDelay = new SliderSetting(this, "Задержка возврата", 3.0F, 0.0F, 6.0F, 0.5F)
       .setVisible(() -> this.swapBack.getValue());
 
+   public final BooleanSetting requireHeal = new BooleanSetting(this, "Требуемый дохил", true)
+      .setVisible(() -> this.swapBack.getValue());
+
+   public final SliderSetting healHp = new SliderSetting(this, "Количество дохила", 2.0F, 0.5F, 10.0F, 0.5F)
+      .setVisible(() -> this.swapBack.getValue() && this.requireHeal.getValue());
+
    public final BooleanSetting ignoreWhenUsing = new BooleanSetting(this, "Игнор при использовании", false);
 
    public final MultiBooleanSetting ignoreOnlyItems = new MultiBooleanSetting(
@@ -112,6 +118,15 @@ public class AutoTotem extends Module {
       return instance;
    }
 
+   public boolean isHoldingTotemForDefense() {
+      if (mc.field_1724 == null) return false;
+      class_1799 offhand = mc.field_1724.method_6079();
+      if (offhand.method_7909() != class_1802.field_8288) {
+         return false;
+      }
+      return !this.canSwapBack(mc.field_1724);
+   }
+
    public static boolean isActive() {
       AutoTotem module = instance;
       if (module == null || !module.isEnabled() || !module.ignoreAutoswap.getValue()) {
@@ -120,7 +135,7 @@ public class AutoTotem extends Module {
       if (mc.field_1724 == null) {
          return false;
       }
-      return module.needsTotem(mc.field_1724);
+      return module.needsTotem(mc.field_1724) || module.isHoldingTotemForDefense();
    }
 
    @Override
@@ -174,7 +189,7 @@ public class AutoTotem extends Module {
       }
 
       boolean needTotem = this.needsTotem(mc.field_1724);
-      if (needTotem) {
+      if (needTotem || !this.canSwapBack(mc.field_1724)) {
          this.swapBackTicks = this.swapBackDelayTicks();
       } else if (this.swapBackTicks > 0) {
          this.swapBackTicks--;
@@ -183,10 +198,6 @@ public class AutoTotem extends Module {
       boolean totemPopLock = this.totemPopTicks > 0;
       if (totemPopLock) {
          this.swapBackTicks = 0;
-      }
-
-      if (!totemPopLock && this.isSwapPending()) {
-         return;
       }
 
       if (this.inventoryActionDelayTicks > 0) {
@@ -201,7 +212,13 @@ public class AutoTotem extends Module {
          return;
       }
 
-      this.trySwapBack();
+      if (!totemPopLock && this.isSwapPending()) {
+         return;
+      }
+
+      if (this.canSwapBack(mc.field_1724) && this.swapBackTicks <= 0) {
+         this.trySwapBack();
+      }
    }
 
    private void equipTotem(class_1799 offhand, boolean holdingTotem) {
@@ -240,7 +257,7 @@ public class AutoTotem extends Module {
    }
 
    private void trySwapBack() {
-      if (!this.swapBack.getValue() || this.previousOffhand.method_7960() || this.swapBackTicks > 0) {
+      if (!this.canSwapBack(mc.field_1724) || this.swapBackTicks > 0) {
          return;
       }
 
@@ -284,23 +301,23 @@ public class AutoTotem extends Module {
    }
 
    private boolean isUsingIgnoredItem() {
+      if (mc.field_1724 == null || !mc.field_1724.method_6115()) {
+         return false;
+      }
+
       boolean filterGApple = this.ignoreOnlyItems.getValue("gapple");
       boolean filterEnchanted = this.ignoreOnlyItems.getValue("чарка");
       boolean filterHealthPot = this.ignoreOnlyItems.getValue("зелье исцеления");
 
       if (!filterGApple && !filterEnchanted && !filterHealthPot) {
-         return mc.field_1690.field_1904.method_1434();
-      }
-
-      if (!mc.field_1724.method_6115()) {
-         return false;
+         return true;
       }
 
       class_1799 active = mc.field_1724.method_6030();
       if (active.method_7960()) {
          return false;
       }
-      if (filterGApple && active.method_31574(class_1802.field_8436)) {
+      if (filterGApple && (active.method_31574(class_1802.field_8463) || active.method_31574(class_1802.field_8436))) {
          return true;
       }
       if (filterEnchanted && active.method_31574(class_1802.field_8367)) {
@@ -339,15 +356,38 @@ public class AutoTotem extends Module {
       return this.ignoreExceptThreats.getValue("булава") && this.isMaceThreat(mc.field_1724);
    }
 
-   private boolean needsTotem(class_1657 player) {
-      if (this.hasConsideredThreat(player)) {
-         return true;
-      }
+   public float getEffectiveHealth(class_1657 player) {
+      if (player == null) return 0.0F;
       float hp = player.method_6032();
       if (this.consider.getValue("абсорбція") || this.consider.getValue("абсорбция")) {
          hp += player.method_6067();
       }
-      return hp <= this.health.getValue();
+      return hp;
+   }
+
+   public boolean canSwapBack(class_1657 player) {
+      if (!this.swapBack.getValue() || this.previousOffhand.method_7960() || player == null) {
+         return false;
+      }
+      if (this.hasConsideredThreat(player)) {
+         return false;
+      }
+      if (player.method_6115()) {
+         return false;
+      }
+      float currentHp = this.getEffectiveHealth(player);
+      float reqHp = this.health.getValue();
+      if (this.requireHeal.getValue()) {
+         reqHp += this.healHp.getValue();
+      }
+      return currentHp >= reqHp;
+   }
+
+   private boolean needsTotem(class_1657 player) {
+      if (this.hasConsideredThreat(player)) {
+         return true;
+      }
+      return this.getEffectiveHealth(player) <= this.health.getValue();
    }
 
    private boolean hasConsideredThreat(class_1657 player) {
@@ -525,7 +565,7 @@ public class AutoTotem extends Module {
       if (syncId > 0 && mc.field_1724.field_3944 != null) {
          mc.field_1724.field_3944.method_52787(new class_2815(syncId));
       }
-      this.inventoryActionDelayTicks = 2;
+      this.inventoryActionDelayTicks = 4;
    }
 
    private void rememberSwap(class_1799 stack) {
