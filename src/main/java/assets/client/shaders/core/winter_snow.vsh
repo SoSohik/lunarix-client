@@ -1,12 +1,12 @@
 #version 150
 
-layout(std140) uniform Projection {
+in vec3 Position;
+in vec2 UV0;
+in vec4 Color;
+
+uniform Projection {
     mat4 ProjMat;
 };
-
-layout(location = 0) in vec3 Position;
-layout(location = 1) in vec2 UV0;
-layout(location = 2) in vec4 Color;
 
 out vec2 textureCoordinate;
 out vec4 vertexColor;
