@@ -72,7 +72,6 @@ import ru.mentions.module.impl.player.NoPush;
 import ru.mentions.module.impl.player.PvpSafe;
 import ru.mentions.module.impl.player.WorldTracker;
 import ru.mentions.module.impl.render.AspectRatio;
-import ru.mentions.module.impl.render.Atmosphere;
 import ru.mentions.module.impl.render.BlockEsp;
 import ru.mentions.module.impl.render.ChinaHat;
 import ru.mentions.module.impl.render.ColorGrade;
@@ -215,7 +214,6 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new TotemGhost(),
          new KillEffect(),
          new AspectRatio(),
-         new Atmosphere(),
          new Hands(),
          new Hands3D(),
          new Tracers(),
