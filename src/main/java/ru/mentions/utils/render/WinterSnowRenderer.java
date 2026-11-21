@@ -86,7 +86,8 @@ public final class WinterSnowRenderer {
                 try {
                     pass.setPipeline(pipeline);
                     RenderSystem.bindDefaultUniforms(pass);
-                    pass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
+                    com.mojang.blaze3d.buffers.GpuBufferSlice projection = LevelProjection.get();
+                    pass.setUniform("Projection", projection != null ? projection : RenderSystem.getProjectionMatrixBuffer());
                     pass.bindTexture("Sampler0", texture.method_71659(), texture.method_75484());
                     pass.setVertexBuffer(0, vertices);
                     com.mojang.blaze3d.systems.RenderSystem.class_5590 indices =

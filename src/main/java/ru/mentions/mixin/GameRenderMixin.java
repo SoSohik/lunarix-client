@@ -1,4 +1,7 @@
 package ru.mentions.mixin;
+import ru.mentions.utils.render.LevelProjection;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -281,4 +284,18 @@ public abstract class GameRenderMixin {
          }
       }
    }
+
+   @ModifyArg(
+      method = {"method_3188"},
+      at = @At(
+         value = "INVOKE",
+         target = "Lcom/mojang/blaze3d/systems/RenderSystem;setProjectionMatrix(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/class_10366;)V",
+         ordinal = 0
+      )
+   )
+   private GpuBufferSlice lunarix$captureLevelProjection(GpuBufferSlice slice) {
+      LevelProjection.set(slice);
+      return slice;
+   }
+
 }
