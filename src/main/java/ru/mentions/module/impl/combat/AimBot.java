@@ -191,6 +191,11 @@ public class AimBot extends Module {
    private float heldJitterPitch;
    private long legitSprintResumeAt;
 
+   private boolean fallStateValid;
+   private boolean fallStateFlag;
+   private int lastFallTick = -1;
+   private double lastFallY;
+
    public boolean isParticleTargetEsp() {
       return this.typeTargetESP.is("Ореол")
          || this.typeTargetESP.is("Треугольник")
@@ -219,12 +224,27 @@ public class AimBot extends Module {
       this.maceHitDone = false;
       this.wasMaceAirborne = false;
       this.lastMaceTarget = null;
+      this.fallStateValid = false;
+      this.fallStateFlag = false;
+      this.lastFallTick = -1;
+      this.lastFallY = 0.0;
       this.resetAim();
       super.onDisable();
    }
 
    @EventHandler
    public void onUpdate(EventUpdate event) {
+      if (mc.field_1724 != null) {
+         int tick = mc.field_1724.field_6012;
+         if (!this.fallStateValid || this.lastFallTick != tick) {
+            double curY = mc.field_1724.method_23318();
+            boolean flag = (!this.fallStateValid || tick != this.lastFallTick + 1) ? false : (this.lastFallY <= curY);
+            this.fallStateFlag = flag;
+            this.fallStateValid = true;
+            this.lastFallTick = tick;
+            this.lastFallY = curY;
+         }
+      }
       this.tickLegitSprintResume();
       if (this.canAssist()) {
          this.updateTarget();
@@ -542,18 +562,14 @@ public class AimBot extends Module {
                            if (!Client.get().friendManager().isFriend(name)) {
                               if (this.targets.get("Мобов").getValue() || aimedTarget instanceof class_1657) {
                                  if (holdingMace) {
-                                    if (this.maceHitDone) {
+                                    if (this.maceHitDone && this.lastMaceTarget == aimedTarget) {
                                        return;
                                     }
-                                    double hDist = this.horizontalDistanceTo(aimedTarget);
-                                    // Y різниця: гравець може бути зверху над ціллю (до 2.5 - 3.0 блоків) або трохи знизу
-                                    double playerY = mc.field_1724.method_23318();
-                                    double targetY = aimedTarget.method_23318();
-                                    double heightDiff = playerY - targetY;
-                                    if (hDist > 3.0 || heightDiff < -1.0 || heightDiff > 2.8) {
+                                    double dist = (double)mc.field_1724.method_5739(aimedTarget);
+                                    if (dist > maxReach) {
                                        return;
                                     }
-                                    // З булавою ігноруємо КД зброї повністю і б'ємо одразу при досягненні дистанції
+                                    // Mace hits bypass all crit requirements and hit immediately when in reach
                                  } else {
                                     double dist = (double)mc.field_1724.method_5739(aimedTarget);
                                     double allowedReach = (double)this.attackDistance.getValue().floatValue();
@@ -592,17 +608,20 @@ public class AimBot extends Module {
                                        || mc.field_1724.method_5869()
                                        || mc.field_1724.method_5799();
 
-                                    // Кріт-стан: тільки коли гравець реально у фазі падіння (isFalling).
-                                    // Коли нас б'є супротивник (isHurt / knockback), гравець підлітає вгору (velY > 0) —
-                                    // під час підйому кріт неможливий у Minecraft! Чекаємо, доки гравець досягне піку і почне падати (velY < 0 або fallDist > 0).
-                                    boolean isCritState = isFalling && !onGround;
-
                                     if (!restricted) {
                                        if (this.hitConditions.is("Только криты")) {
-                                          if (!isCritState) {
+                                          // System DLC exact tick and fall criteria
+                                          boolean inLava = mc.field_1724.method_5869();
+                                          boolean riding = mc.field_1724.method_5799();
+                                          boolean inWater = mc.field_1724.method_5771();
+                                          boolean isFallingSystem = !onGround && !inLava && !riding && !inWater
+                                             && !this.fallStateFlag
+                                             && (velY < -0.05 || fallDist > 0.0);
+                                          if (!isFallingSystem) {
                                              return;
                                           }
                                        } else if (this.hitConditions.is("Умные криты")) {
+                                          boolean isCritState = isFalling && !onGround;
                                           if (holdingJump || isAirborne) {
                                              // Затиснутий пробіл або гравець підкинутий ударом (у повітрі) —
                                              // суворо чекаємо кріта (фази падіння), не б'ємо під час підйому або на землі!

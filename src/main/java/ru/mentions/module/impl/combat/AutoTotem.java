@@ -127,6 +127,17 @@ public class AutoTotem extends Module {
       return !this.canSwapBack(mc.field_1724);
    }
 
+   public static boolean isCriticalDanger() {
+      AutoTotem module = instance;
+      if (module == null || !module.isEnabled()) {
+         return false;
+      }
+      if (mc.field_1724 == null) {
+         return false;
+      }
+      return module.needsTotem(mc.field_1724);
+   }
+
    public static boolean isActive() {
       AutoTotem module = instance;
       if (module == null || !module.isEnabled() || !module.ignoreAutoswap.getValue()) {
@@ -135,7 +146,7 @@ public class AutoTotem extends Module {
       if (mc.field_1724 == null) {
          return false;
       }
-      return module.needsTotem(mc.field_1724) || module.isHoldingTotemForDefense();
+      return module.needsTotem(mc.field_1724);
    }
 
    @Override
@@ -185,6 +196,11 @@ public class AutoTotem extends Module {
       }
 
       if (this.shouldIgnoreWhileUsing()) {
+         return;
+      }
+
+      AutoSwap autoSwap = AutoSwap.getInstance();
+      if (autoSwap != null && autoSwap.isEnabled() && autoSwap.isBypassActive()) {
          return;
       }
 

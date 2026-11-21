@@ -198,7 +198,7 @@ public final class TriggerUAttack implements IMinecraft {
    public static boolean isBestMomentToHit(boolean fallCheck) {
       if (mc.field_1724 == null) {
          return true;
-      } else if (mc.field_1724.method_6047().method_7909() == class_1802.field_49814) {
+      } else if (mc.field_1724.method_6047().method_31574(class_1802.field_49814)) {
          return true;
       } else if (!fallCheck) {
          return true;

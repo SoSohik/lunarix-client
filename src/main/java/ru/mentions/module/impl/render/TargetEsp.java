@@ -1871,7 +1871,7 @@ public class TargetEsp extends Module implements ModulePreview {
       if (alphaPC <= 0.001F) return;
 
       double t = animSeconds(now, speed);
-      double duration = 1400.0 / Math.max(0.2, (double)speed);
+      double duration = 1500.0 / Math.max(0.2, (double)speed);
       double elapsed = (double)now % duration;
       boolean down = elapsed > duration / 2.0;
       double raw = elapsed / (duration / 2.0);
@@ -1881,97 +1881,114 @@ public class TargetEsp extends Module implements ModulePreview {
 
       float yBase = (float)progress * Math.max(0.2F, height - 0.15F);
       float direction = down ? -1.0F : 1.0F;
-      float scanHeight = Math.max(0.12F, height * 0.28F);
+      float scanHeight = Math.max(0.14F, height * 0.22F);
       float yTop = yBase + direction * scanHeight;
 
-      // Tight body-hugging radius right against the player's hitbox:
-      // Entity width is ~0.6 blocks, so radius is ~0.3 blocks (body tight fit: 0.38F - 0.44F)
-      float bodyRadius = Math.max(0.38F, radius * 0.60F);
+      // Exact player body box dimensions: width ~0.65-0.75, height ~height
+      float hw = 0.38F; // half-width
+      float hd = 0.38F; // half-depth
 
       class_2960 glowTex = visualTexture("glow.png");
       class_4588 buffer = immediate.method_73477(ROMB_ESP.apply(glowTex));
-
-      int segs = 64;
-      float dAngle = (float)(Math.PI * 2.0 / (double)segs);
 
       matrices.method_22903();
       matrices.method_22904(tx, ty, tz);
       Matrix4f matrix = matrices.method_23760().method_23761();
 
-      int ringAlpha = (int)(Math.min(255.0F, 220.0F * glowMultiplier * alphaPC));
-      int trailAlpha = (int)(Math.min(255.0F, 90.0F * glowMultiplier * alphaPC));
+      int ringAlpha = (int)(Math.min(255.0F, 225.0F * glowMultiplier * alphaPC));
+      int trailAlpha = (int)(Math.min(255.0F, 70.0F * glowMultiplier * alphaPC));
 
-      // 1. Sleek scanning cylinder / sleeve tightly wrapping the body
-      for (int i = 0; i < segs; i++) {
-         float a0 = (float)i * dAngle;
-         float a1 = (float)(i + 1) * dAngle;
+      // 1. Futuristic 4-sided scanning laser beam curtain wrapping the player's rectangular body
+      float[][] corners = new float[][]{
+         {-hw, -hd},
+         { hw, -hd},
+         { hw,  hd},
+         {-hw,  hd}
+      };
 
-         float x0 = (float)Math.cos((double)a0) * bodyRadius;
-         float z0 = (float)Math.sin((double)a0) * bodyRadius;
-         float x1 = (float)Math.cos((double)a1) * bodyRadius;
-         float z1 = (float)Math.sin((double)a1) * bodyRadius;
+      for (int i = 0; i < 4; i++) {
+         float x0 = corners[i][0];
+         float z0 = corners[i][1];
+         float x1 = corners[(i + 1) % 4][0];
+         float z1 = corners[(i + 1) % 4][1];
 
-         int c0 = ColorUtil.fade((int)(i * 6 + t * 140.0));
-         int c1 = ColorUtil.fade((int)((i + 1) * 6 + t * 140.0));
+         int c0 = ColorUtil.fade((int)(i * 45 + t * 140.0));
+         int c1 = ColorUtil.fade((int)((i + 1) * 45 + t * 140.0));
 
          int c0Base = ColorUtil.replAlpha(c0, ringAlpha);
          int c1Base = ColorUtil.replAlpha(c1, ringAlpha);
          int c0Top = ColorUtil.replAlpha(c0, trailAlpha);
          int c1Top = ColorUtil.replAlpha(c1, trailAlpha);
-         int cZero = ColorUtil.replAlpha(c0, 0);
 
-         float u0 = (float)i / (float)segs;
-         float u1 = (float)(i + 1) / (float)segs;
+         // Outer wall
+         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
 
-         // Outer face
-         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-
-         // Inner face
-         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(u0, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(u1, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(u1, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
-         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(u0, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         // Inner wall
+         buffer.method_22918(matrix, x0, yTop, z0).method_39415(c0Top).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         buffer.method_22918(matrix, x1, yTop, z1).method_39415(c1Top).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         buffer.method_22918(matrix, x1, yBase, z1).method_39415(c1Base).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
+         buffer.method_22918(matrix, x0, yBase, z0).method_39415(c0Base).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, -1.0F);
       }
 
-      // 2. Bright sharp scanning rim line at yBase right on the body perimeter
-      float rimThick = 0.025F * glowMultiplier;
-      float rInner = bodyRadius - rimThick;
-      float rOuter = bodyRadius + rimThick;
+      // 2. Glowing rectangular scan slice filling at yBase
+      int planeColor = ColorUtil.fade((int)(t * 140.0));
+      int planeAlpha = (int)(Math.min(255.0F, 85.0F * glowMultiplier * alphaPC));
+      int cPlane = ColorUtil.replAlpha(planeColor, planeAlpha);
 
-      for (int i = 0; i < segs; i++) {
-         float a0 = (float)i * dAngle;
-         float a1 = (float)(i + 1) * dAngle;
+      buffer.method_22918(matrix, -hw, yBase, -hd).method_39415(cPlane).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+      buffer.method_22918(matrix,  hw, yBase, -hd).method_39415(cPlane).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+      buffer.method_22918(matrix,  hw, yBase,  hd).method_39415(cPlane).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+      buffer.method_22918(matrix, -hw, yBase,  hd).method_39415(cPlane).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
 
-         float x0In = (float)Math.cos((double)a0) * rInner;
-         float z0In = (float)Math.sin((double)a0) * rInner;
-         float x1In = (float)Math.cos((double)a1) * rInner;
-         float z1In = (float)Math.sin((double)a1) * rInner;
+      buffer.method_22918(matrix, -hw, yBase,  hd).method_39415(cPlane).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
+      buffer.method_22918(matrix,  hw, yBase,  hd).method_39415(cPlane).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
+      buffer.method_22918(matrix,  hw, yBase, -hd).method_39415(cPlane).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
+      buffer.method_22918(matrix, -hw, yBase, -hd).method_39415(cPlane).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, -1.0F, 0.0F);
 
-         float x0Out = (float)Math.cos((double)a0) * rOuter;
-         float z0Out = (float)Math.sin((double)a0) * rOuter;
-         float x1Out = (float)Math.cos((double)a1) * rOuter;
-         float z1Out = (float)Math.sin((double)a1) * rOuter;
+      // 3. Sci-fi high-tech corner brackets around the entity frame
+      float bracketLen = 0.14F;
+      float bracketThick = 0.02F * glowMultiplier;
+      int bracketAlpha = (int)(Math.min(255.0F, 255.0F * glowMultiplier * alphaPC));
+      int cBracket = ColorUtil.replAlpha(planeColor, bracketAlpha);
 
-         int c = ColorUtil.fade((int)(i * 6 + t * 140.0));
-         int cBright = ColorUtil.replAlpha(c, (int)(Math.min(255.0F, 255.0F * glowMultiplier * alphaPC)));
+      // 4 corners: (-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd)
+      float[][] bDirs = new float[][]{
+         { 1.0F,  0.0F,  0.0F,  1.0F},
+         {-1.0F,  0.0F,  0.0F,  1.0F},
+         {-1.0F,  0.0F,  0.0F, -1.0F},
+         { 1.0F,  0.0F,  0.0F, -1.0F}
+      };
 
-         buffer.method_22918(matrix, x0In, yBase, z0In).method_39415(cBright).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, x1In, yBase, z1In).method_39415(cBright).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, x1Out, yBase, z1Out).method_39415(cBright).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
-         buffer.method_22918(matrix, x0Out, yBase, z0Out).method_39415(cBright).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+      for (int i = 0; i < 4; i++) {
+         float cx = corners[i][0];
+         float cz = corners[i][1];
+         float dx1 = bDirs[i][0] * bracketLen;
+         float dz1 = bDirs[i][1] * bracketLen;
+         float dx2 = bDirs[i][2] * bracketLen;
+         float dz2 = bDirs[i][3] * bracketLen;
+
+         // Arm 1
+         buffer.method_22918(matrix, cx, yBase - bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, cx + dx1, yBase - bracketThick, cz + dz1).method_39415(cBracket).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, cx + dx1, yBase + bracketThick, cz + dz1).method_39415(cBracket).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, cx, yBase + bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+
+         // Arm 2
+         buffer.method_22918(matrix, cx, yBase - bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, cx + dx2, yBase - bracketThick, cz + dz2).method_39415(cBracket).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, cx + dx2, yBase + bracketThick, cz + dz2).method_39415(cBracket).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
+         buffer.method_22918(matrix, cx, yBase + bracketThick, cz).method_39415(cBracket).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 1.0F, 0.0F);
       }
 
       matrices.method_22909();
 
-      // 3. Subtle body-centered neon scan glow
+      // 4. Centered neon laser glow at scan line height
       float scanY = (float)(ty + (double)yBase);
-      float bloomSize = bodyRadius * 2.3F;
-      int bloomAlpha = (int)(Math.min(255.0F, 140.0F * glowMultiplier * alphaPC));
-      int beamColor = ColorUtil.fade((int)(t * 140.0));
-      drawGroundDiscTESP(immediate, matrices, tx, scanY, tz, bodyRadius * 1.08F, (float)(t * 60.0), glowTex, beamColor, (int)((float)bloomAlpha * 0.75F));
-      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.5F, 0.0F, glowTex, beamColor, bloomAlpha);
+      float bloomSize = hw * 2.8F;
+      int bloomAlpha = (int)(Math.min(255.0F, 150.0F * glowMultiplier * alphaPC));
+      drawBillboardTESP(immediate, matrices, camera, tx, scanY, tz, bloomSize, bloomSize * 0.45F, 0.0F, glowTex, planeColor, bloomAlpha);
    }
 }

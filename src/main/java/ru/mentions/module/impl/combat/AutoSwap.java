@@ -39,6 +39,20 @@ import ru.mentions.utils.notification.NotificationManager;
 )
 @Environment(EnvType.CLIENT)
 public class AutoSwap extends Module {
+   private static volatile AutoSwap instance;
+
+   public static AutoSwap getInstance() {
+      return instance;
+   }
+
+   public boolean isBypassActive() {
+      return this.bypassActive || this.invStep > 0;
+   }
+
+   public AutoSwap() {
+      instance = this;
+   }
+
    private final ModeSetting mode = new ModeSetting(this, "Режим", "Rage", "Legit", "Inventory");
    private final ModeSetting rageStyle = new ModeSetting(this, "Тип свапа", "Двойной", "Тройной").setVisible(() -> this.mode.is("Rage"));
    private final ModeSetting invStyle = new ModeSetting(this, "Тип свапа (Inv)", "Двойной", "Тройной", "Бинды").setVisible(() -> this.mode.is("Inventory"));
@@ -224,7 +238,7 @@ public class AutoSwap extends Module {
          } else {
             class_1703 screenHandler = mc.field_1724.field_7512;
             if (this.bypassActive) {
-               if (mc.field_1724.method_6115() || (AutoTotem.isActive() && !this.bypassItemName.contains("Тотем"))) {
+               if (AutoTotem.isCriticalDanger() && !this.bypassItemName.contains("Тотем")) {
                   this.bypassActive = false;
                   this.bypassSwapped = false;
                   this.bypassSlot = -1;
@@ -275,8 +289,7 @@ public class AutoSwap extends Module {
 
    public boolean canPerformSwap(class_1792 targetItem) {
       if (mc.field_1724 == null) return false;
-      if (mc.field_1724.method_6115()) return false;
-      if (AutoTotem.isActive() && targetItem != class_1802.field_8288) return false;
+      if (AutoTotem.isCriticalDanger() && targetItem != class_1802.field_8288) return false;
       return true;
    }
 
@@ -284,7 +297,6 @@ public class AutoSwap extends Module {
    public void input(EventKey event) {
       if (mc.field_1755 == null) {
          if (this.bypassActive || this.invStep > 0) return;
-         if (mc.field_1724 != null && mc.field_1724.method_6115()) return;
          if (this.mode.is("Inventory")) {
             if (this.invStyle.is("Двойной")) {
                if (this.bind.get() != -1 && event.getKey() == this.bind.get()) {
@@ -492,7 +504,19 @@ public class AutoSwap extends Module {
    }
 
    public static boolean isSphere(class_1799 stack) {
-      return stack != null && !stack.method_7960() ? stack.method_31574(class_1802.field_8575) : false;
+      if (stack == null || stack.method_7960()) {
+         return false;
+      }
+      if (stack.method_31574(class_1802.field_8575)) {
+         return true;
+      }
+      String name = stack.method_7964().getString().toLowerCase();
+      return name.contains("сфер")
+         || name.contains("шар")
+         || name.contains("талисман")
+         || name.contains("head")
+         || name.contains("skull")
+         || name.contains("голов");
    }
 
    private int findSphereSlot() {
