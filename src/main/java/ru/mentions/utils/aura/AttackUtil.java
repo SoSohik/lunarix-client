@@ -68,9 +68,12 @@ public final class AttackUtil implements IMinecraft {
    }
 
    public static boolean isPlayerInCriticalState() {
-      boolean crit = mc.field_1724.field_6017 > (double)(!ServerUtil.isCopyTime() && !ServerUtil.isFunTime() ? 0.0F : MathUtil.random(0.01F, 0.08F))
-         && (mc.field_1724.field_6017 < 0.08 || !SimulatedPlayer.simulateLocalPlayer(1).onGround);
-      return !mc.field_1724.method_24828() && crit;
+      if (mc.field_1724 == null || mc.field_1724.method_24828()) {
+         return false;
+      }
+      double fallDist = mc.field_1724.field_6017;
+      double velY = mc.field_1724.method_18798().field_1351;
+      return fallDist > 0.0 || velY <= 0.005;
    }
 
    public static boolean isPrePlayerInCriticalState(SimulatedPlayer simulatedPlayer) {

@@ -16,9 +16,15 @@ import net.minecraft.class_1646;
 import net.minecraft.class_1657;
 import net.minecraft.class_1799;
 import net.minecraft.class_1802;
+import net.minecraft.class_2338;
+import net.minecraft.class_2350;
 import net.minecraft.class_238;
 import net.minecraft.class_239;
 import net.minecraft.class_243;
+import net.minecraft.class_265;
+import net.minecraft.class_2680;
+import net.minecraft.class_2848;
+import net.minecraft.class_2848.class_2849;
 import net.minecraft.class_2960;
 import net.minecraft.class_3532;
 import net.minecraft.class_3966;
@@ -535,24 +541,44 @@ public class AimBot extends Module {
                                        return;
                                     }
 
-                                    float cd = mc.field_1724.method_7261(0.0F);
-                                    float threshold = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.92F;
-                                    if (cd < threshold) {
-                                       return;
-                                    }
-
                                     boolean onGround = mc.field_1724.method_24828();
                                     boolean holdingJump = mc.field_1690.field_1903.method_1434();
                                     double velY = mc.field_1724.method_18798().field_1351;
                                     double fallDist = mc.field_1724.field_6017;
+                                    boolean isHurt = mc.field_1724.field_6235 > 0;
+                                    double distToGround = getDistanceToGround(mc.field_1724);
+
+                                    // Гравець вважається у повітрі, якщо isOnGround == false або є реальна відстань до блоку
+                                    boolean isAirborne = !onGround || distToGround > 0.005;
+
+                                    // Дуже близько до землі (перед самим приземленням)
+                                    boolean closeToGround = isAirborne && distToGround <= 0.45;
+
+                                    float cd = mc.field_1724.method_7261(0.0F);
+                                    float baseThreshold = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.92F;
+                                    // Якщо ми в повітрі і дуже близько до землі — б'ємо при cd >= 0.88F, щоб встигнути дати кріт до приземлення
+                                    float threshold = (closeToGround && isAirborne) ? Math.min(baseThreshold, 0.88F) : baseThreshold;
+                                    if (cd < threshold) {
+                                       return;
+                                    }
+
                                     boolean restricted = AttackUtil.hasMovementRestrictions()
                                        || AuraUtil.isPlayerInWeb()
                                        || mc.field_1724.method_6101()
                                        || mc.field_1724.method_5771()
                                        || mc.field_1724.method_5869()
                                        || mc.field_1724.method_5799();
-                                    boolean isCritState = !onGround
-                                       && (velY < -0.05 || fallDist > 0.0 || AttackUtil.isPlayerInCriticalState());
+
+                                    // Кріт-стан: гравець у повітрі та починає падати (velY <= 0.005), або fallDist > 0,
+                                    // або дуже близько до землі (low crit), або відкинутий ударом супротивника (isHurt і закінчився підйом velY <= 0.02)
+                                    boolean isCritState = isAirborne && (
+                                       velY <= 0.005
+                                       || fallDist > 0.0
+                                       || closeToGround
+                                       || (isHurt && velY <= 0.02)
+                                       || AttackUtil.isPlayerInCriticalState()
+                                    );
+
                                     if (!restricted) {
                                        if (this.hitConditions.is("Только криты")) {
                                           if (!isCritState) {
@@ -560,13 +586,15 @@ public class AimBot extends Module {
                                           }
                                        } else if (this.hitConditions.is("Умные криты")) {
                                           if (holdingJump) {
-                                             // затиснутий пробіл — б'ємо тільки в кріт-вікно: в повітрі під час падіння
-                                             boolean critWindow = !onGround && (velY < -0.03 || fallDist > 0.0);
-                                             if (!critWindow) {
+                                             // Затиснутий пробіл — б'ємо тільки у кріт-вікно (падаємо, вершина, низько біля землі)
+                                             if (!isCritState) {
                                                 return;
                                              }
-                                          } else if (!onGround && !isCritState) {
-                                             return;
+                                          } else if (isAirborne) {
+                                             // У повітрі (після отримання удару або стрибка) — б'ємо тільки коли є кріт
+                                             if (!isCritState) {
+                                                return;
+                                             }
                                           }
                                        }
                                     }
@@ -600,7 +628,9 @@ public class AimBot extends Module {
          boolean sprint = mc.field_1724.method_5624();
          boolean resetSprint = sprint && !this.sprintReset.is("Нет");
          boolean legitReset = resetSprint && this.sprintReset.is("Legit");
-         boolean releaseSprintKey = resetSprint && (this.sprintReset.is("Silent") || legitReset);
+         boolean silentReset = resetSprint && this.sprintReset.is("Silent");
+         boolean packetReset = resetSprint && this.sprintReset.is("Packet");
+         boolean releaseSprintKey = resetSprint && (silentReset || legitReset);
          boolean sprintKeyPressed = mc.field_1690.field_1867.method_1434();
          boolean legitScheduled = false;
 
@@ -609,12 +639,22 @@ public class AimBot extends Module {
                mc.field_1690.field_1867.method_23481(false);
             }
 
+            if (packetReset && mc.method_1562() != null) {
+               mc.method_1562().method_52787(new class_2848(mc.field_1724, class_2849.field_12985));
+            }
+
             if (resetSprint) {
                mc.field_1724.method_5728(false);
             }
 
             mc.field_1761.method_2918(mc.field_1724, target);
             mc.field_1724.method_6104(class_1268.field_5808);
+
+            if (packetReset && sprint && mc.method_1562() != null) {
+               mc.method_1562().method_52787(new class_2848(mc.field_1724, class_2849.field_12981));
+               mc.field_1724.method_5728(true);
+            }
+
             if (legitReset) {
                long delay = (long)this.sprintResumeDelay.getValue().floatValue();
                this.legitSprintResumeAt = System.currentTimeMillis() + delay;
@@ -635,6 +675,59 @@ public class AimBot extends Module {
             }
          }
       }
+   }
+
+   public static double getDistanceToGround(class_1309 entity) {
+      if (entity == null || mc.field_1687 == null) {
+         return 0.0;
+      }
+      class_238 box = entity.method_5829();
+      double feetY = box.field_1322;
+      double checkDist = 3.5;
+
+      double highestGroundY = Double.NEGATIVE_INFINITY;
+      int minX = class_3532.method_15357(box.field_1323);
+      int maxX = class_3532.method_15357(box.field_1320 + 1.0);
+      int minY = class_3532.method_15357(feetY - checkDist);
+      int maxY = class_3532.method_15357(feetY + 0.1);
+      int minZ = class_3532.method_15357(box.field_1321);
+      int maxZ = class_3532.method_15357(box.field_1324 + 1.0);
+
+      class_2338.class_2339 mutablePos = new class_2338.class_2339();
+      for (int y = maxY; y >= minY; y--) {
+         for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+               mutablePos.method_10103(x, y, z);
+               class_2680 state = mc.field_1687.method_8320(mutablePos);
+               if (!state.method_26215()) {
+                  class_265 shape = state.method_26218(mc.field_1687, mutablePos);
+                  if (!shape.method_1110()) {
+                     for (class_238 shapeBox : shape.method_1090()) {
+                        double actualBoxMaxY = (double)y + shapeBox.field_1325;
+                        double actualBoxMinX = (double)x + shapeBox.field_1323;
+                        double actualBoxMaxX = (double)x + shapeBox.field_1320;
+                        double actualBoxMinZ = (double)z + shapeBox.field_1321;
+                        double actualBoxMaxZ = (double)z + shapeBox.field_1324;
+                        if (box.field_1320 > actualBoxMinX && box.field_1323 < actualBoxMaxX
+                              && box.field_1324 > actualBoxMinZ && box.field_1321 < actualBoxMaxZ) {
+                           if (actualBoxMaxY <= feetY + 0.05 && actualBoxMaxY > highestGroundY) {
+                              highestGroundY = actualBoxMaxY;
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+         if (highestGroundY != Double.NEGATIVE_INFINITY && highestGroundY >= (double)y) {
+            break;
+         }
+      }
+
+      if (highestGroundY == Double.NEGATIVE_INFINITY) {
+         return 3.5;
+      }
+      return Math.max(0.0, feetY - highestGroundY);
    }
 
    private boolean isAimingAtTarget(class_1309 target, double maxDist) {
