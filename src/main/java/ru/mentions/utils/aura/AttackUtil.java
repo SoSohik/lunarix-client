@@ -73,7 +73,7 @@ public final class AttackUtil implements IMinecraft {
       }
       double fallDist = mc.field_1724.field_6017;
       double velY = mc.field_1724.method_18798().field_1351;
-      return fallDist > 0.0 || velY <= 0.005;
+      return fallDist > 0.0 || velY < 0.0;
    }
 
    public static boolean isPrePlayerInCriticalState(SimulatedPlayer simulatedPlayer) {

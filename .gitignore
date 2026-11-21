@@ -22,3 +22,9 @@ javac*.args
 
 *.prepatch
 *.screamerbak
+
+build_and_package.py
+build_classes/
+mods/
+temp_class/
+__pycache__/

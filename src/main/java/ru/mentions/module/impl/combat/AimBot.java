@@ -577,13 +577,16 @@ public class AimBot extends Module {
                                     // Гравець вважається у повітрі, якщо isOnGround == false або є реальна відстань до блоку
                                     boolean isAirborne = !onGround || distToGround > 0.005;
 
-                                    // Дуже близько до землі (перед самим приземленням)
-                                    boolean closeToGround = isAirborne && distToGround <= 0.45;
+                                    // Гравець строго падає (критичний стан у Minecraft вимагає fallDistance > 0 або рух вниз velY < 0 при не на землі)
+                                    boolean isFalling = isAirborne && (fallDist > 0.0 || velY < 0.0);
+
+                                    // Дуже близько до землі під час падіння (перед самим приземленням)
+                                    boolean closeToGround = isAirborne && distToGround <= 0.45 && velY < 0.0;
 
                                     float cd = mc.field_1724.method_7261(0.0F);
                                     float baseThreshold = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.92F;
-                                    // Якщо ми в повітрі і дуже близько до землі — б'ємо при cd >= 0.88F, щоб встигнути дати кріт до приземлення
-                                    float threshold = (closeToGround && isAirborne) ? Math.min(baseThreshold, 0.88F) : baseThreshold;
+                                    // Якщо ми падаємо і дуже близько до землі — б'ємо при cd >= 0.88F, щоб встигнути дати кріт до торкання землі
+                                    float threshold = closeToGround ? Math.min(baseThreshold, 0.88F) : baseThreshold;
                                     if (cd < threshold) {
                                        return;
                                     }
@@ -595,15 +598,10 @@ public class AimBot extends Module {
                                        || mc.field_1724.method_5869()
                                        || mc.field_1724.method_5799();
 
-                                    // Кріт-стан: гравець у повітрі та починає падати (velY <= 0.005), або fallDist > 0,
-                                    // або дуже близько до землі (low crit), або відкинутий ударом супротивника (isHurt і закінчився підйом velY <= 0.02)
-                                    boolean isCritState = isAirborne && (
-                                       velY <= 0.005
-                                       || fallDist > 0.0
-                                       || closeToGround
-                                       || (isHurt && velY <= 0.02)
-                                       || AttackUtil.isPlayerInCriticalState()
-                                    );
+                                    // Кріт-стан: тільки коли гравець реально у фазі падіння (isFalling).
+                                    // Коли нас б'є супротивник (isHurt / knockback), гравець підлітає вгору (velY > 0) —
+                                    // під час підйому кріт неможливий у Minecraft! Чекаємо, доки гравець досягне піку і почне падати (velY < 0 або fallDist > 0).
+                                    boolean isCritState = isFalling && !onGround;
 
                                     if (!restricted) {
                                        if (this.hitConditions.is("Только криты")) {
@@ -611,13 +609,9 @@ public class AimBot extends Module {
                                              return;
                                           }
                                        } else if (this.hitConditions.is("Умные криты")) {
-                                          if (holdingJump) {
-                                             // Затиснутий пробіл — б'ємо тільки у кріт-вікно (падаємо, вершина, низько біля землі)
-                                             if (!isCritState) {
-                                                return;
-                                             }
-                                          } else if (isAirborne) {
-                                             // У повітрі (після отримання удару або стрибка) — б'ємо тільки коли є кріт
+                                          if (holdingJump || isAirborne) {
+                                             // Затиснутий пробіл або гравець підкинутий ударом (у повітрі) —
+                                             // суворо чекаємо кріта (фази падіння), не б'ємо під час підйому або на землі!
                                              if (!isCritState) {
                                                 return;
                                              }
