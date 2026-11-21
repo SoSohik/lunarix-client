@@ -194,6 +194,7 @@ public class AttackAura extends Module {
       "Карты",
       "Мечи",
       "Девочка-целочка",
+      "Скан",
       "Не отображать"
    );
    public ModeSetting sysEffect = new ModeSetting(this, "Эффект", "Кольцо", "Треугольник", "Молния", "Спираль", "Орбита", "Угли", "Руны", "Пульс")

@@ -130,6 +130,7 @@ public class AimBot extends Module {
       "Карты",
       "Мечи",
       "Девочка-целочка",
+      "Скан",
       "Не отображать"
    );
    public SliderSetting cubeSize = new SliderSetting(this, "Размер куба", 1.15F, 0.6F, 2.5F, 0.05F).setVisible(() -> this.typeTargetESP.is("Куб"));

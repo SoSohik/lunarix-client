@@ -16,9 +16,9 @@ import ru.mentions.utils.render.RenderUtil;
 import ru.mentions.window.DualWindowService;
 
 @Environment(EnvType.CLIENT)
-public class ScreamerScreen extends class_437 implements IMinecraft {
+public class ScreamerScreen extends class_437 implements IMinecraft, ClickGuiScreen {
    private static final class_2960 IMAGE = class_2960.method_60655("client", "textures/screamer.png");
-   private static final long DURATION_NANOS = 2000000000L;
+   private static final long DURATION_NANOS = 3000000000L; // 3 seconds
    private final class_437 parent;
    private final long startNanos = System.nanoTime();
    private boolean closed = false;
@@ -40,13 +40,16 @@ public class ScreamerScreen extends class_437 implements IMinecraft {
    }
 
    public void method_25394(class_332 context, int mouseX, int mouseY, float delta) {
+   }
+
+   @Override
+   public void renderOverlay(class_332 context, net.minecraft.class_9779 tickCounter) {
       if (!DualWindowService.isCleanPass()) {
          if (System.nanoTime() - this.startNanos >= DURATION_NANOS) {
             if (!this.closed) {
                this.closed = true;
                mc.method_1507(this.parent);
             }
-
             return;
          }
 
@@ -57,6 +60,27 @@ public class ScreamerScreen extends class_437 implements IMinecraft {
          RenderUtil.Images.texture(IMAGE, 0.0F, 0.0F, w, h, ColorUtil.getColor(255));
          Render2D.endOverlay();
       }
+   }
+
+   @Override
+   public boolean isSearchActive() {
+      return false;
+   }
+
+   @Override
+   public void openCosmetics() {
+   }
+
+   @Override
+   public void openHandsEditor() {
+   }
+
+   @Override
+   public void openPreviewEditor(ru.mentions.module.api.Module module) {
+   }
+
+   @Override
+   public void openCrosshairEditor() {
    }
 
    public boolean method_25402(class_11909 click, boolean doubled) {

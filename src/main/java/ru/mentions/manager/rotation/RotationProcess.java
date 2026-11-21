@@ -530,7 +530,7 @@ public class RotationProcess extends Component {
          return;
       }
 
-      if (mc.field_1724 != null && FreeLookUtil.initialized) {
+      if (mc.field_1724 != null && FreeLookUtil.active) {
          mc.field_1724.method_36456(mc.field_1724.field_6241 = FreeLookUtil.freeYaw);
          mc.field_1724.method_36457(FreeLookUtil.freePitch);
       }
@@ -982,7 +982,8 @@ public class RotationProcess extends Component {
             || espMode.equals("Пентограма")
             || espMode.equals("Атом")
             || espMode.equals("Карты")
-            || espMode.equals("Мечи");
+            || espMode.equals("Мечи")
+            || espMode.equals("Скан");
          if (alphaPC > 0.001F && this.target != null && legacyShapeEsp) {
             class_4587 matricesL = e.getMatrixStack();
             class_243 lerpedPosL = this.target.method_30950(e.getTickDelta());
@@ -1013,6 +1014,8 @@ public class RotationProcess extends Component {
                TargetEsp.renderCardsESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
             } else if (espMode.equals("Мечи")) {
                TargetEsp.renderSwordsESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
+            } else if (espMode.equals("Скан")) {
+               TargetEsp.renderScanESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL, 1.0F, 1.5F);
             }
          }
 
