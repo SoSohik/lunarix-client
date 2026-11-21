@@ -172,6 +172,9 @@ public class AimBot extends Module {
    private static final double MACE_RAY_REACH = 5.0;
    private static final double MACE_MIN_HEIGHT = 1.6;
    private static final double MACE_MAX_HEIGHT = 2.0;
+   private boolean maceHitDone = false;
+   private boolean wasMaceAirborne = false;
+   private class_1309 lastMaceTarget = null;
    private float subpixelYaw = 0.0F;
    private float subpixelPitch = 0.0F;
    private long lastFrameTime = 0L;
@@ -231,6 +234,9 @@ public class AimBot extends Module {
    }
 
    private void resetAim() {
+      this.maceHitDone = false;
+      this.wasMaceAirborne = false;
+      this.lastMaceTarget = null;
       this.subpixelYaw = 0.0F;
       this.subpixelPitch = 0.0F;
       this.lastFrameTime = 0L;
@@ -504,6 +510,23 @@ public class AimBot extends Module {
                   if (!this.onlyOnClick.getValue() || this.isClicking()) {
                      if (!this.onlyWeapon.getValue() || this.isHoldingWeapon()) {
                         boolean holdingMace = isHoldingMace(mc.field_1724);
+                        if (!holdingMace) {
+                           this.maceHitDone = false;
+                           this.wasMaceAirborne = false;
+                           this.lastMaceTarget = null;
+                        } else {
+                           boolean onGround = mc.field_1724.method_24828();
+                           if (!onGround) {
+                              this.wasMaceAirborne = true;
+                           } else if (this.wasMaceAirborne) {
+                              this.maceHitDone = false;
+                              this.wasMaceAirborne = false;
+                           }
+
+                           if (this.onlyOnClick.getValue() && !this.isClicking()) {
+                              this.maceHitDone = false;
+                           }
+                        }
                         double maxReach = holdingMace ? 3.5 : (double)this.attackDistance.getValue().floatValue();
                         class_1309 aimedTarget = this.resolveCrosshairEntity(maxReach);
                         if (aimedTarget == null && target != null) {
@@ -525,6 +548,9 @@ public class AimBot extends Module {
                            if (!Client.get().friendManager().isFriend(name)) {
                               if (this.targets.get("Мобов").getValue() || aimedTarget instanceof class_1657) {
                                  if (holdingMace) {
+                                    if (this.maceHitDone) {
+                                       return;
+                                    }
                                     double hDist = this.horizontalDistanceTo(aimedTarget);
                                     // Y різниця: гравець може бути зверху над ціллю (до 2.5 - 3.0 блоків) або трохи знизу
                                     double playerY = mc.field_1724.method_23318();
@@ -601,6 +627,10 @@ public class AimBot extends Module {
                                  }
 
                                  this.performAttack(aimedTarget);
+                                 if (holdingMace) {
+                                    this.maceHitDone = true;
+                                    this.lastMaceTarget = aimedTarget;
+                                 }
                               }
                            }
                         }

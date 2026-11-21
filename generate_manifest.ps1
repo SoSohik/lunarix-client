@@ -43,5 +43,6 @@ foreach ($relPath in $filesToCheck) {
 }
 
 $manifest.files = $fileList
-$manifest | ConvertTo-Json -Depth 10 | Set-Content -Path $manifestPath -Encoding UTF8
+$json = $manifest | ConvertTo-Json -Depth 10
+[System.IO.File]::WriteAllText($manifestPath, $json, (New-Object System.Text.UTF8Encoding($false)))
 Write-Output "manifest.json успішно оновлено! Оброблено $($fileList.Count) файлів."

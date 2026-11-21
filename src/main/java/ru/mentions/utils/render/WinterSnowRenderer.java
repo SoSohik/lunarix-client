@@ -93,7 +93,7 @@ public final class WinterSnowRenderer {
                     com.mojang.blaze3d.systems.RenderSystem.class_5590 indices =
                             RenderSystem.getSequentialBuffer(class_5596.field_27382);
                     pass.setIndexBuffer(indices.method_68274(quads * 6), indices.method_31924());
-                    pass.drawIndexed(quads * 6, 1, 0, 0);
+                    pass.drawIndexed(0, 0, quads * 6, 1);
                 } finally {
                     pass.close();
                 }
