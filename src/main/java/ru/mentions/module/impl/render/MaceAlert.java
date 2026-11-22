@@ -13,6 +13,7 @@ import net.minecraft.class_1802;
 import net.minecraft.class_243;
 import net.minecraft.class_2960;
 import net.minecraft.class_7923;
+import ru.mentions.Client;
 import ru.mentions.manager.event_impl.EventRender3D;
 import ru.mentions.manager.event_impl.EventTick;
 import ru.mentions.manager.events.orbit.EventHandler;
@@ -35,6 +36,7 @@ import ru.mentions.utils.render.WorldRenderBatcher;
 @Environment(EnvType.CLIENT)
 public class MaceAlert extends Module {
    public SliderSetting range = new SliderSetting(this, "Радиус", 30.0F, 5.0F, 100.0F, 5.0F);
+   public BooleanSetting ignoreFriends = new BooleanSetting(this, "Игнорировать друзей", true);
    public BooleanSetting sound = new BooleanSetting(this, "Звук", true);
    public ModeSetting soundMode = new ModeSetting(
          this,
@@ -78,13 +80,17 @@ public class MaceAlert extends Module {
          for (class_1297 entity : mc.field_1687.method_18112()) {
             if (entity instanceof class_1657) {
                class_1657 player = (class_1657)entity;
+               String playerName = player.method_5477().getString();
+               if (this.ignoreFriends.getValue() && Client.get().friendManager() != null && Client.get().friendManager().isFriend(playerName)) {
+                  continue;
+               }
                if (entity != mc.field_1724 && !(mc.field_1724.method_5739(entity) > r) && this.isHoldingMace(player)) {
                   int id = entity.method_5628();
                   current.add(id);
                   long last = this.lastWarnedTime.getOrDefault(id, 0L);
                   if (now - last > 15000L) {
                      this.lastWarnedTime.put(id, now);
-                     String name = player.method_5477().getString();
+                     String name = playerName;
                      int dist = (int)mc.field_1724.method_5739(entity);
                      NotificationManager.send(
                         "§c" + name + " §fдержит булаву! §7(" + dist + "м)",

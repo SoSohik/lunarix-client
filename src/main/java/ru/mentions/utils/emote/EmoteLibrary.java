@@ -141,6 +141,9 @@ public final class EmoteLibrary implements IMinecraft {
             try (InputStream stream = EmoteLibrary.class.getResourceAsStream("/assets/zenith/emotes/" + path + ".json")) {
                if (stream != null) {
                   JsonObject json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+                  if (json.has("emote") && (!json.has("version") || json.get("version").getAsInt() < 3)) {
+                     json.addProperty("version", 3);
+                  }
                   String display = displayName(json, id);
                   Map animations = UniversalAnimLoader.loadAnimations(json);
                   if (animations.isEmpty()) {

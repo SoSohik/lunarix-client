@@ -234,7 +234,7 @@ public class EmotionWheelScreen extends class_437 implements IMinecraft {
                   if (this.assigning != null) {
                      module.setSlot(this.page, i, this.assigning);
                      module.play(this.assigning);
-                     this.method_25419();
+                     super.method_25419();
                      return true;
                   }
 
@@ -262,7 +262,7 @@ public class EmotionWheelScreen extends class_437 implements IMinecraft {
                      }
 
                      module.play(canonical);
-                     this.method_25419();
+                     super.method_25419();
                   }
 
                   return true;
