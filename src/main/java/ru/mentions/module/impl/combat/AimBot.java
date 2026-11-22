@@ -889,6 +889,8 @@ public class AimBot extends Module {
          return false;
       } else if (mc.field_1755 != null) {
          return false;
+      } else if (ru.mentions.module.impl.player.ClickHelper.isActionActive()) {
+         return false;
       } else {
          return this.onlyOnClick.getValue() && !this.isClicking() ? false : !this.onlyWeapon.getValue() || this.isHoldingWeapon();
       }

@@ -1,23 +1,32 @@
 package ru.mentions.module.impl.render;
 
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.vertex.VertexFormat.class_5596;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_10799;
+import net.minecraft.class_12247;
 import net.minecraft.class_1268;
 import net.minecraft.class_1297;
 import net.minecraft.class_1309;
 import net.minecraft.class_1657;
 import net.minecraft.class_1921;
+import net.minecraft.class_2246;
+import net.minecraft.class_2248;
+import net.minecraft.class_2338;
 import net.minecraft.class_238;
-import net.minecraft.class_2394;
 import net.minecraft.class_2398;
 import net.minecraft.class_243;
+import net.minecraft.class_2680;
+import net.minecraft.class_290;
 import net.minecraft.class_2960;
 import net.minecraft.class_310;
 import net.minecraft.class_3298;
@@ -29,6 +38,7 @@ import net.minecraft.class_7833;
 import net.minecraft.class_9799;
 import net.minecraft.class_4597.class_4598;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.mentions.cosmetics.anim.GeoAnimation;
@@ -44,12 +54,13 @@ import ru.mentions.manager.event_impl.AttackEvent;
 import ru.mentions.manager.event_impl.EventRender3D;
 import ru.mentions.manager.event_impl.EventTick;
 import ru.mentions.manager.event_impl.MousePressEvent;
+import ru.mentions.manager.event_impl.WorldLoadEvent;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
-import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
+import ru.mentions.utils.render.RenderPipelineHelper;
 
 @ModuleInfo(
    name = "Pet",
@@ -63,9 +74,10 @@ public class Pet extends Module {
    private static final class_2960 ANIM_ID = class_2960.method_60655("client", "models/vuglyk_animations.json");
    private static final class_2960 TEXTURE_ID = class_2960.method_60655("client", "textures/vuglyk_slim.png");
 
+   private static final class_1921 PET_LAYER = CosmeticRenderLayers.layer(TEXTURE_ID);
+
    // Настройки согласно ТЗ
-   public BooleanSetting petEnabled = new BooleanSetting(this, "Включить", true);
-   public SliderSetting detectionRadius = new SliderSetting(this, "Радиус поиска", 12.0F, 3.0F, 30.0F, 0.5F);
+   public SliderSetting detectionRadius = new SliderSetting(this, "Радиус поиска", 16.0F, 3.0F, 30.0F, 0.5F);
    public SliderSetting followRadius = new SliderSetting(this, "Дистанция следования", 2.4F, 1.0F, 8.0F, 0.1F);
    public SliderSetting playerStandStillSeconds = new SliderSetting(this, "Ожидание покоя", 10.0F, 1.0F, 30.0F, 0.5F);
    public SliderSetting pvpHitThreshold = new SliderSetting(this, "Ударов для попкорна", 10.0F, 1.0F, 30.0F, 1.0F);
@@ -77,7 +89,7 @@ public class Pet extends Module {
    public SliderSetting pettingBinkyBoostChance = new SliderSetting(this, "Буст шанс бинки", 0.75F, 0.0F, 1.0F, 0.05F);
    public SliderSetting pettingBoostDurationSeconds = new SliderSetting(this, "Длительность буста", 8.0F, 1.0F, 20.0F, 0.5F);
    public SliderSetting scratchCooldownSeconds = new SliderSetting(this, "Кулдаун чухания (сек)", 12.0F, 2.0F, 60.0F, 1.0F);
-   public SliderSetting modelScale = new SliderSetting(this, "Масштаб", 0.65F, 0.2F, 2.0F, 0.05F);
+   public SliderSetting modelScale = new SliderSetting(this, "Масштаб", 1.0F, 0.2F, 3.0F, 0.05F);
 
    // Состояние модели и анимаций
    private GeoModel model;
@@ -116,7 +128,19 @@ public class Pet extends Module {
 
    @Override
    protected void onEnable() {
+      super.onEnable();
+      this.resetState();
+   }
+
+   @Override
+   protected void onDisable() {
+      super.onDisable();
+      this.resetState();
+   }
+
+   private void resetState() {
       this.petPos = null;
+      this.petYaw = 0.0F;
       this.lastPlayerPos = null;
       this.playerStillSeconds = 0.0F;
       this.combatHits = 0;
@@ -132,13 +156,16 @@ public class Pet extends Module {
       this.currentAnim = "idle";
       this.animStartTime = System.currentTimeMillis();
       this.lastFrameNanos = 0L;
+      this.loadAttempted = false;
+      this.model = null;
+      this.animations = null;
    }
 
    @EventHandler
    public void onAttack(AttackEvent event) {
-      if (!this.petEnabled.getValue()) return;
+      if (mc.field_1724 == null) return;
       class_1297 target = event.getTarget();
-      if (target instanceof class_1309) {
+      if (target instanceof class_1657 && target != mc.field_1724) {
          this.combatHits++;
          this.lastHitTime = System.currentTimeMillis();
          this.inCombat = true;
@@ -163,8 +190,8 @@ public class Pet extends Module {
 
    @EventHandler
    public void onMousePress(MousePressEvent event) {
-      if (!this.petEnabled.getValue() || mc.field_1724 == null || this.petPos == null) return;
-      if (event.getKey() == 1) { // ПКМ (Right Click)
+      if (mc.field_1724 == null || this.petPos == null) return;
+      if (event.getKey() == 1) { // ПКМ
          if (event.getScreen() != null) return;
          if (mc.field_1765 != null && mc.field_1765.method_17783() == net.minecraft.class_239.class_240.field_1331) {
             return;
@@ -189,7 +216,6 @@ public class Pet extends Module {
 
    private void interactPet() {
       if (mc.field_1724 != null && mc.field_1687 != null && this.petPos != null) {
-         // Спавн 8 сердечек
          for (int i = 0; i < 8; i++) {
             double ox = (this.random.nextDouble() - 0.5) * 1.0;
             double oz = (this.random.nextDouble() - 0.5) * 1.0;
@@ -210,7 +236,7 @@ public class Pet extends Module {
       if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F && !this.popcornModeActive) {
          float chance = this.getCurrentBinkyChance();
          if (this.random.nextFloat() < chance) {
-            this.playAnimation("binky_jump", 1.05F);
+            this.playAnimation("binky_jump", 0.75F);
             this.binkyCooldownTimer = this.binkyCooldownSeconds.getValue();
          }
       }
@@ -228,10 +254,26 @@ public class Pet extends Module {
    }
 
    @EventHandler
-   public void onTick(EventTick event) {
-      if (!this.petEnabled.getValue() || mc.field_1724 == null) return;
+   public void onWorldLoad(WorldLoadEvent event) {
+      this.petPos = null;
+      this.lastPlayerPos = null;
+      this.playerStillSeconds = 0.0F;
+      this.combatHits = 0;
+      this.inCombat = false;
+      this.popcornModeActive = false;
+      this.popcornTimeRemaining = 0.0F;
+      this.popcornTargetPos = null;
+      this.oneShotRemaining = 0.0F;
+      this.currentAnim = "idle";
+      this.animStartTime = System.currentTimeMillis();
+      this.lastFrameNanos = 0L;
+   }
 
-      float dt = 0.05F; // 1 тик = 0.05 сек
+   @EventHandler
+   public void onTick(EventTick event) {
+      if (mc.field_1724 == null) return;
+
+      float dt = 0.05F;
 
       if (this.pettingBoostTimer > 0.0F) {
          this.pettingBoostTimer = Math.max(0.0F, this.pettingBoostTimer - dt);
@@ -246,14 +288,12 @@ public class Pet extends Module {
          this.oneShotRemaining = Math.max(0.0F, this.oneShotRemaining - dt);
       }
 
-      // Окно комбата
       long now = System.currentTimeMillis();
       if (this.inCombat && (now - this.lastHitTime) > (long)(this.pvpHitWindowSeconds.getValue() * 1000.0F)) {
          this.inCombat = false;
          this.combatHits = 0;
       }
 
-      // Режим попкорна
       if (this.popcornModeActive) {
          this.popcornTimeRemaining -= dt;
          if (this.popcornTimeRemaining <= 0.0F) {
@@ -262,8 +302,11 @@ public class Pet extends Module {
          }
       }
 
-      // Проверка движения игрока
-      class_243 playerPos = mc.field_1724.method_18798();
+      class_243 playerPos = new class_243(
+         mc.field_1724.method_23317(),
+         mc.field_1724.method_23318(),
+         mc.field_1724.method_23321()
+      );
       if (this.lastPlayerPos != null) {
          double dx = playerPos.field_1352 - this.lastPlayerPos.field_1352;
          double dz = playerPos.field_1350 - this.lastPlayerPos.field_1350;
@@ -280,7 +323,7 @@ public class Pet extends Module {
 
    @EventHandler
    public void onRender3D(EventRender3D e) {
-      if (!this.petEnabled.getValue() || mc.field_1724 == null || mc.field_1687 == null) return;
+      if (mc.field_1724 == null || mc.field_1687 == null) return;
 
       GeoModel geo = this.getModel();
       Map<String, GeoAnimation> animMap = this.getAnimations();
@@ -293,26 +336,25 @@ public class Pet extends Module {
       class_1657 player = mc.field_1724;
       class_243 playerPos = player.method_30950(e.getTickDelta());
 
-      if (this.petPos == null) {
+      float detRad = this.detectionRadius.getValue();
+      float followRad = this.followRadius.getValue();
+
+      // Спавн / респавн поруч з гравцем при першому запуску або якщо занадто далеко (телепорт/смерть)
+      if (this.petPos == null || this.petPos.method_1022(playerPos) > (double)(detRad * 1.5F)) {
          float yaw = player.method_36454();
          double rad = Math.toRadians((double)yaw + 135.0);
          double fx = playerPos.field_1352 - Math.sin(rad) * 2.0;
          double fz = playerPos.field_1350 + Math.cos(rad) * 2.0;
-         this.petPos = new class_243(fx, playerPos.field_1351, fz);
+         double fy = this.findGroundY(fx, playerPos.field_1351, fz);
+         this.petPos = new class_243(fx, fy, fz);
          this.petYaw = yaw;
       }
 
       double distToPlayer = this.petPos.method_1022(playerPos);
-      float detRad = this.detectionRadius.getValue();
-      float followRad = this.followRadius.getValue();
 
-      // Обновление состояния и анимаций по ТЗ (Раздел 5)
       this.updateStateAndMovement(playerPos, distToPlayer, detRad, followRad, frameDelta);
-
-      // Применение текущей анимации к костям
       this.applyAnimationToModel(geo, animMap);
 
-      // Рендеринг 3D модели
       class_4587 matrices = e.getMatrixStack();
       class_243 cam = mc.field_1773.method_19418().method_71156();
       class_243 renderPos = this.petPos.method_1020(cam);
@@ -321,18 +363,15 @@ public class Pet extends Module {
       matrices.method_22904(renderPos.field_1352, renderPos.field_1351, renderPos.field_1350);
       matrices.method_22907(class_7833.field_40716.rotationDegrees(180.0F - this.petYaw));
 
-      float s = this.modelScale.getValue() * 0.0625F; // приведение к масштабу блоков (bbmodel 16 units = 1 block)
+      float s = this.modelScale.getValue();
       matrices.method_22905(s, s, s);
 
       class_4598 immediate = class_4597.method_22991(this.allocator);
-      class_1921 renderLayer = CosmeticRenderLayers.layer(TEXTURE_ID);
-      class_4588 consumer = immediate.method_73477(renderLayer);
-
-      int light = 15728880; // Fullbright чистый рендер
-      int tint = -1;
+      class_4588 consumer = immediate.method_73477(PET_LAYER);
+      int light = 15728880;
 
       for (GeoBone bone : geo.topLevel) {
-         this.renderBone(bone, matrices, consumer, light, tint);
+         this.renderBone(bone, matrices, consumer, light);
       }
 
       immediate.method_22993();
@@ -340,67 +379,60 @@ public class Pet extends Module {
    }
 
    private void updateStateAndMovement(class_243 playerPos, double distToPlayer, float detRad, float followRad, float delta) {
-      // 1. Одноразовая анимация (binky_jump или scratch_ear)
       if (this.oneShotRemaining > 0.0F) {
-         // Сохраняем ориентацию на игрока во время idle/scratch
          if (!this.currentAnim.equals("binky_jump")) {
-            this.rotateTowards(playerPos, delta * 4.0F);
+            this.rotateTowards(playerPos, delta * 8.0F);
          }
          return;
       }
 
-      // 2. Режим попкорна
       if (this.popcornModeActive) {
          class_243 target = this.popcornTargetPos != null ? this.popcornTargetPos : playerPos;
          double distToTarget = this.petPos.method_1022(target);
          if (distToTarget > 0.45) {
-            this.moveTo(target, 4.8 * (double)delta);
+            this.moveTo(target, 5.5 * (double)delta);
             this.setLoopAnimation("run_hop");
          } else {
             this.setLoopAnimation("popcorn_chill");
-            this.rotateTowards(playerPos, delta * 3.0F);
+            this.rotateTowards(playerPos, delta * 6.0F);
          }
          return;
       }
 
-      // 3. Бой / PvP (combatHits < pvpHitThreshold)
       if (this.inCombat) {
-         if (distToPlayer > (double)followRad && distToPlayer <= (double)detRad) {
-            this.moveTo(playerPos, 5.2 * (double)delta);
+         if (distToPlayer > (double)followRad && distToPlayer <= (double)(detRad * 1.5F)) {
+            this.moveTo(playerPos, 6.0 * (double)delta);
             this.setLoopAnimation("run_hop");
             this.checkBinkyTrigger();
          } else {
             this.setLoopAnimation("pvp_alert");
-            this.rotateTowards(playerPos, delta * 5.0F);
+            this.rotateTowards(playerPos, delta * 8.0F);
             this.checkBinkyTrigger();
          }
          return;
       }
 
-      // 4. Обычный режим в пределах detectionRadius
       if (distToPlayer <= (double)detRad) {
          boolean playerMoving = this.playerStillSeconds < this.playerStandStillSeconds.getValue();
          if (playerMoving && distToPlayer > (double)followRad) {
-            this.moveTo(playerPos, 4.4 * (double)delta);
+            this.moveTo(playerPos, 5.0 * (double)delta);
             this.setLoopAnimation("run_hop");
             this.checkBinkyTrigger();
          } else {
-            // Игрок стоит или кролик уже близко
             this.setLoopAnimation("idle");
-            this.rotateTowards(playerPos, delta * 3.5F);
+            this.rotateTowards(playerPos, delta * 6.0F);
 
             if (this.scratchCooldownTimer <= 0.0F && distToPlayer <= (double)followRad) {
-               this.playAnimation("scratch_ear", 2.1F);
+               this.playAnimation("scratch_ear", 1.8F);
                this.scratchCooldownTimer = this.scratchCooldownSeconds.getValue();
             }
          }
          return;
       }
 
-      // 5. Игрок вне detectionRadius
       this.setLoopAnimation("idle");
       if (this.scratchCooldownTimer <= 0.0F) {
-         this.playAnimation("scratch_ear", 2.1F);
+         this.playAnimation("scratch_ear", 1.8F);
          this.scratchCooldownTimer = this.scratchCooldownSeconds.getValue();
       }
    }
@@ -408,8 +440,8 @@ public class Pet extends Module {
    private void checkBinkyTrigger() {
       if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F) {
          float chance = this.getCurrentBinkyChance();
-         if (this.random.nextFloat() < (chance * 0.04F)) { // частота проверки в кадрах
-            this.playAnimation("binky_jump", 1.05F);
+         if (this.random.nextFloat() < (chance * 0.06F)) {
+            this.playAnimation("binky_jump", 0.75F);
             this.binkyCooldownTimer = this.binkyCooldownSeconds.getValue();
          }
       }
@@ -422,12 +454,41 @@ public class Pet extends Module {
          double moveStep = Math.min(horizDist, step);
          double nx = diff.field_1352 / horizDist;
          double nz = diff.field_1350 / horizDist;
-         this.petPos = this.petPos.method_1019(new class_243(nx * moveStep, 0.0, nz * moveStep));
-         this.petPos = new class_243(this.petPos.field_1352, target.field_1351, this.petPos.field_1350);
+         double nextX = this.petPos.field_1352 + nx * moveStep;
+         double nextZ = this.petPos.field_1350 + nz * moveStep;
+         double targetGroundY = this.findGroundY(nextX, target.field_1351, nextZ);
 
+         // Плавна зміна висоти до рівня землі: опускаємось швидше, щоб не зависати в повітрі
+         double curY = this.petPos.field_1351;
+         double diffY = targetGroundY - curY;
+         double ySpeed = diffY < 0 ? step * 3.5 : step * 1.5;
+         double newY = Math.abs(diffY) > 0.05 ? curY + Math.signum(diffY) * Math.min(Math.abs(diffY), ySpeed) : targetGroundY;
+
+         this.petPos = new class_243(nextX, newY, nextZ);
+
+         // Лицем дивиться строго вперед по руху без бокового зміщення
          float targetYaw = (float)Math.toDegrees(Math.atan2(diff.field_1352, diff.field_1350));
-         this.petYaw = lerpAngle(this.petYaw, targetYaw, 0.25F);
+         this.petYaw = lerpAngle(this.petYaw, targetYaw, 0.45F);
       }
+   }
+
+   private double findGroundY(double x, double startY, double z) {
+      if (mc.field_1687 == null) return startY;
+      int bx = (int)Math.floor(x);
+      int bz = (int)Math.floor(z);
+      int by = (int)Math.floor(startY + 0.5);
+
+      for (int y = by + 2; y >= by - 6; y--) {
+         class_2338 pos = new class_2338(bx, y, bz);
+         class_2680 state = mc.field_1687.method_8320(pos);
+         if (state != null && !state.method_26215()) {
+            class_2248 block = state.method_26204();
+            if (block != class_2246.field_10124 && block != class_2246.field_10340 && block != class_2246.field_10600) {
+               return (double)(y + 1);
+            }
+         }
+      }
+      return startY;
    }
 
    private void rotateTowards(class_243 target, float speed) {
@@ -451,6 +512,22 @@ public class Pet extends Module {
 
    private void applyAnimationToModel(GeoModel geo, Map<String, GeoAnimation> animMap) {
       geo.resetPose();
+
+      // Сховати предмети стільця та попкорну, якщо ми не в режимі popcorn_chill
+      boolean isPopcorn = "popcorn_chill".equals(this.currentAnim);
+      GeoBone chairBone = geo.byName.get("chair_group");
+      if (chairBone != null) {
+         chairBone.hidden = !isPopcorn;
+      }
+      GeoBone popcornGroup = geo.byName.get("popcorn_group");
+      if (popcornGroup != null) {
+         popcornGroup.hidden = !isPopcorn;
+      }
+      GeoBone popcornBone = geo.byName.get("popcorn_bone");
+      if (popcornBone != null) {
+         popcornBone.hidden = !isPopcorn;
+      }
+
       GeoAnimation anim = animMap.get(this.currentAnim);
       if (anim == null) {
          anim = animMap.get("idle");
@@ -487,16 +564,21 @@ public class Pet extends Module {
       }
    }
 
-   private void renderBone(GeoBone bone, class_4587 stack, class_4588 consumer, int light, int tint) {
+   private void renderBone(GeoBone bone, class_4587 stack, class_4588 consumer, int light) {
       if (!GeoTransforms.visible(bone)) return;
+      if (!"popcorn_chill".equals(this.currentAnim)) {
+         if ("chair_group".equals(bone.name) || "popcorn_group".equals(bone.name) || "popcorn_bone".equals(bone.name)) {
+            return;
+         }
+      }
       stack.method_22903();
       try {
          stack.method_34425(GeoTransforms.bone(new Matrix4f(), bone));
          for (GeoCube cube : bone.cubes) {
-            this.renderCube(cube, stack, consumer, light, tint);
+            this.renderCube(cube, stack, consumer, light);
          }
          for (GeoBone child : bone.children) {
-            this.renderBone(child, stack, consumer, light, tint);
+            this.renderBone(child, stack, consumer, light);
          }
       } finally {
          stack.method_22909();
@@ -506,7 +588,7 @@ public class Pet extends Module {
    private static final org.joml.Vector3f NORMAL = new org.joml.Vector3f();
    private static final org.joml.Vector3f POSITION = new org.joml.Vector3f();
 
-   private void renderCube(GeoCube cube, class_4587 stack, class_4588 consumer, int light, int tint) {
+   private void renderCube(GeoCube cube, class_4587 stack, class_4588 consumer, int light) {
       stack.method_22903();
       try {
          stack.method_34425(GeoTransforms.cube(new Matrix4f(), cube));
@@ -527,7 +609,7 @@ public class Pet extends Module {
                      POSITION.x,
                      POSITION.y,
                      POSITION.z,
-                     tint,
+                     -1,
                      quad.uvs[u],
                      quad.uvs[u + 1],
                      655360,
@@ -566,23 +648,57 @@ public class Pet extends Module {
    private void loadResources() {
       this.loadAttempted = true;
       try {
-         Optional<class_3298> modelRes = class_310.method_1551().method_1478().method_14486(MODEL_ID);
-         if (modelRes.isPresent()) {
-            try (InputStream in = modelRes.get().method_14482()) {
-               String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-               this.model = GeoModelParser.parse(json);
+         String geoJson = null;
+         try (InputStream in = Pet.class.getResourceAsStream("/assets/client/models/vuglyk_geometry.json")) {
+            if (in != null) {
+               geoJson = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+         } catch (Throwable ignored) {}
+
+         String animJson = null;
+         try (InputStream in = Pet.class.getResourceAsStream("/assets/client/models/vuglyk_animations.json")) {
+            if (in != null) {
+               animJson = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+         } catch (Throwable ignored) {}
+
+         class_310 client = class_310.method_1551();
+         if (geoJson == null && client != null && client.method_1478() != null) {
+            Optional<class_3298> modelRes = client.method_1478().method_14486(MODEL_ID);
+            if (modelRes.isPresent()) {
+               try (InputStream in = modelRes.get().method_14482()) {
+                  geoJson = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+               }
             }
          }
 
-         Optional<class_3298> animRes = class_310.method_1551().method_1478().method_14486(ANIM_ID);
-         if (animRes.isPresent()) {
-            try (InputStream in = animRes.get().method_14482()) {
-               String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-               this.animations = GeoAnimationParser.parse(json);
+         if (animJson == null && client != null && client.method_1478() != null) {
+            Optional<class_3298> animRes = client.method_1478().method_14486(ANIM_ID);
+            if (animRes.isPresent()) {
+               try (InputStream in = animRes.get().method_14482()) {
+                  animJson = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+               }
             }
          }
+
+         if (geoJson != null) {
+            this.model = GeoModelParser.parse(geoJson);
+            LOGGER.info("[Pet] Модель успішно завантажена (кісток: {})", this.model != null ? this.model.topLevel.size() : 0);
+         } else {
+            LOGGER.error("[Pet] Не вдалося знайти vuglyk_geometry.json");
+            this.loadAttempted = false;
+         }
+
+         if (animJson != null) {
+            this.animations = GeoAnimationParser.parse(animJson);
+            LOGGER.info("[Pet] Анімації успішно завантажені ({})", this.animations != null ? this.animations.keySet() : "null");
+         } else {
+            LOGGER.error("[Pet] Не вдалося знайти vuglyk_animations.json");
+            this.loadAttempted = false;
+         }
       } catch (Exception ex) {
-         LOGGER.error("Failed to load Pet resources", ex);
+         LOGGER.error("[Pet] Помилка завантаження ресурсів", ex);
+         this.loadAttempted = false;
       }
    }
 }

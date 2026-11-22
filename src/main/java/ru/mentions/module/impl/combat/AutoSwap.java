@@ -238,16 +238,6 @@ public class AutoSwap extends Module {
          } else {
             class_1703 screenHandler = mc.field_1724.field_7512;
             if (this.bypassActive) {
-               if (AutoTotem.isCriticalDanger() && !this.bypassItemName.contains("Тотем")) {
-                  this.bypassActive = false;
-                  this.bypassSwapped = false;
-                  this.bypassSlot = -1;
-                  this.bypassItemName = "";
-                  this.legitSwapReadyAt = 0L;
-                  this.setKey(true);
-                  return;
-               }
-
                if (this.mode.is("Legit") && System.currentTimeMillis() < this.legitSwapReadyAt) {
                   this.forceSprintStop();
                   return;
@@ -289,7 +279,6 @@ public class AutoSwap extends Module {
 
    public boolean canPerformSwap(class_1792 targetItem) {
       if (mc.field_1724 == null) return false;
-      if (AutoTotem.isCriticalDanger() && targetItem != class_1802.field_8288) return false;
       return true;
    }
 
@@ -391,6 +380,12 @@ public class AutoSwap extends Module {
          this.legitSwap(class_1802.field_8634, "Эндер-перл", false);
       } else if (this.matches(this.windChargeBind, keyCode) && this.canPerformSwap(class_1802.field_49098)) {
          this.legitSwap(class_1802.field_49098, "Заряд ветра", false);
+         AttackAura.stoptick = 15;
+         if (mc.field_1724 != null) {
+            mc.field_1724.method_5728(false);
+            class_243 vel = mc.field_1724.method_18798();
+            mc.field_1724.method_18800(0.0, vel.field_1351, 0.0);
+         }
       } else if (this.matches(this.sphereBind, keyCode) && this.canPerformSwap(class_1802.field_8575)) {
          this.legitSwap(class_1802.field_8575, "Шар", false);
       } else if (this.matches(this.totemBind, keyCode)) {
@@ -409,6 +404,12 @@ public class AutoSwap extends Module {
          this.startInventorySwap(class_1802.field_8634, "Эндер-перл", false);
       } else if (this.matches(this.windChargeBind, keyCode) && this.canPerformSwap(class_1802.field_49098)) {
          this.startInventorySwap(class_1802.field_49098, "Заряд ветра", false);
+         AttackAura.stoptick = 15;
+         if (mc.field_1724 != null) {
+            mc.field_1724.method_5728(false);
+            class_243 vel = mc.field_1724.method_18798();
+            mc.field_1724.method_18800(0.0, vel.field_1351, 0.0);
+         }
       } else if (this.matches(this.sphereBind, keyCode) && this.canPerformSwap(class_1802.field_8575)) {
          this.startInventorySwap(class_1802.field_8575, "Шар", false);
       } else if (this.matches(this.totemBind, keyCode)) {
@@ -511,12 +512,17 @@ public class AutoSwap extends Module {
          return true;
       }
       String name = stack.method_7964().getString().toLowerCase();
-      return name.contains("сфер")
+      if (name.contains("сфер")
          || name.contains("шар")
          || name.contains("талисман")
+         || name.contains("sphere")
+         || name.contains("orb")
          || name.contains("head")
          || name.contains("skull")
-         || name.contains("голов");
+         || name.contains("голов")) {
+         return true;
+      }
+      return false;
    }
 
    private int findSphereSlot() {

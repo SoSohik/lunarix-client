@@ -141,6 +141,7 @@ public class Emotions extends Module {
          this.activeEmotion = meta.id();
          EmotePlayback.play(meta.id());
          this.emotionStart = System.currentTimeMillis();
+         ru.mentions.net.LunarixNet.broadcastEmotion(meta.id());
       }
    }
 

@@ -39,6 +39,16 @@ public class RenderPipelineHelper {
         }
     }
 
+    public static Snippet getField56864() {
+        try {
+            Field f = class_10799.class.getDeclaredField("field_56864");
+            f.setAccessible(true);
+            return (Snippet) f.get(null);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public static class_1921 invokeMethod75940(String name, class_12247 layer) {
         try {
             Method m = class_1921.class.getDeclaredMethod("method_75940", String.class, class_12247.class);

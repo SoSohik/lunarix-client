@@ -1,13 +1,13 @@
 {
-    "client_version": "1.3.6",
+    "client_version": "1.3.8",
     "minecraft_version": "1.21.11",
     "fabric_loader": "0.20.1",
     "files": [
         {
             "path": "mods/Lunarix-Client-v1.2.1.jar",
-            "size": 141880227,
-            "sha1": "7b2c8e4d7371d3813bba7fb363b80ddf52267e81",
-            "url": "https://github.com/SoSohik/lunarix-client/releases/download/v1.3.7/Lunarix-Client-v1.2.1.jar"
+            "size": 141883632,
+            "sha1": "7987bed980b4ec2232bc0274076d41990848c7e9",
+            "url": "https://github.com/SoSohik/lunarix-client/releases/download/v1.3.8/Lunarix-Client-v1.2.1.jar"
         },
         {
             "path": "mods/fabric-api-0.141.6-1.21.11.jar",

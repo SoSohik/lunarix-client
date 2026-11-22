@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.mentions.manager.event_impl.WorldLoadEvent;
+import ru.mentions.net.LunarixNet;
 import ru.mentions.utils.annotation.IMinecraft;
 
 @Environment(EnvType.CLIENT)
@@ -26,5 +27,6 @@ public class ClientWorldMixin implements IMinecraft {
    )
    public void initHook(CallbackInfo info) {
       new WorldLoadEvent().hook();
+      LunarixNet.onConnect();
    }
 }

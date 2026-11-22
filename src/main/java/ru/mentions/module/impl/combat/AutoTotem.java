@@ -14,6 +14,7 @@ import net.minecraft.class_1802;
 import net.minecraft.class_1844;
 import net.minecraft.class_2246;
 import net.minecraft.class_2338;
+import net.minecraft.class_243;
 import net.minecraft.class_2663;
 import net.minecraft.class_2815;
 import net.minecraft.class_2960;
@@ -61,7 +62,7 @@ public class AutoTotem extends Module {
 
    public final BooleanSetting ignoreAutoswap = new BooleanSetting(this, "Ignore AutoSwap", true);
 
-   public final BooleanSetting swapBack = new BooleanSetting(this, "Swap-Back", true);
+   public final BooleanSetting swapBack = new BooleanSetting(this, "Swap-Back", false);
 
    public final SliderSetting swapBackDelay = new SliderSetting(this, "Задержка возврата", 3.0F, 0.0F, 6.0F, 0.5F)
       .setVisible(() -> this.swapBack.getValue());
@@ -576,6 +577,15 @@ public class AutoTotem extends Module {
 
    private void swapToOffhand(int containerSlot) {
       if (mc.field_1724 == null || mc.field_1761 == null) return;
+
+      // Зупиняємо рух для 100% успішного взяття тотема без розсинхрону із сервером
+      mc.field_1724.method_5728(false);
+      class_243 vel = mc.field_1724.method_18798();
+      mc.field_1724.method_18800(0.0, vel.field_1351, 0.0);
+      if (mc.field_1690 != null) {
+         mc.field_1690.field_1867.method_23481(false);
+      }
+
       int syncId = mc.field_1724.field_7498.field_7763;
       mc.field_1761.method_2906(syncId, containerSlot, 40, class_1713.field_7791, mc.field_1724);
       if (syncId > 0 && mc.field_1724.field_3944 != null) {

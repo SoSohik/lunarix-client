@@ -2910,7 +2910,11 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
             float wt = 78.0F * S;
             float xt = x + 6.0F * S;
             float yt = y + h + 6.0F * S;
-            if (!this.management.active() && MathUtil.isHovered(mouseX, mouseY, xt, yt, 140.0F * S, 20.0F * S)) {
+            float searchPanW = w - 48.0F * S;
+            float searchPanX = x + 6.0F * S + 36.0F * S;
+            boolean searchHit = (!this.management.active() && MathUtil.isHovered(mouseX, mouseY, xt, yt, 140.0F * S, 20.0F * S))
+               || (!this.management.active() && MathUtil.isHovered(mouseX, mouseY, searchPanX + searchPanW - 135.0F * S - 5.0F * S, y + 9.0F * S, 135.0F * S, 14.0F * S));
+            if (searchHit) {
                if (click.method_74245() == 1) {
                   this.clearSearch();
                   searchActive = false;

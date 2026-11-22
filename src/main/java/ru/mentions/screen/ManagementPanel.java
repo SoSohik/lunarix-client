@@ -1399,11 +1399,14 @@ public final class ManagementPanel implements IMinecraft {
       Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
       if (this.connection != null) {
          for (class_640 entry : mc.field_1724.field_3944.method_2880()) {
-            if (entry.method_2966() != null && entry.method_2966().name() != null && !entry.method_2966().name().isBlank()) {
-               names.add(entry.method_2966().name());
+            if (entry.method_2966() != null && entry.method_2966().getName() != null && !entry.method_2966().getName().isBlank()) {
+               names.add(entry.method_2966().getName());
             }
          }
       }
+
+      // Also include active Lunarix clients found via Globals / Supabase
+      names.addAll(ru.mentions.module.impl.render.Globals.getSoftUsers());
 
       this.online.addAll(names);
       this.savedFriends.clear();

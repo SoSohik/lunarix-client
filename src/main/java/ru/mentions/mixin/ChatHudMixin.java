@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.mentions.module.impl.render.Globals;
 import ru.mentions.module.impl.utils.ChatFilter;
+import ru.mentions.net.LunarixNet;
 import ru.mentions.utils.funtime.FunTimeEventsService;
 
 @Environment(EnvType.CLIENT)
@@ -26,6 +27,10 @@ public class ChatHudMixin {
       cancellable = true
    )
    private void chatfilter$hide(class_2561 text, CallbackInfo ci) {
+      if (text != null && LunarixNet.handleIncomingChatMessage(text.getString())) {
+         ci.cancel();
+         return;
+      }
       checkGlobalsSignature(text);
       if (ChatFilter.shouldHide(text)) {
          ci.cancel();
@@ -38,6 +43,10 @@ public class ChatHudMixin {
       cancellable = true
    )
    private void chatfilter$hideSigned(class_2561 text, class_7469 signature, class_7591 indicator, CallbackInfo ci) {
+      if (text != null && LunarixNet.handleIncomingChatMessage(text.getString())) {
+         ci.cancel();
+         return;
+      }
       checkGlobalsSignature(text);
       if (ChatFilter.shouldHide(text)) {
          ci.cancel();

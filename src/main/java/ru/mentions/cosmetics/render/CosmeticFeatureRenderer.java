@@ -48,9 +48,29 @@ public class CosmeticFeatureRenderer extends class_3887<class_10055, class_591> 
                Wings wingsModule = Client.get().moduleManager().get(Wings.class);
                boolean wingsModuleActive = wingsModule != null && wingsModule.isEnabled();
 
+               boolean isSelf = (state.field_53528 == player.method_5628());
+               String otherPlayerName = null;
+               if (!isSelf && client.field_1687 != null) {
+                  net.minecraft.class_1297 ent = client.field_1687.method_8469(state.field_53528);
+                  if (ent instanceof class_1657 otherPlayer) {
+                     otherPlayerName = otherPlayer.method_5477().getString();
+                  }
+               }
+
                for (CosmeticType type : CosmeticType.values()) {
                   if (!wingsModuleActive || type != CosmeticType.WINGS) {
-                     CosmeticEntry cosmetic = manager.worn(type);
+                     CosmeticEntry cosmeticEntry = null;
+                     if (isSelf) {
+                        cosmeticEntry = manager.worn(type);
+                     } else {
+                        // Check if we have shared cosmetics for this player
+                        cosmeticEntry = ru.mentions.net.LunarixNet.getPlayerCosmetic(otherPlayerName, type);
+                        // If no specific cosmetic received from network, fallback to our worn only if audience allows all
+                        if (cosmeticEntry == null && module.audience.is("Всем игрокам")) {
+                           cosmeticEntry = manager.worn(type);
+                        }
+                     }
+                     final CosmeticEntry cosmetic = cosmeticEntry;
                      if (cosmetic != null && cosmetic.texture != null) {
                         boolean head = cosmetic.type.attachesToHead(cosmetic.position);
                         class_630 part = head ? biped.field_3398 : biped.field_3391;

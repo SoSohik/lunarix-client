@@ -473,6 +473,9 @@ public class AttackAura extends Module {
    }
 
    private boolean checkToAttack() {
+      if (stoptick != 0 || ru.mentions.module.impl.player.ClickHelper.isActionActive()) {
+         return true;
+      }
       boolean baseCheck = mc.field_1724.method_6115() && this.noattackto.getValue("Используешь еду");
       boolean screenCheck = this.noattackto.getValue("Открыт контейнер") && mc.field_1755 != null && !(mc.field_1755 instanceof ClickGuiScreen);
       return baseCheck || screenCheck;
@@ -568,6 +571,9 @@ public class AttackAura extends Module {
 
    @EventHandler
    public void onRotate(EventTick e) {
+      if (stoptick != 0 || ru.mentions.module.impl.player.ClickHelper.isActionActive()) {
+         return;
+      }
       if (target != null && mc.field_1724 != null && mc.field_1687 != null) {
          float[] ranges = this.getRanges();
          ranges = new float[]{ranges[0], ranges[1], ranges[0] + ranges[1]};

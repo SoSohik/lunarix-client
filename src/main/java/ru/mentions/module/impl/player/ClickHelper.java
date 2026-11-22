@@ -150,6 +150,8 @@ public class ClickHelper extends Module {
    private String targetName = null;
    private boolean underFeetAction = false;
    private boolean isStoppingMovement = false;
+   private boolean isWindActive = false;
+   private long windActiveTimer = 0L;
    private int windJumpPendingTicks = 0;
    private int windJumpResetTicks = 0;
    private final Map<class_1792, Float> animations = new HashMap<>();
@@ -183,7 +185,16 @@ public class ClickHelper extends Module {
    }
 
    public static boolean isActionActive() {
-      return INSTANCE_STATIC != null && INSTANCE_STATIC.isEnabled() && INSTANCE_STATIC.isStoppingMovement;
+      if (INSTANCE_STATIC != null && INSTANCE_STATIC.isEnabled()) {
+         if (INSTANCE_STATIC.isStoppingMovement || INSTANCE_STATIC.isWindActive) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   public static boolean isWindActive() {
+      return INSTANCE_STATIC != null && INSTANCE_STATIC.isEnabled() && INSTANCE_STATIC.isWindActive;
    }
 
    public static ClickHelper getInstance() {
@@ -293,6 +304,10 @@ public class ClickHelper extends Module {
    @EventHandler
    public void onCooldownTick(EventTick e) {
       if (mc.field_1724 != null && mc.field_1687 != null) {
+         if (this.isWindActive && System.currentTimeMillis() - this.windActiveTimer > 1500L) {
+            this.isWindActive = false;
+         }
+
          if (this.windJumpPendingTicks > 0) {
             --this.windJumpPendingTicks;
             if (this.windJumpPendingTicks == 0) {
@@ -300,9 +315,12 @@ public class ClickHelper extends Module {
                if (mc.field_1724.method_24828()) {
                   mc.field_1724.method_6043();
                }
+               // Boost vertical velocity directly so the wind charge explosion lifts the player high into the air
+               class_243 v = mc.field_1724.method_18798();
+               mc.field_1724.method_18800(v.field_1352, Math.max(v.field_1351, 1.25), v.field_1350);
                if (mc.field_1690 != null && mc.field_1690.field_1903 != null) {
                   mc.field_1690.field_1903.method_23481(true);
-                  this.windJumpResetTicks = 2;
+                  this.windJumpResetTicks = 3;
                }
             }
          } else if (this.windJumpResetTicks > 0) {
@@ -310,6 +328,7 @@ public class ClickHelper extends Module {
             if (this.windJumpResetTicks == 0 && mc.field_1690 != null && mc.field_1690.field_1903 != null) {
                boolean realHeld = mc.method_22683() != null && class_3675.method_15987(mc.method_22683(), mc.field_1690.field_1903.method_1429().method_1444());
                mc.field_1690.field_1903.method_23481(realHeld);
+               this.isWindActive = false;
             }
          }
 
@@ -432,6 +451,15 @@ public class ClickHelper extends Module {
                toUse = class_1802.field_22021;
             } else if (key == this.windKey.get()) {
                toUse = class_1802.field_49098;
+               this.isWindActive = true;
+               this.windActiveTimer = System.currentTimeMillis();
+               AttackAura.stoptick = 15;
+               if (mc.field_1724 != null) {
+                  mc.field_1724.method_5728(false);
+                  class_243 vel = mc.field_1724.method_18798();
+                  mc.field_1724.method_18800(0.0, vel.field_1351, 0.0);
+               }
+               this.setKey(false);
             } else if (key == this.fireChargeKey.get()) {
                toUse = class_1802.field_8814;
             } else if (key == this.bojAurakey.get()) {
@@ -732,6 +760,14 @@ public class ClickHelper extends Module {
                // When wind charge bursts at ground level, upward momentum multiplies giving 10-14 blocks boost!
                this.windJumpPendingTicks = 2;
                this.windJumpResetTicks = 0;
+            }
+            this.isWindActive = true;
+            this.windActiveTimer = System.currentTimeMillis();
+            AttackAura.stoptick = 15;
+            if (mc.field_1724 != null) {
+               mc.field_1724.method_5728(false);
+               class_243 vel = mc.field_1724.method_18798();
+               mc.field_1724.method_18800(0.0, vel.field_1351, 0.0);
             }
          }
 

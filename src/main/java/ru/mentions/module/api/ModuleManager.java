@@ -36,6 +36,7 @@ import ru.mentions.module.impl.display.InterFace;
 import ru.mentions.module.impl.display.Profiles;
 import ru.mentions.module.impl.misc.AlertHelper;
 import ru.mentions.module.impl.misc.AutoBuy;
+import ru.mentions.module.impl.misc.AutoEZ;
 import ru.mentions.module.impl.misc.AutoParser;
 import ru.mentions.module.impl.misc.Optimization;
 import ru.mentions.module.impl.misc.SafeMode;
@@ -72,6 +73,7 @@ import ru.mentions.module.impl.player.NoPush;
 import ru.mentions.module.impl.player.PvpSafe;
 import ru.mentions.module.impl.player.WorldTracker;
 import ru.mentions.module.impl.render.AspectRatio;
+import ru.mentions.module.impl.render.Atmosphere;
 import ru.mentions.module.impl.render.BlockEsp;
 import ru.mentions.module.impl.render.ChinaHat;
 import ru.mentions.module.impl.render.ColorGrade;
@@ -196,6 +198,7 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new Prism(),
          new Emotions(),
          new WorldTweaks(),
+         new Atmosphere(),
          new Gamma(),
          new Particles(),
          new Pet(),
@@ -242,6 +245,7 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new AutoTool(),
          new AuctionHelper(),
          new AutoBuy(),
+         new AutoEZ(),
          new AutoParser(),
          new SafeMode(),
          new AlertHelper(),

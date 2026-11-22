@@ -68,6 +68,31 @@ public final class EmotePlayback extends PlayerAnimationController implements IM
       }
    }
 
+   public static void playFor(class_11890 player, String id) {
+      if (player == null) return;
+      EmoteMetadata meta = EmoteLibrary.resolve(id);
+      if (meta == null) return;
+      try {
+         AvatarAnimManager manager = PlayerAnimationAccess.getPlayerAnimManager(player);
+         if (manager != null) {
+            EmotePlayback playback = new EmotePlayback(player, meta, 0);
+            manager.addAnimLayer(2000, playback);
+         }
+      } catch (Throwable t) {
+         LOGGER.warn("[Emotes] playFor failed for player: {}", t.toString());
+      }
+   }
+
+   public static void stopFor(class_11890 player) {
+      if (player == null) return;
+      try {
+         AvatarAnimManager manager = PlayerAnimationAccess.getPlayerAnimManager(player);
+         if (manager != null) {
+            // EmotePlayback canRemove() is true when not active
+         }
+      } catch (Throwable ignored) {}
+   }
+
    public static void stopEmote() {
       EmotePlayback current = active;
       active = null;
