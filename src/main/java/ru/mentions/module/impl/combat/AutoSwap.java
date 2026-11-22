@@ -285,7 +285,8 @@ public class AutoSwap extends Module {
    @EventHandler
    public void input(EventKey event) {
       if (mc.field_1755 == null) {
-         if (this.bypassActive || this.invStep > 0) return;
+         if (this.invStep > 0) return;
+         if (this.bypassActive && !this.bypassSwapped && !this.swapWatch.hasTimeElapsed(150L)) return;
          if (this.mode.is("Inventory")) {
             if (this.invStyle.is("Двойной")) {
                if (this.bind.get() != -1 && event.getKey() == this.bind.get()) {
@@ -355,7 +356,21 @@ public class AutoSwap extends Module {
 
          class_1799 offhand = mc.field_1724.method_6079();
          AutoSwap.ItemTarget targetToSwap;
-         if (this.matchesItem(offhand, firstTarget.item, firstTarget.onlyEnchanted)) {
+
+         // Direct, deterministic check when one is Sphere and one is Totem
+         boolean firstIsSphere = firstTarget.item == class_1802.field_8575;
+         boolean secondIsSphere = secondTarget.item == class_1802.field_8575;
+         boolean firstIsTotem = firstTarget.item == class_1802.field_8288;
+         boolean secondIsTotem = secondTarget.item == class_1802.field_8288;
+
+         if ((firstIsSphere && secondIsTotem) || (firstIsTotem && secondIsSphere)) {
+            boolean holdingTotem = offhand.method_7909() == class_1802.field_8288;
+            if (holdingTotem) {
+               targetToSwap = firstIsSphere ? firstTarget : secondTarget;
+            } else {
+               targetToSwap = firstIsTotem ? firstTarget : secondTarget;
+            }
+         } else if (this.matchesItem(offhand, firstTarget.item, firstTarget.onlyEnchanted)) {
             targetToSwap = secondTarget;
          } else {
             targetToSwap = firstTarget;
@@ -456,6 +471,9 @@ public class AutoSwap extends Module {
          class_243 vel = mc.field_1724.method_18798();
          mc.field_1724.method_18800(0.0, vel.field_1351, 0.0);
       }
+      if (!"Тотем".equalsIgnoreCase(name)) {
+         AutoTotem.pause(2500L);
+      }
 
       AttackAura.stoptick = 3;
    }
@@ -508,6 +526,9 @@ public class AutoSwap extends Module {
       if (stack == null || stack.method_7960()) {
          return false;
       }
+      if (stack.method_31574(class_1802.field_8288)) {
+         return false;
+      }
       if (stack.method_31574(class_1802.field_8575)) {
          return true;
       }
@@ -522,6 +543,13 @@ public class AutoSwap extends Module {
          || name.contains("голов")) {
          return true;
       }
+      // Check custom name or lore if available
+      try {
+         String customName = stack.method_7964().toString().toLowerCase();
+         if (customName.contains("сфер") || customName.contains("шар") || customName.contains("талисман")) {
+            return true;
+         }
+      } catch (Throwable ignored) {}
       return false;
    }
 
@@ -581,6 +609,9 @@ public class AutoSwap extends Module {
          this.bypassSlot = slot;
          this.bypassItemName = itemName;
          this.swapWatch.reset();
+         if (!"Тотем".equalsIgnoreCase(itemName)) {
+            AutoTotem.pause(2500L);
+         }
       }
    }
 

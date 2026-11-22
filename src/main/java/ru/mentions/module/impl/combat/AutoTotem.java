@@ -43,6 +43,15 @@ import ru.mentions.utils.notification.NotificationManager;
 @Environment(EnvType.CLIENT)
 public class AutoTotem extends Module {
    private static volatile AutoTotem instance;
+   private static long pauseUntil = 0L;
+
+   public static void pause(long millis) {
+      pauseUntil = Math.max(pauseUntil, System.currentTimeMillis() + millis);
+   }
+
+   public static boolean isPaused() {
+      return System.currentTimeMillis() < pauseUntil;
+   }
 
    // WexSide settings
    public final MultiBooleanSetting consider = new MultiBooleanSetting(
@@ -202,6 +211,9 @@ public class AutoTotem extends Module {
 
       AutoSwap autoSwap = AutoSwap.getInstance();
       if (autoSwap != null && autoSwap.isEnabled() && autoSwap.isBypassActive()) {
+         return;
+      }
+      if (isPaused()) {
          return;
       }
 
