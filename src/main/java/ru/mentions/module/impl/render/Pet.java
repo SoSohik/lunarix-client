@@ -464,14 +464,14 @@ public class Pet extends Module {
          return;
       }
 
-      if (distToTarget > (double)followRad || (player != null && (Math.abs(player.method_18798().field_1352) > 0.05 || Math.abs(player.method_18798().field_1350) > 0.05))) {
+      if (distToTarget > (double)followRad) {
          this.moveTo(moveTarget, speed * (double)delta);
          this.setLoopAnimation("run_hop");
          this.checkBinkyTrigger();
          return;
       }
 
-      // Прийшов до гравця і зупинився
+      // Прийшов до цілі і зупинився - гарантовано переходимо в idle
       this.setLoopAnimation("idle");
       this.rotateTowards(playerPos, delta * 6.0F);
 
