@@ -36,7 +36,7 @@ public abstract class KeyboardInputMixin extends class_744 {
    private class_10185 tickHook(class_10185 original) {
       InputEvent event = new InputEvent(original);
       event.hook();
-      return original;
+      return event.getInput();
    }
 
    @Unique

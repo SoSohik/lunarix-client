@@ -25,6 +25,7 @@ import net.minecraft.class_1294;
 import ru.mentions.Client;
 import ru.mentions.manager.event_impl.EventPacket;
 import ru.mentions.manager.event_impl.EventUpdate;
+import ru.mentions.manager.event_impl.InputEvent;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
@@ -117,6 +118,7 @@ public class AutoTotem extends Module {
    private int pendingOffhandTicks = 0;
    private int totemPopTicks = 0;
    private int inventoryActionDelayTicks = 0;
+   private long moveStopUntil = 0L; // мікро-стоп руху на 100 мс (без блокування камери)
    private class_1799 expectedOffhand = class_1799.field_8037;
    private class_1799 previousOffhand = class_1799.field_8037;
 
@@ -181,6 +183,17 @@ public class AutoTotem extends Module {
                this.swapBackTicks = 0;
             }
          }
+      }
+   }
+
+   @EventHandler
+   public void onInput(InputEvent event) {
+      if (!this.isEnabled() || mc.field_1724 == null) return;
+      // Якщо діє мікро-стоп (100 мс перед/під час свапу): блокуємо WASD та стрибок, залишаючи вільний рух мишкою/камерою
+      if (System.currentTimeMillis() < this.moveStopUntil) {
+         net.minecraft.class_10185 in = event.getInput();
+         event.setInput(new net.minecraft.class_10185(false, false, false, false, false, in.comp_3164(), in.comp_3165()));
+         mc.field_1724.method_5728(false); // зупиняємо спринт
       }
    }
 
@@ -590,17 +603,18 @@ public class AutoTotem extends Module {
    private void swapToOffhand(int containerSlot) {
       if (mc.field_1724 == null || mc.field_1761 == null) return;
 
-      // Мікро-стоп руху на ~100 мс для стабільного свапу без тривалого застрягання гравця
+      // Мікро-стоп руху рівно на 100 мс (тільки пересування вперед/назад/ліво/право/стрибок, миша та камера повністю вільні)
+      this.moveStopUntil = System.currentTimeMillis() + 100L;
       mc.field_1724.method_5728(false);
       class_243 vel = mc.field_1724.method_18798();
-      mc.field_1724.method_18800(vel.field_1352 * 0.2, Math.min(0.0, vel.field_1351), vel.field_1350 * 0.2);
+      mc.field_1724.method_18800(vel.field_1352 * 0.1, Math.min(0.0, vel.field_1351), vel.field_1350 * 0.1);
 
       int syncId = mc.field_1724.field_7498.field_7763;
       mc.field_1761.method_2906(syncId, containerSlot, 40, class_1713.field_7791, mc.field_1724);
       if (syncId > 0 && mc.field_1724.field_3944 != null) {
          mc.field_1724.field_3944.method_52787(new class_2815(syncId));
       }
-      this.inventoryActionDelayTicks = 2; // ~100 мс (2 тіки по 50 мс)
+      this.inventoryActionDelayTicks = 2; // ~100 мс
    }
 
    private void rememberSwap(class_1799 stack) {
