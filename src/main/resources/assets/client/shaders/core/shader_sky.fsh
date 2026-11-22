@@ -46,11 +46,21 @@ float fbm(vec2 p) {
     return v;
 }
 
-vec3 getRayDirection(vec2 uv) {
+vec2 getSkyUV(vec2 uv) {
     vec2 ndc = uv * 2.0 - 1.0;
     ndc.x *= params2.z;
     ndc.y *= params2.w;
-    return normalize(cameraForward.xyz + cameraRight.xyz * ndc.x + cameraUp.xyz * ndc.y);
+
+    if (cameraForward.w > 0.5) {
+        float deltaYaw = atan(ndc.x);
+        float deltaPitch = atan(ndc.y);
+        float rayYaw = cameraForward.x + deltaYaw;
+        float rayPitch = cameraForward.y - deltaPitch;
+        return vec2(fract(rayYaw / 6.2831853 + 0.5), clamp(-rayPitch / 3.14159265 + 0.5, 0.0, 1.0));
+    } else {
+        vec3 dir = normalize(vec3(ndc.x, ndc.y, -1.0));
+        return vec2(atan(dir.z, dir.x) / 6.2831853 + 0.5, dir.y * 0.5 + 0.5);
+    }
 }
 
 void main() {
@@ -58,8 +68,7 @@ void main() {
     float globalAlpha = meta.w;
     int mode = int(params.x);
 
-    vec3 dir = getRayDirection(texCoord);
-    vec2 skyUv = vec2(atan(dir.z, dir.x) / 6.2831853 + 0.5, dir.y * 0.5 + 0.5);
+    vec2 skyUv = getSkyUV(texCoord);
 
     vec3 c1 = color1.rgb;
     vec3 c2 = color2.rgb;

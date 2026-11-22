@@ -231,6 +231,7 @@ public class ShaderSkyRenderer {
       float fwdX = 0.0F;
       float fwdY = 0.0F;
       float fwdZ = -1.0F;
+      float anchorWeight = 0.0F;
       ShaderSky anchorModule = ShaderSky.getInstance();
       WorldTweaks wtAnchor = WorldTweaks.get();
       boolean anchor = (wtAnchor != null && wtAnchor.isEnabled()) ? wtAnchor.skyAnchor.getValue() : (anchorModule != null && anchorModule.anchorToWorld.getValue());
@@ -242,9 +243,10 @@ public class ShaderSkyRenderer {
          upX = view.m01();
          upY = view.m11();
          upZ = view.m21();
-         fwdX = -view.m02();
-         fwdY = -view.m12();
-         fwdZ = -view.m22();
+         fwdX = (float)Math.toRadians((double)ru.mentions.manager.rotation.Rotation.cameraYaw());
+         fwdY = (float)Math.toRadians((double)ru.mentions.manager.rotation.Rotation.cameraPitch());
+         fwdZ = 0.0F;
+         anchorWeight = 1.0F;
       }
 
       this.dataBuffer.clear();
@@ -265,7 +267,10 @@ public class ShaderSkyRenderer {
       this.dataBuffer.putFloat(tanHalf);
       putVec3(this.dataBuffer, rightX, rightY, rightZ);
       putVec3(this.dataBuffer, upX, upY, upZ);
-      putVec3(this.dataBuffer, fwdX, fwdY, fwdZ);
+      this.dataBuffer.putFloat(fwdX);
+      this.dataBuffer.putFloat(fwdY);
+      this.dataBuffer.putFloat(fwdZ);
+      this.dataBuffer.putFloat(anchorWeight);
       this.dataBuffer.flip();
       RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.uniformBuffer.slice(), this.dataBuffer);
    }
