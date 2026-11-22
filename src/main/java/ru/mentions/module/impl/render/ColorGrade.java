@@ -19,9 +19,9 @@ import ru.mentions.utils.render.ColorGradePipeline;
 @Environment(EnvType.CLIENT)
 public class ColorGrade extends Module {
    private static ColorGrade instance;
-   public SliderSetting saturation = new SliderSetting(this, "Насыщенность", 1.2F, 0.0F, 2.0F, 0.05F);
+   public SliderSetting saturation = new SliderSetting(this, "Насыщенность", 1.0F, 0.0F, 2.0F, 0.05F);
    public SliderSetting brightness = new SliderSetting(this, "Яркость", 0.0F, -0.5F, 0.5F, 0.01F);
-   public SliderSetting contrast = new SliderSetting(this, "Контраст", 1.05F, 0.5F, 1.5F, 0.05F);
+   public SliderSetting contrast = new SliderSetting(this, "Контраст", 1.0F, 0.5F, 1.5F, 0.05F);
    public ColorSetting tintColor = new ColorSetting(this, "Цвет", new Color(80, 130, 255).getRGB());
    public SliderSetting intensity = new SliderSetting(this, "Сила тинта", 0.0F, 0.0F, 0.7F, 0.01F);
    public BooleanSetting vignetteOn = new BooleanSetting(this, "Виньетка", false);
