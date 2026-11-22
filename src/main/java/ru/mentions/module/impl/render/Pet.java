@@ -82,10 +82,10 @@ public class Pet extends Module {
 
    // Константы поведения
    private static final float DETECTION_RADIUS = 9999.0F; // Неограниченный поиск
-   private static final float SCRATCH_COOLDOWN = 12.0F;
-   private static final float BINKY_COOLDOWN = 6.0F;
-   private static final float BASE_BINKY_CHANCE = 0.25F;
-   private static final float BOOST_BINKY_CHANCE = 0.75F;
+   private static final float SCRATCH_COOLDOWN = 20.0F;
+   private static final float BINKY_COOLDOWN = 12.0F;
+   private static final float BASE_BINKY_CHANCE = 0.12F;
+   private static final float BOOST_BINKY_CHANCE = 0.35F;
    private static final float PETTING_BOOST_DURATION = 8.0F;
    private static final int PVP_HIT_THRESHOLD = 10;
    private static final float PVP_WINDOW = 15.0F;
@@ -237,7 +237,7 @@ public class Pet extends Module {
       if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F && !this.popcornModeActive) {
          float chance = this.getCurrentBinkyChance();
          if (this.random.nextFloat() < chance) {
-            this.playAnimation("binky_jump", 1.0F);
+            this.playAnimation("binky_jump", 0.5F);
             this.binkyCooldownTimer = BINKY_COOLDOWN;
          }
       }
@@ -475,18 +475,20 @@ public class Pet extends Module {
       this.setLoopAnimation("idle");
       this.rotateTowards(playerPos, delta * 6.0F);
 
-      if (this.scratchCooldownTimer <= 0.0F) {
-         this.playAnimation("scratch_ear", 1.8F);
-         this.scratchCooldownTimer = SCRATCH_COOLDOWN;
+      if (this.scratchCooldownTimer <= 0.0F && !this.popcornModeActive && !"popcorn_chill".equals(this.currentAnim)) {
+         if (this.random.nextFloat() < 0.015F) {
+            this.playAnimation("scratch_ear", 1.1F);
+            this.scratchCooldownTimer = SCRATCH_COOLDOWN;
+         }
       }
    }
 
    private void checkBinkyTrigger() {
-      if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F) {
+      if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F && !this.popcornModeActive && !"popcorn_chill".equals(this.currentAnim)) {
          float chance = this.getCurrentBinkyChance();
-         if (this.random.nextFloat() < (chance * 0.08F)) {
+         if (this.random.nextFloat() < (chance * 0.04F)) {
             // Моментальний запуск бінкі без затримок
-            this.playAnimation("binky_jump", 0.75F);
+            this.playAnimation("binky_jump", 0.5F);
             this.binkyCooldownTimer = BINKY_COOLDOWN;
          }
       }
