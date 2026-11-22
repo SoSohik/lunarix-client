@@ -72,6 +72,7 @@ public class EmotionAddScreen extends class_437 implements IMinecraft {
 
    public void method_25394(class_332 context, int mouseX, int mouseY, float delta) {
       if (!DualWindowService.isCleanPass()) {
+         EmoteLibrary.ensureTexturesRegistered();
          Emotions module = Emotions.getInstance();
          if (module != null && mc.field_1724 != null) {
             float currentScale = (float)mc.method_22683().method_4495();
@@ -300,7 +301,7 @@ public class EmotionAddScreen extends class_437 implements IMinecraft {
                float cx = gridX + (float)col * (cardW + 6.0F);
                int row = ix / 4;
                float cy = gridY + (float)row * (cardH + 6.0F);
-               if (MathUtil.isHovered(mx, my, cx + 6.0F, cy + cardH - 20.0F, cardW - 12.0F, 15.0F)) {
+               if (MathUtil.isHovered(mx, my, cx, cy, cardW, cardH)) {
                   mc.method_1507(new EmotionWheelScreen(list.get(index).name()));
                   return true;
                }

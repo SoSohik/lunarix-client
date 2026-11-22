@@ -59,6 +59,7 @@ public class Emotions extends Module {
    };
    private String activeEmotion = null;
    private long emotionStart = 0L;
+   private net.minecraft.class_5498 previousPerspective = null;
 
    public Emotions() {
       instance = this;
@@ -141,6 +142,14 @@ public class Emotions extends Module {
          this.activeEmotion = meta.id();
          EmotePlayback.play(meta.id());
          this.emotionStart = System.currentTimeMillis();
+         if (mc.field_1690 != null) {
+            if (this.previousPerspective == null) {
+               this.previousPerspective = mc.field_1690.method_31044();
+            }
+            if (mc.field_1690.method_31044() == net.minecraft.class_5498.field_26664) {
+               mc.field_1690.method_31043(net.minecraft.class_5498.field_26665);
+            }
+         }
          ru.mentions.net.LunarixNet.broadcastEmotion(meta.id());
       }
    }
@@ -148,6 +157,10 @@ public class Emotions extends Module {
    public void stop() {
       this.activeEmotion = null;
       EmotePlayback.stopEmote();
+      if (mc.field_1690 != null && this.previousPerspective != null) {
+         mc.field_1690.method_31043(this.previousPerspective);
+         this.previousPerspective = null;
+      }
    }
 
    @EventHandler

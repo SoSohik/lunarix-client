@@ -10,12 +10,18 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1011;
+import net.minecraft.class_1043;
 import net.minecraft.class_2960;
+import net.minecraft.class_310;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.mentions.utils.annotation.IMinecraft;
@@ -30,9 +36,44 @@ public final class EmoteLibrary implements IMinecraft {
    private static final String INDEX = "/assets/zenith/emotes/spemotes/index.txt";
    private static final List<EmoteMetadata> ALL = new ArrayList<>();
    private static final Map<String, EmoteMetadata> BY_ID = new LinkedHashMap<>();
+   private static final Set<class_2960> REGISTERED_TEXTURES = Collections.newSetFromMap(new ConcurrentHashMap<>());
    private static boolean loaded = false;
 
    private EmoteLibrary() {
+   }
+
+   public static void registerEmoteTexture(class_2960 icon, String resourcePath) {
+      if (icon == null || resourcePath == null || REGISTERED_TEXTURES.contains(icon)) {
+         return;
+      }
+      class_310 client = class_310.method_1551();
+      if (client == null || client.method_1531() == null) {
+         return;
+      }
+      try (InputStream stream = EmoteLibrary.class.getResourceAsStream("/assets/zenith/emotes/" + resourcePath + ".png")) {
+         if (stream != null) {
+            class_1011 image = class_1011.method_4309(stream);
+            class_1043 texture = new class_1043(icon::toString, image);
+            texture.method_4524();
+            client.method_1531().method_4616(icon, texture);
+            REGISTERED_TEXTURES.add(icon);
+         }
+      } catch (Throwable t) {
+         LOGGER.warn("[Emotes] Failed to register texture for {}: {}", resourcePath, t.toString());
+      }
+   }
+
+   public static void ensureTexturesRegistered() {
+      ensureLoaded();
+      class_310 client = class_310.method_1551();
+      if (client == null || client.method_1531() == null) {
+         return;
+      }
+      for (EmoteMetadata meta : ALL) {
+         if (!REGISTERED_TEXTURES.contains(meta.icon())) {
+            registerEmoteTexture(meta.icon(), meta.resourcePath());
+         }
+      }
    }
 
    public static synchronized void ensureLoaded() {
@@ -109,7 +150,7 @@ public final class EmoteLibrary implements IMinecraft {
 
                   Animation animation = (Animation)animations.values().iterator().next();
                   class_2960 icon = class_2960.method_60655("zenith", "emotes/" + path + ".png");
-                  EmoteMetadata meta = new EmoteMetadata(id, display, icon, animation);
+                  EmoteMetadata meta = new EmoteMetadata(id, display, icon, animation, path);
                   BY_ID.put(id, meta);
                   ALL.add(meta);
                   return;

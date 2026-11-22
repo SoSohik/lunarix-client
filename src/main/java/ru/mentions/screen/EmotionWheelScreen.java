@@ -57,6 +57,7 @@ public class EmotionWheelScreen extends class_437 implements IMinecraft {
 
    public void method_25394(class_332 context, int mouseX, int mouseY, float delta) {
       if (!DualWindowService.isCleanPass()) {
+         EmoteLibrary.ensureTexturesRegistered();
          Emotions module = Emotions.getInstance();
          if (module != null && mc.field_1724 != null) {
             float currentScale = (float)mc.method_22683().method_4495();

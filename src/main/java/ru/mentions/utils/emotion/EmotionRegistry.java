@@ -17,7 +17,7 @@ public final class EmotionRegistry {
 
       for (EmoteMetadata meta : EmoteLibrary.all()) {
          String display = meta.displayName() == null || meta.displayName().isBlank() ? meta.id() : meta.displayName();
-         out.add(new EmotionRegistry.Emotion(meta.id(), display, meta.icon(), EmotionRegistry.Section.ALL));
+         out.add(new EmotionRegistry.Emotion(meta.id(), display, meta.icon(), EmotionRegistry.Section.ALL, meta.resourcePath()));
       }
 
       return out;
@@ -79,7 +79,7 @@ public final class EmotionRegistry {
    }
 
    @Environment(EnvType.CLIENT)
-   public static record Emotion(String name, String display, class_2960 icon, EmotionRegistry.Section section) {
+   public static record Emotion(String name, String display, class_2960 icon, EmotionRegistry.Section section, String resourcePath) {
    }
 
    @Environment(EnvType.CLIENT)
