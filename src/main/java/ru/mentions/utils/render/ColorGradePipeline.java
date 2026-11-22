@@ -39,8 +39,8 @@ public class ColorGradePipeline {
    private static final Vector4f COLOR_MODULATOR = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
    private static final float FIXED_GUI_SCALE = 2.0F;
    private static final int BUFFER_SIZE = 48;
-   private static final RenderPipeline PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_60125})
+   private static final RenderPipeline PIPELINE = RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
          .withLocation(PIPELINE_ID)
          .withVertexShader(VERTEX_SHADER)
          .withFragmentShader(FRAGMENT_SHADER)
