@@ -36,9 +36,12 @@ public class ColorGrade extends Module {
       ColorGrade module = instance;
       if (module != null) {
          if (module.isEnabled() && mc.field_1724 != null && mc.field_1687 != null) {
+            float sat = module.saturation.getValue();
+            // Scale saturation linearly above 1.0 (from 1.0 to 3.0) for strong, vivid boost
+            float effectiveSat = sat <= 1.0F ? sat : 1.0F + (sat - 1.0F) * 2.0F;
             module.pipeline
                .draw(
-                  module.saturation.getValue(),
+                  effectiveSat,
                   module.brightness.getValue(),
                   module.contrast.getValue(),
                   module.tintColor.getValue(),

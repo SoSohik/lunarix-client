@@ -76,20 +76,21 @@ public class Pet extends Module {
 
    private static final class_1921 PET_LAYER = CosmeticRenderLayers.layer(TEXTURE_ID);
 
-   // Настройки согласно ТЗ
-   public SliderSetting detectionRadius = new SliderSetting(this, "Радиус поиска", 16.0F, 3.0F, 30.0F, 0.5F);
-   public SliderSetting followRadius = new SliderSetting(this, "Дистанция следования", 2.4F, 1.0F, 8.0F, 0.1F);
-   public SliderSetting playerStandStillSeconds = new SliderSetting(this, "Ожидание покоя", 10.0F, 1.0F, 30.0F, 0.5F);
-   public SliderSetting pvpHitThreshold = new SliderSetting(this, "Ударов для попкорна", 10.0F, 1.0F, 30.0F, 1.0F);
-   public SliderSetting pvpHitWindowSeconds = new SliderSetting(this, "Окно комбата (сек)", 15.0F, 3.0F, 60.0F, 1.0F);
-   public SliderSetting popcornChillDistance = new SliderSetting(this, "Дистанция попкорна", 4.5F, 1.5F, 10.0F, 0.5F);
-   public SliderSetting popcornChillDurationSeconds = new SliderSetting(this, "Время попкорна (сек)", 12.0F, 3.0F, 60.0F, 1.0F);
-   public SliderSetting binkyCooldownSeconds = new SliderSetting(this, "Кулдаун бинки (сек)", 6.0F, 1.0F, 30.0F, 0.5F);
-   public SliderSetting baseBinkyChance = new SliderSetting(this, "Базовый шанс бинки", 0.25F, 0.0F, 1.0F, 0.05F);
-   public SliderSetting pettingBinkyBoostChance = new SliderSetting(this, "Буст шанс бинки", 0.75F, 0.0F, 1.0F, 0.05F);
-   public SliderSetting pettingBoostDurationSeconds = new SliderSetting(this, "Длительность буста", 8.0F, 1.0F, 20.0F, 0.5F);
-   public SliderSetting scratchCooldownSeconds = new SliderSetting(this, "Кулдаун чухания (сек)", 12.0F, 2.0F, 60.0F, 1.0F);
+   // Настройки
+   public SliderSetting followRadius = new SliderSetting(this, "Дистанция следования", 2.4F, 1.0F, 15.0F, 0.1F);
    public SliderSetting modelScale = new SliderSetting(this, "Масштаб", 1.0F, 0.2F, 3.0F, 0.05F);
+
+   // Константы поведения
+   private static final float DETECTION_RADIUS = 9999.0F; // Неограниченный поиск
+   private static final float SCRATCH_COOLDOWN = 12.0F;
+   private static final float BINKY_COOLDOWN = 6.0F;
+   private static final float BASE_BINKY_CHANCE = 0.25F;
+   private static final float BOOST_BINKY_CHANCE = 0.75F;
+   private static final float PETTING_BOOST_DURATION = 8.0F;
+   private static final int PVP_HIT_THRESHOLD = 10;
+   private static final float PVP_WINDOW = 15.0F;
+   private static final float POPCORN_DIST = 4.5F;
+   private static final float POPCORN_DURATION = 12.0F;
 
    // Состояние модели и анимаций
    private GeoModel model;
@@ -170,15 +171,15 @@ public class Pet extends Module {
          this.lastHitTime = System.currentTimeMillis();
          this.inCombat = true;
 
-         if (this.combatHits >= this.pvpHitThreshold.getValue().intValue() && !this.popcornModeActive) {
+         if (this.combatHits >= PVP_HIT_THRESHOLD && !this.popcornModeActive) {
             this.popcornModeActive = true;
-            this.popcornTimeRemaining = this.popcornChillDurationSeconds.getValue();
+            this.popcornTimeRemaining = POPCORN_DURATION;
             this.combatHits = 0;
 
             if (mc.field_1724 != null) {
                float playerYaw = mc.field_1724.method_36454();
                double angle = Math.toRadians((double)playerYaw + 135.0);
-               double dist = (double)this.popcornChillDistance.getValue();
+               double dist = (double)POPCORN_DIST;
                double cx = mc.field_1724.method_23317() - Math.sin(angle) * dist;
                double cz = mc.field_1724.method_23321() + Math.cos(angle) * dist;
                double cy = mc.field_1724.method_23318();
@@ -231,21 +232,21 @@ public class Pet extends Module {
          mc.field_1724.method_6104(class_1268.field_5808);
       }
 
-      this.pettingBoostTimer = this.pettingBoostDurationSeconds.getValue();
+      this.pettingBoostTimer = PETTING_BOOST_DURATION;
 
       if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F && !this.popcornModeActive) {
          float chance = this.getCurrentBinkyChance();
          if (this.random.nextFloat() < chance) {
-            this.playAnimation("binky_jump", 0.75F);
-            this.binkyCooldownTimer = this.binkyCooldownSeconds.getValue();
+            this.playAnimation("binky_jump", 1.0F);
+            this.binkyCooldownTimer = BINKY_COOLDOWN;
          }
       }
    }
 
    private float getCurrentBinkyChance() {
-      float base = this.baseBinkyChance.getValue();
-      float boost = this.pettingBinkyBoostChance.getValue();
-      float totalDur = this.pettingBoostDurationSeconds.getValue();
+      float base = BASE_BINKY_CHANCE;
+      float boost = BOOST_BINKY_CHANCE;
+      float totalDur = PETTING_BOOST_DURATION;
       if (this.pettingBoostTimer > 0.0F && totalDur > 0.0F) {
          float factor = class_3532.method_15363(this.pettingBoostTimer / totalDur, 0.0F, 1.0F);
          return class_3532.method_16439(factor, base, boost);
@@ -289,7 +290,7 @@ public class Pet extends Module {
       }
 
       long now = System.currentTimeMillis();
-      if (this.inCombat && (now - this.lastHitTime) > (long)(this.pvpHitWindowSeconds.getValue() * 1000.0F)) {
+      if (this.inCombat && (now - this.lastHitTime) > (long)(PVP_WINDOW * 1000.0F)) {
          this.inCombat = false;
          this.combatHits = 0;
       }
@@ -336,11 +337,11 @@ public class Pet extends Module {
       class_1657 player = mc.field_1724;
       class_243 playerPos = player.method_30950(e.getTickDelta());
 
-      float detRad = this.detectionRadius.getValue();
+      float detRad = DETECTION_RADIUS;
       float followRad = this.followRadius.getValue();
 
       // Спавн / респавн поруч з гравцем при першому запуску або якщо занадто далеко (телепорт/смерть)
-      if (this.petPos == null || this.petPos.method_1022(playerPos) > (double)(detRad * 1.5F)) {
+      if (this.petPos == null || this.petPos.method_1022(playerPos) > 64.0) {
          float yaw = player.method_36454();
          double rad = Math.toRadians((double)yaw + 135.0);
          double fx = playerPos.field_1352 - Math.sin(rad) * 2.0;
@@ -400,7 +401,7 @@ public class Pet extends Module {
       }
 
       if (this.inCombat) {
-         if (distToPlayer > (double)followRad && distToPlayer <= (double)(detRad * 1.5F)) {
+         if (distToPlayer > (double)followRad) {
             this.moveTo(playerPos, 6.0 * (double)delta);
             this.setLoopAnimation("run_hop");
             this.checkBinkyTrigger();
@@ -412,28 +413,20 @@ public class Pet extends Module {
          return;
       }
 
-      if (distToPlayer <= (double)detRad) {
-         boolean playerMoving = this.playerStillSeconds < this.playerStandStillSeconds.getValue();
-         if (playerMoving && distToPlayer > (double)followRad) {
-            this.moveTo(playerPos, 5.0 * (double)delta);
-            this.setLoopAnimation("run_hop");
-            this.checkBinkyTrigger();
-         } else {
-            this.setLoopAnimation("idle");
-            this.rotateTowards(playerPos, delta * 6.0F);
-
-            if (this.scratchCooldownTimer <= 0.0F && distToPlayer <= (double)followRad) {
-               this.playAnimation("scratch_ear", 1.8F);
-               this.scratchCooldownTimer = this.scratchCooldownSeconds.getValue();
-            }
-         }
+      if (distToPlayer > (double)followRad) {
+         this.moveTo(playerPos, 5.0 * (double)delta);
+         this.setLoopAnimation("run_hop");
+         this.checkBinkyTrigger();
          return;
       }
 
+      // Прийшов до гравця і зупинився
       this.setLoopAnimation("idle");
+      this.rotateTowards(playerPos, delta * 6.0F);
+
       if (this.scratchCooldownTimer <= 0.0F) {
          this.playAnimation("scratch_ear", 1.8F);
-         this.scratchCooldownTimer = this.scratchCooldownSeconds.getValue();
+         this.scratchCooldownTimer = SCRATCH_COOLDOWN;
       }
    }
 
@@ -441,8 +434,8 @@ public class Pet extends Module {
       if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F) {
          float chance = this.getCurrentBinkyChance();
          if (this.random.nextFloat() < (chance * 0.06F)) {
-            this.playAnimation("binky_jump", 0.75F);
-            this.binkyCooldownTimer = this.binkyCooldownSeconds.getValue();
+            this.playAnimation("binky_jump", 1.0F);
+            this.binkyCooldownTimer = BINKY_COOLDOWN;
          }
       }
    }
@@ -539,6 +532,9 @@ public class Pet extends Module {
       // Для бігу run_hop трохи сповільнюємо швидкість анімації, щоб стрибки були природними та не смиканими
       if ("run_hop".equals(this.currentAnim)) {
          elapsed *= 0.65F;
+      } else if ("binky_jump".equals(this.currentAnim)) {
+         // Робимо бінкі чуть повільніше (плавніший і красивіший стрибок)
+         elapsed *= 0.6F;
       }
       float time = anim.loop && anim.length > 0.0F ? elapsed % anim.length : Math.min(elapsed, anim.length);
 

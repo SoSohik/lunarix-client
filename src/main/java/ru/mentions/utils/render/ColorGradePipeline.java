@@ -109,7 +109,7 @@ public class ColorGradePipeline {
                   this.ensureSceneTexture(width, height);
                   DrawBatcher.flushPending();
                   this.dataBuffer.clear();
-                  this.dataBuffer.putFloat(Math.clamp(saturation, 0.0F, 2.0F));
+                  this.dataBuffer.putFloat(Math.clamp(saturation, 0.0F, 5.0F));
                   this.dataBuffer.putFloat(Math.clamp(brightness, -0.5F, 0.5F));
                   this.dataBuffer.putFloat(Math.clamp(contrast, 0.5F, 1.5F));
                   this.dataBuffer.putFloat(Math.clamp(intensity, 0.0F, 0.7F));

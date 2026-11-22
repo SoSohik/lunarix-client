@@ -33,6 +33,15 @@ public final class Atmosphere extends Module {
       return Instance.get(Atmosphere.class);
    }
 
+   @Override
+   public boolean isEnabled() {
+      WorldTweaks wt = WorldTweaks.get();
+      if (wt != null && wt.isEnabled()) {
+         return wt.atmosphereEnabled.getValue();
+      }
+      return super.isEnabled();
+   }
+
    public int getResolvedFogColor() {
       if (!this.customColor.getValue()) {
          return ColorUtil.getClientColor1(1);

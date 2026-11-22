@@ -25,16 +25,88 @@ import ru.mentions.utils.render.ShaderSkyRenderer;
 @Environment(EnvType.CLIENT)
 public class ShaderSky extends Module {
    private static ShaderSky instance;
-   public ModeSetting mode = new ModeSetting(this, "Режим", "Aurora", "Night", "Snow", "Sky", "Star", "Glow", "Nebula");
-   public SliderSetting intensity = new SliderSetting(this, "Сила", 1.0F, 0.1F, 1.0F, 0.05F);
-   public SliderSetting speed = new SliderSetting(this, "Скорость", 1.0F, 0.1F, 3.0F, 0.1F);
-   public SliderSetting scale = new SliderSetting(this, "Масштаб", 1.1F, 0.45F, 3.0F, 0.05F);
-   public SliderSetting stars = new SliderSetting(this, "Звёзды", 0.75F, 0.0F, 1.0F, 0.05F);
-   public ModeSetting typeColor = new ModeSetting(this, "Режим цвета", "Тема", "Свой");
+   public ModeSetting mode = new ModeSetting(this, "Режим", "Aurora", "Night", "Snow", "Sky", "Star", "Glow", "Nebula") {
+      @Override
+      public String getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skyMode.getValue();
+         }
+         return super.getValue();
+      }
+   };
+   public SliderSetting intensity = new SliderSetting(this, "Сила", 1.0F, 0.1F, 1.0F, 0.05F) {
+      @Override
+      public Float getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skyIntensity.getValue();
+         }
+         return super.getValue();
+      }
+   };
+   public SliderSetting speed = new SliderSetting(this, "Скорость", 1.0F, 0.1F, 3.0F, 0.1F) {
+      @Override
+      public Float getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skySpeed.getValue();
+         }
+         return super.getValue();
+      }
+   };
+   public SliderSetting scale = new SliderSetting(this, "Масштаб", 1.1F, 0.45F, 3.0F, 0.05F) {
+      @Override
+      public Float getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skyScale.getValue();
+         }
+         return super.getValue();
+      }
+   };
+   public SliderSetting stars = new SliderSetting(this, "Звёзды", 0.75F, 0.0F, 1.0F, 0.05F) {
+      @Override
+      public Float getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skyStars.getValue();
+         }
+         return super.getValue();
+      }
+   };
+   public ModeSetting typeColor = new ModeSetting(this, "Режим цвета", "Тема", "Свой") {
+      @Override
+      public String getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skyTypeColor.getValue();
+         }
+         return super.getValue();
+      }
+   };
    public ColorSetting color1 = new ColorSetting(this, "Цвет 1", -8788225).setVisible(() -> this.typeColor.is("Свой"));
    public ColorSetting color2 = new ColorSetting(this, "Цвет 2", -34074).setVisible(() -> this.typeColor.is("Свой"));
-   public BooleanSetting vanillaSky = new BooleanSetting(this, "Ванильное небо", false);
-   public BooleanSetting anchorToWorld = new BooleanSetting(this, "Привязка к миру", false);
+   public BooleanSetting vanillaSky = new BooleanSetting(this, "Ванильное небо", false) {
+      @Override
+      public Boolean getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skyVanilla.getValue();
+         }
+         return super.getValue();
+      }
+   };
+   public BooleanSetting anchorToWorld = new BooleanSetting(this, "Привязка к миру", false) {
+      @Override
+      public Boolean getValue() {
+         WorldTweaks wt = WorldTweaks.get();
+         if (wt != null && wt.isEnabled()) {
+            return wt.skyAnchor.getValue();
+         }
+         return super.getValue();
+      }
+   };
    private static class_4063 cloudsBackup = null;
 
    public ShaderSky() {
@@ -42,14 +114,34 @@ public class ShaderSky extends Module {
    }
 
    public static ShaderSky getInstance() {
+      if (instance == null) {
+         instance = new ShaderSky();
+      }
       return instance;
    }
 
+   @Override
+   public boolean isEnabled() {
+      WorldTweaks wt = WorldTweaks.get();
+      if (wt != null && wt.isEnabled()) {
+         return wt.shaderSkyEnabled.getValue();
+      }
+      return super.isEnabled();
+   }
+
    public static int geteColor2() {
+      WorldTweaks wt = WorldTweaks.get();
+      if (wt != null && wt.isEnabled()) {
+         return wt.skyTypeColor.is("Тема") ? ColorUtil.multDark(ColorUtil.getClientColor1(1), 0.25F) : wt.skyColor2.getValue();
+      }
       return getInstance().typeColor.is("Тема") ? ColorUtil.multDark(ColorUtil.getClientColor1(1), 0.25F) : getInstance().color2.getValue();
    }
 
    public static int geteColor1() {
+      WorldTweaks wt = WorldTweaks.get();
+      if (wt != null && wt.isEnabled()) {
+         return wt.skyTypeColor.is("Тема") ? ColorUtil.getClientColor1(1) : wt.skyColor1.getValue();
+      }
       return getInstance().typeColor.is("Тема") ? ColorUtil.getClientColor1(1) : getInstance().color1.getValue();
    }
 

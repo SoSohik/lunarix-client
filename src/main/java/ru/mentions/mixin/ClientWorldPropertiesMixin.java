@@ -22,6 +22,7 @@ public abstract class ClientWorldPropertiesMixin {
       at = {@At("RETURN")}
    )
    private long hookGetTime(long original) {
-      return WorldTweaks.get().isEnabled() && WorldTweaks.get().times.getValue() ? (long)(WorldTweaks.get().time.getValue() * 1000.0F) : this.field_24439;
+      WorldTweaks wt = WorldTweaks.get();
+      return wt != null && wt.isEnabled() && wt.worldTweaksEnabled.getValue() && wt.times.getValue() ? (long)(wt.time.getValue() * 1000.0F) : this.field_24439;
    }
 }

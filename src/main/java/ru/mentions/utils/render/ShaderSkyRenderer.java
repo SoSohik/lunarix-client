@@ -32,6 +32,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.mentions.module.impl.pasted.CustomSky;
 import ru.mentions.module.impl.render.ShaderSky;
+import ru.mentions.module.impl.render.WorldTweaks;
 
 @Environment(EnvType.CLIENT)
 public class ShaderSkyRenderer {
@@ -43,8 +44,8 @@ public class ShaderSkyRenderer {
    private static final class_2960 FULLSCREEN_VERTEX_SHADER = class_2960.method_60655("client", "core/shader_sky_fullscreen");
    private static final class_2960 SHADER_FRAGMENT = class_2960.method_60655("client", "core/shader_sky");
    private static final class_2960 BLUR_FRAGMENT = class_2960.method_60655("client", "core/shader_sky_blur");
-   private static final RenderPipeline SHADER_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_60125})
+   private static final RenderPipeline SHADER_PIPELINE = RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
          .withLocation(SHADER_PIPELINE_ID)
          .withVertexShader(FULLSCREEN_VERTEX_SHADER)
          .withFragmentShader(SHADER_FRAGMENT)
@@ -56,8 +57,8 @@ public class ShaderSkyRenderer {
          .withCull(false)
          .build()
    );
-   private static final RenderPipeline BLUR_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_60125})
+   private static final RenderPipeline BLUR_PIPELINE = RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
          .withLocation(BLUR_PIPELINE_ID)
          .withVertexShader(FULLSCREEN_VERTEX_SHADER)
          .withFragmentShader(BLUR_FRAGMENT)
@@ -128,7 +129,7 @@ public class ShaderSkyRenderer {
       CustomSky cs = CustomSky.getInstance();
       boolean ssOn = ss != null && ss.isEnabled();
       boolean csOn = cs != null && cs.isEnabled();
-      if (this.enabled && (ssOn || csOn)) {
+      if ((this.enabled || ssOn || csOn) && (ssOn || csOn)) {
          class_276 framebuffer = this.client.method_1522();
          if (framebuffer != null && framebuffer.method_71639() != null) {
             this.ensureInitialized();
@@ -147,7 +148,7 @@ public class ShaderSkyRenderer {
       CustomSky cs = CustomSky.getInstance();
       boolean ssOn = ss != null && ss.isEnabled();
       boolean csOn = cs != null && cs.isEnabled();
-      if (this.enabled && (ssOn || csOn) && (!ssOn || !ss.mode.is("Blur"))) {
+      if ((this.enabled || ssOn || csOn) && (ssOn || csOn) && (!ssOn || !ss.mode.is("Blur"))) {
          class_276 framebuffer = this.client.method_1522();
          if (framebuffer != null && framebuffer.method_71639() != null) {
             this.ensureInitialized();
@@ -191,16 +192,26 @@ public class ShaderSkyRenderer {
          stars = csModule.stars.getValue();
          vanillaSky = csModule.vanillaSky.getValue() ? 1.0F : 0.0F;
       } else if (ssModule != null && ssModule.isEnabled()) {
+         WorldTweaks wt = WorldTweaks.get();
          alpha = getShaderAlpha(ssModule);
          color1 = new Color(ShaderSky.geteColor1(), true);
          color2 = new Color(ShaderSky.geteColor2(), true);
          accentColor = new Color(ShaderSky.geteColor1() | 0xFF000000, true);
-         modeName = ssModule.mode.getValue();
-         speed = ssModule.speed.getValue();
-         scale = ssModule.scale.getValue();
-         intensity = ssModule.intensity.getValue();
-         stars = ssModule.stars.getValue();
-         vanillaSky = ssModule.vanillaSky.getValue() ? 1.0F : 0.0F;
+         if (wt != null && wt.isEnabled()) {
+            modeName = wt.skyMode.getValue();
+            speed = wt.skySpeed.getValue();
+            scale = wt.skyScale.getValue();
+            intensity = wt.skyIntensity.getValue();
+            stars = wt.skyStars.getValue();
+            vanillaSky = wt.skyVanilla.getValue() ? 1.0F : 0.0F;
+         } else {
+            modeName = ssModule.mode.getValue();
+            speed = ssModule.speed.getValue();
+            scale = ssModule.scale.getValue();
+            intensity = ssModule.intensity.getValue();
+            stars = ssModule.stars.getValue();
+            vanillaSky = ssModule.vanillaSky.getValue() ? 1.0F : 0.0F;
+         }
       } else {
          color1 = new Color(-11695873, true);
          color2 = new Color(-2145032, true);
@@ -221,7 +232,9 @@ public class ShaderSkyRenderer {
       float fwdY = 0.0F;
       float fwdZ = -1.0F;
       ShaderSky anchorModule = ShaderSky.getInstance();
-      if (anchorModule != null && anchorModule.anchorToWorld.getValue()) {
+      WorldTweaks wtAnchor = WorldTweaks.get();
+      boolean anchor = (wtAnchor != null && wtAnchor.isEnabled()) ? wtAnchor.skyAnchor.getValue() : (anchorModule != null && anchorModule.anchorToWorld.getValue());
+      if (anchor) {
          Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix());
          rightX = view.m00();
          rightY = view.m10();
@@ -490,7 +503,6 @@ public class ShaderSkyRenderer {
    }
 
    public void invalidate() {
-      this.enabled = false;
       this.close();
    }
 

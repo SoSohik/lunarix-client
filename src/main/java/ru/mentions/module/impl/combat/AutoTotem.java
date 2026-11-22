@@ -57,11 +57,11 @@ public class AutoTotem extends Module {
    public final MultiBooleanSetting consider = new MultiBooleanSetting(
       this,
       "Учитывать",
-      new BooleanSetting(this, "Абсорбция", false),
-      new BooleanSetting(this, "Падение", false),
-      new BooleanSetting(this, "Кристаллы", false),
-      new BooleanSetting(this, "Якорь", false),
-      new BooleanSetting(this, "Булава", false)
+      new BooleanSetting("Абсорбция", false),
+      new BooleanSetting("Падение", false),
+      new BooleanSetting("Кристаллы", false),
+      new BooleanSetting("Якорь", false),
+      new BooleanSetting("Булава", false)
    );
 
    public final SliderSetting health = new SliderSetting(this, "Здоровье", 4.0F, 1.0F, 20.0F, 1.0F);
@@ -87,18 +87,18 @@ public class AutoTotem extends Module {
    public final MultiBooleanSetting ignoreOnlyItems = new MultiBooleanSetting(
       this,
       "Только если:",
-      new BooleanSetting(this, "GApple", false),
-      new BooleanSetting(this, "Чарка", false),
-      new BooleanSetting(this, "Зелье Исцеления", false)
+      new BooleanSetting("GApple", false),
+      new BooleanSetting("Чарка", false),
+      new BooleanSetting("Зелье Исцеления", false)
    ).setVisible(() -> this.ignoreWhenUsing.getValue());
 
    public final MultiBooleanSetting ignoreExceptThreats = new MultiBooleanSetting(
       this,
       "За исключением",
-      new BooleanSetting(this, "Падение", false),
-      new BooleanSetting(this, "Кристаллы", false),
-      new BooleanSetting(this, "Якорь", false),
-      new BooleanSetting(this, "Булава", false)
+      new BooleanSetting("Падение", false),
+      new BooleanSetting("Кристаллы", false),
+      new BooleanSetting("Якорь", false),
+      new BooleanSetting("Булава", false)
    ).setVisible(() -> this.ignoreWhenUsing.getValue());
 
    // Notifications
@@ -593,8 +593,16 @@ public class AutoTotem extends Module {
       // Зупиняємо рух для 100% успішного взяття тотема без розсинхрону із сервером
       mc.field_1724.method_5728(false);
       class_243 vel = mc.field_1724.method_18798();
-      mc.field_1724.method_18800(0.0, vel.field_1351, 0.0);
+      mc.field_1724.method_18800(0.0, Math.min(0.0, vel.field_1351), 0.0);
+      if (mc.field_1724.field_3913 != null) {
+         mc.field_1724.field_3913.field_54155 = net.minecraft.class_10185.field_54098;
+      }
       if (mc.field_1690 != null) {
+         mc.field_1690.field_1894.method_23481(false);
+         mc.field_1690.field_1881.method_23481(false);
+         mc.field_1690.field_1913.method_23481(false);
+         mc.field_1690.field_1849.method_23481(false);
+         mc.field_1690.field_1903.method_23481(false);
          mc.field_1690.field_1867.method_23481(false);
       }
 
