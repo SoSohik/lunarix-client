@@ -1796,12 +1796,25 @@ public class TargetEsp extends Module implements ModulePreview {
       long now
    ) {
       if (alphaPC <= 0.001F) return;
-      class_2960 swordTex = visualTexture("sword.png");
+      class_2960 swordBodyTex = visualTexture("sword_body.png");
+      class_2960 swordGlowTex = visualTexture("sword_glow.png");
+      class_2960 swordOutlineTex = visualTexture("sword_outline.png");
+
       int swords = 8;
-      int alpha = (int)(255.0F * alphaPC);
       double centerY = ty + (double)height * 0.45;
       double speedVal = 2200.0;
       double orbitAngle = ((double)(now % (long)speedVal) / speedVal) * (Math.PI * 2.0);
+
+      float sw = 0.22F;
+      float sh = 0.44F;
+
+      int themeColor = ColorUtil.fade(1);
+      int glowColor = ColorUtil.replAlpha(themeColor, (int)(180.0F * alphaPC));
+      int outlineColor = ColorUtil.replAlpha(themeColor, (int)(255.0F * alphaPC));
+      int innerBodyColor = ColorUtil.replAlpha(0xFFFFFF, (int)(140.0F * alphaPC));
+
+      // 3D volumetric offset depths for the volumetric holographic sword
+      float[] layerDepths = new float[]{-0.035F, 0.0F, 0.035F};
 
       for (int i = 0; i < swords; i++) {
          double swordAngle = orbitAngle + (double)i * (Math.PI * 2.0 / (double)swords);
@@ -1810,18 +1823,52 @@ public class TargetEsp extends Module implements ModulePreview {
          double pz = tz + Math.sin(swordAngle) * (double)radius;
          double py = centerY + bob;
 
+         // Rotate sword so it angles inward towards target slightly (tangent spin)
+         float yawFacing = (float)Math.toDegrees(Math.atan2(tx - px, tz - pz));
+
          matrices.method_22903();
          matrices.method_22904(px, py, pz);
-         matrices.method_22907(class_7833.field_40716.rotationDegrees(-camera.method_19330()));
+         // Rotate sword around vertical axis and angle it pointing downwards
+         matrices.method_22907(class_7833.field_40716.rotationDegrees(yawFacing));
+         matrices.method_22907(class_7833.field_40714.rotationDegrees(15.0F));
+
          Matrix4f matrix = matrices.method_23760().method_23761();
-         class_4588 consumer = immediate.method_73477(ROMB_ESP.apply(swordTex));
-         int c = ColorUtil.replAlpha(color, alpha);
-         float sw = 0.18F;
-         float sh = 0.36F;
-         consumer.method_22918(matrix, -sw, -sh, 0.0F).method_39415(c).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         consumer.method_22918(matrix, sw, -sh, 0.0F).method_39415(c).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         consumer.method_22918(matrix, sw, sh, 0.0F).method_39415(c).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         consumer.method_22918(matrix, -sw, sh, 0.0F).method_39415(c).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+
+         // 1. Soft Bloom Glow Layer (wider halo)
+         class_4588 glowConsumer = immediate.method_73477(ROMB_ESP.apply(swordGlowTex));
+         float gw = sw * 1.35F;
+         float gh = sh * 1.35F;
+         glowConsumer.method_22918(matrix, -gw, -gh, 0.0F).method_39415(glowColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         glowConsumer.method_22918(matrix, gw, -gh, 0.0F).method_39415(glowColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         glowConsumer.method_22918(matrix, gw, gh, 0.0F).method_39415(glowColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         glowConsumer.method_22918(matrix, -gw, gh, 0.0F).method_39415(glowColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+
+         // 2. Volumetric 3D layers (front, center, back)
+         class_4588 bodyConsumer = immediate.method_73477(ROMB_ESP.apply(swordBodyTex));
+         class_4588 outlineConsumer = immediate.method_73477(ROMB_ESP.apply(swordOutlineTex));
+
+         for (float depth : layerDepths) {
+            // Semi-transparent sword body
+            bodyConsumer.method_22918(matrix, -sw, -sh, depth).method_39415(innerBodyColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            bodyConsumer.method_22918(matrix, sw, -sh, depth).method_39415(innerBodyColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            bodyConsumer.method_22918(matrix, sw, sh, depth).method_39415(innerBodyColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            bodyConsumer.method_22918(matrix, -sw, sh, depth).method_39415(innerBodyColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+
+            // Colored theme outline
+            outlineConsumer.method_22918(matrix, -sw, -sh, depth).method_39415(outlineColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            outlineConsumer.method_22918(matrix, sw, -sh, depth).method_39415(outlineColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            outlineConsumer.method_22918(matrix, sw, sh, depth).method_39415(outlineColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+            outlineConsumer.method_22918(matrix, -sw, sh, depth).method_39415(outlineColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
+         }
+
+         // Cross-quad at 90 degrees to give full volumetric 3D cross depth
+         for (float lateral : new float[]{-0.02F, 0.02F}) {
+            outlineConsumer.method_22918(matrix, lateral, -sh, -sw * 0.4F).method_39415(outlineColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
+            outlineConsumer.method_22918(matrix, lateral, -sh, sw * 0.4F).method_39415(outlineColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
+            outlineConsumer.method_22918(matrix, lateral, sh, sw * 0.4F).method_39415(outlineColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
+            outlineConsumer.method_22918(matrix, lateral, sh, -sw * 0.4F).method_39415(outlineColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
+         }
+
          matrices.method_22909();
       }
    }
