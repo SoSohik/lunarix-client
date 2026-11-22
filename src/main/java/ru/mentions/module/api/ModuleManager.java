@@ -100,6 +100,7 @@ import ru.mentions.module.impl.render.NameTag;
 import ru.mentions.module.impl.render.NoRender;
 import ru.mentions.module.impl.render.Particles;
 import ru.mentions.module.impl.render.PearlTracer;
+import ru.mentions.module.impl.render.Pet;
 import ru.mentions.module.impl.render.PlayerChams;
 import ru.mentions.module.impl.render.Poprygunchik;
 import ru.mentions.module.impl.render.Prism;
@@ -197,6 +198,7 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new WorldTweaks(),
          new Gamma(),
          new Particles(),
+         new Pet(),
          new HealthAlert(),
          new BlockEsp(),
          new ChinaHat(),
