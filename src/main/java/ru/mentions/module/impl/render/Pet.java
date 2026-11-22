@@ -400,9 +400,60 @@ public class Pet extends Module {
          return;
       }
 
+      // Розрахунок швидкості та цільової позиції:
+      // Якщо гравець біжить, кріль деколи випереджає його (забігає наперед на 1.5 - 2.5 блоки)
+      class_1657 player = mc.field_1724;
+      class_243 moveTarget = playerPos;
+      double speed = 5.0;
+
+      if (player != null) {
+         class_243 velocity = player.method_18798();
+         double horizVel = Math.sqrt(velocity.field_1352 * velocity.field_1352 + velocity.field_1350 * velocity.field_1350);
+         boolean isPlayerRunning = horizVel > 0.08 || player.method_5624();
+
+         if (isPlayerRunning) {
+            // Гравець рухається: обчислюємо напрямок руху гравця
+            float yawRad = (float)Math.toRadians((double)player.method_36454());
+            double forwardX = -Math.sin((double)yawRad);
+            double forwardZ = Math.cos((double)yawRad);
+
+            // Періодично (кожні кілька секунд) кріль намагається бігти на випередження попереду гравця
+            long timeSec = System.currentTimeMillis() / 1000L;
+            boolean sprintAhead = (timeSec % 7L) < 3L; // 3 секунди з 7 забігає наперед
+
+            if (sprintAhead) {
+               // Ціль попереду гравця на 2.2 блоки і трохи збоку (+/- 0.8)
+               double sideOffset = Math.sin((double)timeSec * 0.8) * 0.9;
+               double perpX = -forwardZ * sideOffset;
+               double perpZ = forwardX * sideOffset;
+               moveTarget = new class_243(
+                  playerPos.field_1352 + forwardX * 2.4 + perpX,
+                  playerPos.field_1351,
+                  playerPos.field_1350 + forwardZ * 2.4 + perpZ
+               );
+               speed = 8.5; // Спринт на випередження!
+            } else {
+               // Звичайне слідування: якщо відстає — прискорюється пропорційно дистанції
+               if (distToPlayer > (double)followRad * 2.0) {
+                  speed = 8.0 + Math.min(10.0, (distToPlayer - (double)followRad) * 1.5);
+               } else if (distToPlayer > (double)followRad * 1.3) {
+                  speed = 6.5;
+               }
+            }
+         } else {
+            // Гравець стоїть: якщо кріль далеко, він швидко доганяє
+            if (distToPlayer > (double)followRad * 2.0) {
+               speed = 7.5 + Math.min(8.0, distToPlayer * 1.2);
+            }
+         }
+      }
+
+      double distToTarget = this.petPos.method_1022(moveTarget);
+
       if (this.inCombat) {
          if (distToPlayer > (double)followRad) {
-            this.moveTo(playerPos, 6.0 * (double)delta);
+            double combatSpeed = Math.max(6.5, speed);
+            this.moveTo(playerPos, combatSpeed * (double)delta);
             this.setLoopAnimation("run_hop");
             this.checkBinkyTrigger();
          } else {
@@ -413,8 +464,8 @@ public class Pet extends Module {
          return;
       }
 
-      if (distToPlayer > (double)followRad) {
-         this.moveTo(playerPos, 5.0 * (double)delta);
+      if (distToTarget > (double)followRad || (player != null && (Math.abs(player.method_18798().field_1352) > 0.05 || Math.abs(player.method_18798().field_1350) > 0.05))) {
+         this.moveTo(moveTarget, speed * (double)delta);
          this.setLoopAnimation("run_hop");
          this.checkBinkyTrigger();
          return;
@@ -433,8 +484,9 @@ public class Pet extends Module {
    private void checkBinkyTrigger() {
       if (this.binkyCooldownTimer <= 0.0F && this.oneShotRemaining <= 0.0F) {
          float chance = this.getCurrentBinkyChance();
-         if (this.random.nextFloat() < (chance * 0.06F)) {
-            this.playAnimation("binky_jump", 1.0F);
+         if (this.random.nextFloat() < (chance * 0.08F)) {
+            // Моментальний запуск бінкі без затримок
+            this.playAnimation("binky_jump", 0.75F);
             this.binkyCooldownTimer = BINKY_COOLDOWN;
          }
       }
@@ -529,12 +581,12 @@ public class Pet extends Module {
 
       long now = System.currentTimeMillis();
       float elapsed = (float)(now - this.animStartTime) / 1000.0F;
-      // Для бігу run_hop трохи сповільнюємо швидкість анімації, щоб стрибки були природними та не смиканими
+      // Для бігу run_hop природні стрибки
       if ("run_hop".equals(this.currentAnim)) {
-         elapsed *= 0.65F;
+         elapsed *= 0.85F;
       } else if ("binky_jump".equals(this.currentAnim)) {
-         // Робимо бінкі чуть повільніше (плавніший і красивіший стрибок)
-         elapsed *= 0.6F;
+         // Моментальний динамічний стрибок бінкі
+         elapsed *= 0.95F;
       }
       float time = anim.loop && anim.length > 0.0F ? elapsed % anim.length : Math.min(elapsed, anim.length);
 
