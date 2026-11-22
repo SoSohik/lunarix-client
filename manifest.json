@@ -37,7 +37,8 @@
   "launcher": {
     "version": "1.3.7",
     "filename": "Lunarix.Launcher.exe",
-    "url": "https://api.github.com/repos/SoSohik/lunarix-client/releases/assets/778682452",
-    "size": 78391371
+    "url": "https://api.github.com/repos/SoSohik/lunarix-client/releases/assets/778698284",
+    "sha1": "2ef0c556da4bae87675dc95ee21d14460daa4fe2",
+    "size": 76974530
   }
 }
