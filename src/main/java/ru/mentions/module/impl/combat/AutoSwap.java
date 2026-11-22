@@ -526,31 +526,8 @@ public class AutoSwap extends Module {
       if (stack == null || stack.method_7960()) {
          return false;
       }
-      if (stack.method_31574(class_1802.field_8288)) {
-         return false;
-      }
-      if (stack.method_31574(class_1802.field_8575)) {
-         return true;
-      }
-      String name = stack.method_7964().getString().toLowerCase();
-      if (name.contains("сфер")
-         || name.contains("шар")
-         || name.contains("талисман")
-         || name.contains("sphere")
-         || name.contains("orb")
-         || name.contains("head")
-         || name.contains("skull")
-         || name.contains("голов")) {
-         return true;
-      }
-      // Check custom name or lore if available
-      try {
-         String customName = stack.method_7964().toString().toLowerCase();
-         if (customName.contains("сфер") || customName.contains("шар") || customName.contains("талисман")) {
-            return true;
-         }
-      } catch (Throwable ignored) {}
-      return false;
+      // Шар — это исключительно голова игрока (PLAYER_HEAD)
+      return stack.method_31574(class_1802.field_8575);
    }
 
    private int findSphereSlot() {
