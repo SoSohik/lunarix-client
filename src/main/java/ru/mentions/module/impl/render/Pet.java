@@ -467,7 +467,7 @@ public class Pet extends Module {
          this.petPos = new class_243(nextX, newY, nextZ);
 
          // Лицем дивиться строго вперед по руху без бокового зміщення
-         float targetYaw = (float)Math.toDegrees(Math.atan2(diff.field_1352, diff.field_1350));
+         float targetYaw = (float)Math.toDegrees(Math.atan2(-diff.field_1352, diff.field_1350));
          this.petYaw = lerpAngle(this.petYaw, targetYaw, 0.45F);
       }
    }
@@ -493,7 +493,7 @@ public class Pet extends Module {
 
    private void rotateTowards(class_243 target, float speed) {
       class_243 diff = target.method_1020(this.petPos);
-      float targetYaw = (float)Math.toDegrees(Math.atan2(diff.field_1352, diff.field_1350));
+      float targetYaw = (float)Math.toDegrees(Math.atan2(-diff.field_1352, diff.field_1350));
       this.petYaw = lerpAngle(this.petYaw, targetYaw, Math.min(speed, 1.0F));
    }
 
@@ -536,6 +536,10 @@ public class Pet extends Module {
 
       long now = System.currentTimeMillis();
       float elapsed = (float)(now - this.animStartTime) / 1000.0F;
+      // Для бігу run_hop трохи сповільнюємо швидкість анімації, щоб стрибки були природними та не смиканими
+      if ("run_hop".equals(this.currentAnim)) {
+         elapsed *= 0.65F;
+      }
       float time = anim.loop && anim.length > 0.0F ? elapsed % anim.length : Math.min(elapsed, anim.length);
 
       for (Map.Entry<String, GeoAnimation.BoneTrack> trackEntry : anim.bones.entrySet()) {

@@ -94,11 +94,11 @@ public class ColorGradePipeline {
    }
 
    public void draw(float saturation, float brightness, float contrast, int tint, float intensity, float vignette) {
-      if (!(Math.abs(saturation - 1.0F) < 0.001F)
-         || !(Math.abs(brightness) < 0.001F)
-         || !(Math.abs(contrast - 1.0F) < 0.001F)
-         || !(intensity < 0.001F)
-         || !(vignette < 0.001F)) {
+      if (Math.abs(saturation - 1.0F) > 0.001F
+         || Math.abs(brightness) > 0.001F
+         || Math.abs(contrast - 1.0F) > 0.001F
+         || intensity > 0.001F
+         || vignette > 0.001F) {
          class_310 client = class_310.method_1551();
          if (client != null && client.method_1522() != null) {
             if (client.method_1522().method_30277() != null) {
