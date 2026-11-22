@@ -126,6 +126,9 @@ public class KineticLyrics extends Module {
    @EventHandler
    public void onWorldLoad(WorldLoadEvent event) {
       this.resetPlaybackState();
+      if (this.isEnabled()) {
+         this.startMediaPolling();
+      }
    }
 
    private void startMediaPolling() {
@@ -360,15 +363,20 @@ public class KineticLyrics extends Module {
 
    @EventHandler
    public void onTick(EventTick event) {
-      if (this.isEnabled() && mc.field_1724 != null) {
-         long now = System.currentTimeMillis();
-         if (this.isPlaying && now - this.lastValidMediaTimeMs > 4500L) {
-            this.isPlaying = false;
-            this.activeParticles.clear();
-         } else {
-            if (this.isPlaying && !this.lyricsQueue.isEmpty()) {
-               long currentAudioTime = this.getLiveAudioTimeMs(now);
-               this.update(currentAudioTime);
+      if (this.isEnabled()) {
+         if (this.pollFuture == null || this.pollFuture.isCancelled() || this.pollFuture.isDone()) {
+            this.startMediaPolling();
+         }
+         if (mc.field_1724 != null) {
+            long now = System.currentTimeMillis();
+            if (this.isPlaying && now - this.lastValidMediaTimeMs > 4500L) {
+               this.isPlaying = false;
+               this.activeParticles.clear();
+            } else {
+               if (this.isPlaying && !this.lyricsQueue.isEmpty()) {
+                  long currentAudioTime = this.getLiveAudioTimeMs(now);
+                  this.update(currentAudioTime);
+               }
             }
          }
       }
