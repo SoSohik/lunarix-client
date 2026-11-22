@@ -52,6 +52,7 @@ import ru.mentions.utils.aura.AttackUtil;
 import ru.mentions.utils.aura.AuraUtil;
 import ru.mentions.utils.aura.GCDUtil;
 import ru.mentions.utils.aura.RayTraceUtil;
+import ru.mentions.utils.aura.TriggerTiming;
 import ru.mentions.utils.render.RenderUtil;
 
 @ModuleInfo(
@@ -148,10 +149,22 @@ public class AimBot extends Module {
    public SliderSetting sysDensity = new SliderSetting(this, "Плотность", 60.0F, 10.0F, 120.0F, 5.0F).setVisible(this::isParticleTargetEsp);
    public SliderSetting sysSpeed = new SliderSetting(this, "Скорость", 0.7F, 0.1F, 2.0F, 0.1F).setVisible(this::isParticleTargetEsp);
    public ModeSetting attackMode = new ModeSetting(this, "Режим атаки", "Обычный");
-   public ModeSetting hitConditions = new ModeSetting(this, "Условия удара", "Умные криты", "Только криты", "Обычный");
-   public BooleanSetting customCooldown = new BooleanSetting(this, "Кастомный кд", false).setVisible(() -> this.autoAttack.getValue());
+   public ModeSetting hitConditions = new ModeSetting(this, "Условия удара", "Legacy", "Умные криты", "Только криты", "Обычный");
+   public BooleanSetting randomizeTiming = new BooleanSetting(this, "Рандомизация задержки (Legacy)", true)
+      .setVisible(() -> this.autoAttack.getValue() && this.hitConditions.is("Legacy"));
+   public SliderSetting randomDelayMs = new SliderSetting(this, "Разброс задержки (мс)", 75.0F, 0.0F, 400.0F, 5.0F)
+      .setVisible(() -> this.autoAttack.getValue() && this.hitConditions.is("Legacy") && this.randomizeTiming.getValue());
+   public SliderSetting reactionDelayMs = new SliderSetting(this, "Реакция на цель (мс)", 90.0F, 0.0F, 400.0F, 10.0F)
+      .setVisible(() -> this.autoAttack.getValue() && this.hitConditions.is("Legacy"));
+   public BooleanSetting intentionalMisses = new BooleanSetting(this, "Иногда промахиваться", false)
+      .setVisible(() -> this.autoAttack.getValue() && this.hitConditions.is("Legacy"));
+   public SliderSetting missChance = new SliderSetting(this, "Шанс промаха (%)", 10.0F, 0.0F, 100.0F, 1.0F)
+      .setVisible(() -> this.autoAttack.getValue() && this.hitConditions.is("Legacy") && this.intentionalMisses.getValue());
+   public SliderSetting missRecoveryMs = new SliderSetting(this, "Пауза после промаха (мс)", 300.0F, 100.0F, 800.0F, 25.0F)
+      .setVisible(() -> this.autoAttack.getValue() && this.hitConditions.is("Legacy") && this.intentionalMisses.getValue());
+   public BooleanSetting customCooldown = new BooleanSetting(this, "Кастомный кд", false).setVisible(() -> this.autoAttack.getValue() && !this.hitConditions.is("Legacy"));
    public SliderSetting customCooldownPercent = new SliderSetting(this, "Процент кд", 100.0F, 0.0F, 100.0F, 5.0F)
-      .setVisible(() -> this.autoAttack.getValue() && this.customCooldown.getValue());
+      .setVisible(() -> this.autoAttack.getValue() && !this.hitConditions.is("Legacy") && this.customCooldown.getValue());
    public BooleanSetting tpsSync = new BooleanSetting(this, "Синхронизация TPS", false).setVisible(() -> this.autoAttack.getValue());
    public BooleanSetting shieldBreak = new BooleanSetting(this, "Ломать щит топором", true).setVisible(() -> this.autoAttack.getValue());
    public ModeSetting sprintReset = new ModeSetting(this, "Сброс спринта", "Packet", "Silent", "Legit", "Нет").setVisible(() -> this.autoAttack.getValue());
@@ -191,6 +204,7 @@ public class AimBot extends Module {
    private float heldJitterPitch;
    private long legitSprintResumeAt;
 
+   private final TriggerTiming attackTiming = new TriggerTiming();
    private boolean fallStateValid;
    private boolean fallStateFlag;
    private int lastFallTick = -1;
@@ -228,6 +242,7 @@ public class AimBot extends Module {
       this.fallStateFlag = false;
       this.lastFallTick = -1;
       this.lastFallY = 0.0;
+      this.attackTiming.reset();
       this.resetAim();
       super.onDisable();
    }
@@ -252,6 +267,7 @@ public class AimBot extends Module {
             this.processAttack();
          }
       } else {
+         this.attackTiming.reset();
          this.resetAim();
          if (!this.keepTarget.getValue() || !this.isClicking()) {
             target = null;
@@ -570,76 +586,107 @@ public class AimBot extends Module {
                                        return;
                                     }
                                     // Mace hits bypass all crit requirements and hit immediately when in reach
-                                 } else {
-                                    double dist = (double)mc.field_1724.method_5739(aimedTarget);
-                                    double allowedReach = (double)this.attackDistance.getValue().floatValue();
-                                    if (dist > allowedReach) {
-                                       return;
-                                    }
+                                    this.performAttack(aimedTarget);
+                                    this.maceHitDone = true;
+                                    this.lastMaceTarget = aimedTarget;
+                                    return;
+                                 }
 
-                                    boolean onGround = mc.field_1724.method_24828();
-                                    boolean holdingJump = mc.field_1690.field_1903.method_1434();
-                                    double velY = mc.field_1724.method_18798().field_1351;
-                                    double fallDist = mc.field_1724.field_6017;
-                                    boolean isHurt = mc.field_1724.field_6235 > 0;
-                                    double distToGround = getDistanceToGround(mc.field_1724);
+                                 double dist = (double)mc.field_1724.method_5739(aimedTarget);
+                                 double allowedReach = (double)this.attackDistance.getValue().floatValue();
+                                 if (dist > allowedReach) {
+                                    return;
+                                 }
 
-                                    // Гравець вважається у повітрі, якщо isOnGround == false або є реальна відстань до блоку
-                                    boolean isAirborne = !onGround || distToGround > 0.005;
+                                 boolean onGround = mc.field_1724.method_24828();
+                                 boolean holdingJump = mc.field_1690.field_1903.method_1434();
+                                 double velY = mc.field_1724.method_18798().field_1351;
+                                 double fallDist = mc.field_1724.field_6017;
+                                 boolean isHurt = mc.field_1724.field_6235 > 0;
+                                 double distToGround = getDistanceToGround(mc.field_1724);
 
-                                    // Гравець строго падає (критичний стан у Minecraft вимагає fallDistance > 0 або рух вниз velY < 0 при не на землі)
-                                    boolean isFalling = isAirborne && (fallDist > 0.0 || velY < 0.0);
-
-                                    // Дуже близько до землі під час падіння (перед самим приземленням)
-                                    boolean closeToGround = isAirborne && distToGround <= 0.45 && velY < 0.0;
-
-                                    float cd = mc.field_1724.method_7261(0.0F);
-                                    float baseThreshold = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.92F;
-                                    // Якщо ми падаємо і дуже близько до землі — б'ємо при cd >= 0.88F, щоб встигнути дати кріт до торкання землі
-                                    float threshold = closeToGround ? Math.min(baseThreshold, 0.88F) : baseThreshold;
-                                    if (cd < threshold) {
+                                 if (this.hitConditions.is("Legacy")) {
+                                    long now = System.currentTimeMillis();
+                                    boolean cooldownReady = mc.field_1724.method_7261(0.0F) >= 0.95F;
+                                    long spread = this.randomizeTiming.getValue() ? this.randomDelayMs.getValue().longValue() : 0L;
+                                    if (!this.attackTiming.ready(aimedTarget, now, cooldownReady, this.reactionDelayMs.getValue().longValue(), spread)) {
                                        return;
                                     }
 
                                     boolean restricted = AttackUtil.hasMovementRestrictions()
                                        || AuraUtil.isPlayerInWeb()
-                                       || mc.field_1724.method_6101()
-                                       || mc.field_1724.method_5771()
-                                       || mc.field_1724.method_5869()
-                                       || mc.field_1724.method_5799();
+                                       || mc.field_1724.method_6101();
+                                    boolean criticalFall = !onGround && fallDist > 0.0 && velY < 0.0 && !restricted;
 
-                                    if (!restricted) {
-                                       if (this.hitConditions.is("Только криты")) {
-                                          // System DLC exact tick and fall criteria
-                                          boolean inLava = mc.field_1724.method_5869();
-                                          boolean riding = mc.field_1724.method_5799();
-                                          boolean inWater = mc.field_1724.method_5771();
-                                          boolean isFallingSystem = !onGround && !inLava && !riding && !inWater
-                                             && !this.fallStateFlag
-                                             && (velY < -0.05 || fallDist > 0.0);
-                                          if (!isFallingSystem) {
+                                    if (!restricted && (holdingJump || !onGround)) {
+                                       if (!criticalFall) {
+                                          return;
+                                       }
+                                    }
+
+                                    if (this.intentionalMisses.getValue() && this.attackTiming.shouldMiss(this.missChance.getValue().doubleValue())) {
+                                       mc.field_1724.method_6104(class_1268.field_5808);
+                                       this.attackTiming.attempted(now, this.missRecoveryMs.getValue().longValue());
+                                    } else {
+                                       this.performAttack(aimedTarget);
+                                       this.attackTiming.attempted(now, 0L);
+                                    }
+                                    return;
+                                 }
+
+                                 // Гравець вважається у повітрі, якщо isOnGround == false або є реальна відстань до блоку
+                                 boolean isAirborne = !onGround || distToGround > 0.005;
+
+                                 // Гравець строго падає (критичний стан у Minecraft вимагає fallDistance > 0 або рух вниз velY < 0 при не на землі)
+                                 boolean isFalling = isAirborne && (fallDist > 0.0 || velY < 0.0);
+
+                                 // Дуже близько до землі під час падіння (перед самим приземленням)
+                                 boolean closeToGround = isAirborne && distToGround <= 0.45 && velY < 0.0;
+
+                                 float cd = mc.field_1724.method_7261(0.0F);
+                                 float baseThreshold = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.92F;
+                                 // Якщо ми падаємо і дуже близько до землі — б'ємо при cd >= 0.88F, щоб встигнути дати кріт до торкання землі
+                                 float threshold = closeToGround ? Math.min(baseThreshold, 0.88F) : baseThreshold;
+                                 if (cd < threshold) {
+                                    return;
+                                 }
+
+                                 boolean restricted = AttackUtil.hasMovementRestrictions()
+                                    || AuraUtil.isPlayerInWeb()
+                                    || mc.field_1724.method_6101()
+                                    || mc.field_1724.method_5771()
+                                    || mc.field_1724.method_5869()
+                                    || mc.field_1724.method_5799();
+
+                                 if (!restricted) {
+                                    if (this.hitConditions.is("Только криты")) {
+                                       // System DLC exact tick and fall criteria
+                                       boolean inLava = mc.field_1724.method_5869();
+                                       boolean riding = mc.field_1724.method_5799();
+                                       boolean inWater = mc.field_1724.method_5771();
+                                       boolean isFallingSystem = !onGround && !inLava && !riding && !inWater
+                                          && !this.fallStateFlag
+                                          && (velY < -0.05 || fallDist > 0.0);
+                                       if (!isFallingSystem) {
+                                          return;
+                                       }
+                                    } else if (this.hitConditions.is("Умные криты")) {
+                                       boolean isCritState = isFalling && !onGround;
+                                       if (holdingJump || isAirborne) {
+                                          // Затиснутий пробіл або гравець підкинутий ударом (у повітрі) —
+                                          // суворо чекаємо кріта (фази падіння), не б'ємо під час підйому або на землі!
+                                          if (!isCritState) {
                                              return;
-                                          }
-                                       } else if (this.hitConditions.is("Умные криты")) {
-                                          boolean isCritState = isFalling && !onGround;
-                                          if (holdingJump || isAirborne) {
-                                             // Затиснутий пробіл або гравець підкинутий ударом (у повітрі) —
-                                             // суворо чекаємо кріта (фази падіння), не б'ємо під час підйому або на землі!
-                                             if (!isCritState) {
-                                                return;
-                                             }
                                           }
                                        }
                                     }
                                  }
 
                                  this.performAttack(aimedTarget);
-                                 if (holdingMace) {
-                                    this.maceHitDone = true;
-                                    this.lastMaceTarget = aimedTarget;
-                                 }
                               }
                            }
+                        } else if (this.hitConditions.is("Legacy")) {
+                           this.attackTiming.ready((Object)null, 0L, false, 0L, 0L);
                         }
                      }
                   }

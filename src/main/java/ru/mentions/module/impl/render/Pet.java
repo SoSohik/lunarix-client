@@ -295,8 +295,8 @@ public class Pet extends Module {
       }
 
       if (this.popcornModeActive) {
-         this.popcornTimeRemaining -= dt;
-         if (this.popcornTimeRemaining <= 0.0F) {
+         // Попкорн режим активний доти, поки гравець пехається (!inCombat завершує режим)
+         if (!this.inCombat) {
             this.popcornModeActive = false;
             this.popcornTargetPos = null;
          }
@@ -393,8 +393,8 @@ public class Pet extends Module {
             this.moveTo(target, 5.5 * (double)delta);
             this.setLoopAnimation("run_hop");
          } else {
+            // Кріль сидить на диванчику, дивиться бій і спокійно їсть попкорн без зміщення
             this.setLoopAnimation("popcorn_chill");
-            this.rotateTowards(playerPos, delta * 6.0F);
          }
          return;
       }
