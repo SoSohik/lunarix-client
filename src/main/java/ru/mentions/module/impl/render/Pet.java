@@ -127,6 +127,11 @@ public class Pet extends Module {
    private float binkyCooldownTimer = 0.0F;
    private float scratchCooldownTimer = 0.0F;
 
+   // Детекция застревания и прыжки
+   private class_243 lastPosCheck = null;
+   private float stuckTimer = 0.0F;
+   private float jumpAnimTimer = 0.0F;
+
    @Override
    protected void onEnable() {
       super.onEnable();
@@ -154,6 +159,9 @@ public class Pet extends Module {
       this.binkyCooldownTimer = 0.0F;
       this.scratchCooldownTimer = 0.0F;
       this.oneShotRemaining = 0.0F;
+      this.lastPosCheck = null;
+      this.stuckTimer = 0.0F;
+      this.jumpAnimTimer = 0.0F;
       this.currentAnim = "idle";
       this.animStartTime = System.currentTimeMillis();
       this.lastFrameNanos = 0L;
@@ -501,15 +509,63 @@ public class Pet extends Module {
          double moveStep = Math.min(horizDist, step);
          double nx = diff.field_1352 / horizDist;
          double nz = diff.field_1350 / horizDist;
+
          double nextX = this.petPos.field_1352 + nx * moveStep;
          double nextZ = this.petPos.field_1350 + nz * moveStep;
-         double targetGroundY = this.findGroundY(nextX, target.field_1351, nextZ);
+         double targetGroundY = this.findGroundY(nextX, this.petPos.field_1351, nextZ);
 
-         // Плавна зміна висоти до рівня землі: опускаємось швидше, щоб не зависати в повітрі
+         // Детекція перешкод спереду: чи є блок перед носом кролика?
+         double stepUp = targetGroundY - this.petPos.field_1351;
+         if (stepUp > 0.35 && stepUp <= 1.25) {
+            // Перешкода в 1 блок - перестрибуємо стрибком!
+            if (this.jumpAnimTimer <= 0.0F && this.oneShotRemaining <= 0.0F) {
+               this.playAnimation("binky_jump", 0.45F);
+               this.jumpAnimTimer = 0.5F;
+            }
+         }
+
+         // Плавна зміна висоти до рівня землі або підйом
          double curY = this.petPos.field_1351;
          double diffY = targetGroundY - curY;
-         double ySpeed = diffY < 0 ? step * 3.5 : step * 1.5;
+         double ySpeed = diffY < 0 ? step * 3.5 : (diffY > 0.5 ? step * 2.8 : step * 1.5);
          double newY = Math.abs(diffY) > 0.05 ? curY + Math.signum(diffY) * Math.min(Math.abs(diffY), ySpeed) : targetGroundY;
+
+         // Перевірка на застрягання на одному місці:
+         if (this.lastPosCheck != null) {
+            double movedDist = this.lastPosCheck.method_1022(this.petPos);
+            if (movedDist < 0.04) {
+               this.stuckTimer += (float)(step / Math.max(step, 1.0) * 0.05);
+               if (this.stuckTimer > 0.65F) {
+                  // Кролик застряг! Перекидуємо на блок далі у напрямку цілі / вперед
+                  double shiftDist = 1.05;
+                  double shiftedX = this.petPos.field_1352 + nx * shiftDist;
+                  double shiftedZ = this.petPos.field_1350 + nz * shiftDist;
+                  double shiftedGroundY = this.findGroundY(shiftedX, this.petPos.field_1351, shiftedZ);
+
+                  // Якщо на блок далі є перешкода, додатково піднімаємо на блок вище
+                  if (shiftedGroundY >= curY + 0.8) {
+                     shiftedGroundY = Math.max(shiftedGroundY, curY + 1.05);
+                  }
+
+                  nextX = shiftedX;
+                  nextZ = shiftedZ;
+                  newY = shiftedGroundY;
+                  this.stuckTimer = 0.0F;
+
+                  if (this.jumpAnimTimer <= 0.0F) {
+                     this.playAnimation("binky_jump", 0.4F);
+                     this.jumpAnimTimer = 0.5F;
+                  }
+               }
+            } else {
+               this.stuckTimer = Math.max(0.0F, this.stuckTimer - 0.08F);
+            }
+         }
+         this.lastPosCheck = new class_243(this.petPos.field_1352, this.petPos.field_1351, this.petPos.field_1350);
+
+         if (this.jumpAnimTimer > 0.0F) {
+            this.jumpAnimTimer -= (float)(step * 0.1);
+         }
 
          this.petPos = new class_243(nextX, newY, nextZ);
 

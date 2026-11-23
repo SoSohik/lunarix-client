@@ -82,8 +82,8 @@ public class KillEffect extends Module implements ModulePreview {
    private long lastAttackTime;
    private int lastSpawnedId = -1;
    private long lastSpawnTime;
-   private static final RenderPipeline BEAM_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_56860})
+   private static final RenderPipeline BEAM_PIPELINE = RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField56860()})
          .withLocation(class_2960.method_60655("client", "kill_effect_beam"))
          .withVertexFormat(class_290.field_1576, class_5596.field_27382)
          .withCull(false)
@@ -92,7 +92,7 @@ public class KillEffect extends Module implements ModulePreview {
          .withBlend(BlendFunction.LIGHTNING)
          .build()
    );
-   private static final class_1921 BEAM_LAYER = class_1921.method_75940(
+   private static final class_1921 BEAM_LAYER = RenderPipelineHelper.invokeMethod75940(
       "kill_effect_beam", class_12247.method_75927(BEAM_PIPELINE).method_75929(32768).method_75938()
    );
    private static final class_2960 KILL_VERTEX_SHADER = class_2960.method_60655("client", "core/kill_effect");
@@ -281,7 +281,7 @@ public class KillEffect extends Module implements ModulePreview {
             class_4587 matrices = e.getMatrixStack();
             Matrix4f mat = matrices.method_23760().method_23761();
             class_243 cam = mc.field_1773.method_19418().method_71156();
-            float yaw = mc.field_1773.method_19418().method_23767();
+            float yaw = mc.field_1773.method_19418().method_19330();
             float pulse = 0.9F + 0.1F * class_3532.method_15374((double)((float)(now % 1600L) / 1600.0F * (float) (Math.PI * 2)));
             class_4598 immediate = class_4597.method_22991(this.allocator);
 
