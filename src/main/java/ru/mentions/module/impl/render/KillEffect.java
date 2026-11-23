@@ -24,6 +24,7 @@ import net.minecraft.class_4587;
 import net.minecraft.class_4588;
 import net.minecraft.class_4597;
 import net.minecraft.class_745;
+import net.minecraft.class_7833;
 import net.minecraft.class_9799;
 import net.minecraft.class_4597.class_4598;
 import org.joml.Matrix4f;
@@ -44,6 +45,7 @@ import ru.mentions.module.api.settings.impl.ColorSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.utils.colors.ColorUtil;
+import ru.mentions.utils.render.RenderPipelineHelper;
 
 @ModuleInfo(
    name = "Kill Effect",
@@ -53,6 +55,9 @@ import ru.mentions.utils.colors.ColorUtil;
 @Environment(EnvType.CLIENT)
 public class KillEffect extends Module implements ModulePreview {
    public ButtonSetting previewButton = PreviewSettings.button(this);
+   public ModeSetting effect = new ModeSetting(
+      this, "Effect", "Beam", "Lightning", "Shockwave", "Impact", "Inferno", "Spirit", "Vortex"
+   );
    public ModeSetting typeColor = new ModeSetting(this, "Color mode", "Theme", "Custom");
    public ColorSetting tintColor = new ColorSetting(this, "Color", -16711681).setVisible(() -> this.typeColor.is("Custom"));
    public SliderSetting duration = new SliderSetting(this, "Duration", 2.2F, 1.0F, 5.0F, 0.1F);
@@ -62,6 +67,13 @@ public class KillEffect extends Module implements ModulePreview {
    private static final byte DEATH_STATUS = 3;
    private static final long KILL_WINDOW_MS = 6500L;
    private static final long DUPLICATE_WINDOW_MS = 750L;
+   private static final String MODE_BEAM = "Beam";
+   private static final String MODE_LIGHTNING = "Lightning";
+   private static final String MODE_SHOCKWAVE = "Shockwave";
+   private static final String MODE_IMPACT = "Impact";
+   private static final String MODE_INFERNO = "Inferno";
+   private static final String MODE_SPIRIT = "Spirit";
+   private static final String MODE_VORTEX = "Vortex";
    private final List<KillEffect.KillBeam> beams = new ArrayList<>();
    private final class_9799 allocator = new class_9799(32768);
    private class_1309 lastTarget;
@@ -83,6 +95,38 @@ public class KillEffect extends Module implements ModulePreview {
    private static final class_1921 BEAM_LAYER = class_1921.method_75940(
       "kill_effect_beam", class_12247.method_75927(BEAM_PIPELINE).method_75929(32768).method_75938()
    );
+   private static final class_2960 KILL_VERTEX_SHADER = class_2960.method_60655("client", "core/kill_effect");
+   private static final RenderPipeline LIGHTNING_PIPELINE = killPipeline("kill_lightning");
+   private static final class_1921 LIGHTNING_LAYER = killLayer("kill_lightning", LIGHTNING_PIPELINE);
+   private static final RenderPipeline IMPACT_PIPELINE = killPipeline("kill_impact");
+   private static final class_1921 IMPACT_LAYER = killLayer("kill_impact", IMPACT_PIPELINE);
+   private static final RenderPipeline SHOCKWAVE_PIPELINE = killPipeline("kill_shockwave");
+   private static final class_1921 SHOCKWAVE_LAYER = killLayer("kill_shockwave", SHOCKWAVE_PIPELINE);
+   private static final RenderPipeline INFERNO_PIPELINE = killPipeline("kill_inferno");
+   private static final class_1921 INFERNO_LAYER = killLayer("kill_inferno", INFERNO_PIPELINE);
+   private static final RenderPipeline SPIRIT_PIPELINE = killPipeline("kill_spirit");
+   private static final class_1921 SPIRIT_LAYER = killLayer("kill_spirit", SPIRIT_PIPELINE);
+   private static final RenderPipeline VORTEX_PIPELINE = killPipeline("kill_vortex");
+   private static final class_1921 VORTEX_LAYER = killLayer("kill_vortex", VORTEX_PIPELINE);
+
+   private static RenderPipeline killPipeline(String name) {
+      return RenderPipelineHelper.invokeMethod67887(
+         RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
+            .withLocation(class_2960.method_60655("client", "pipeline/" + name))
+            .withVertexShader(KILL_VERTEX_SHADER)
+            .withFragmentShader(class_2960.method_60655("client", "core/" + name))
+            .withVertexFormat(class_290.field_1575, class_5596.field_27382)
+            .withCull(false)
+            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+            .withDepthWrite(false)
+            .withBlend(BlendFunction.LIGHTNING)
+            .build()
+      );
+   }
+
+   private static class_1921 killLayer(String name, RenderPipeline pipeline) {
+      return RenderPipelineHelper.invokeMethod75940(name, class_12247.method_75927(pipeline).method_75929(16384).method_75938());
+   }
 
    public int getColor() {
       return this.typeColor.is("Theme") ? ColorUtil.getClientColor1(1) : this.tintColor.getValue();
@@ -112,7 +156,7 @@ public class KillEffect extends Module implements ModulePreview {
    public void previewSpawn(PreviewContext ctx) {
       class_745 target = ctx.dummy();
       KillEffect.KillPoint point = target != null ? this.point(target) : new KillEffect.KillPoint(ctx.anchor(), 0.65F);
-      this.beams.add(new KillEffect.KillBeam(point));
+      this.beams.add(new KillEffect.KillBeam(point, this.effect.getValue()));
    }
 
    @Override
@@ -162,7 +206,11 @@ public class KillEffect extends Module implements ModulePreview {
       if (entity.method_5628() == this.lastTargetId && now - this.lastAttackTime <= 6500L) {
          if (this.lastSpawnedId != entity.method_5628() || now - this.lastSpawnTime >= 750L) {
             KillEffect.KillPoint p = allowCachedPoint && this.lastPoint != null ? this.lastPoint : this.point(entity);
-            this.beams.add(new KillEffect.KillBeam(p));
+            this.beams.add(new KillEffect.KillBeam(p, this.effect.getValue()));
+            while (this.beams.size() > 8) {
+               this.beams.remove(0);
+            }
+
             this.lastSpawnedId = entity.method_5628();
             this.lastSpawnTime = now;
             this.lastTarget = null;
@@ -184,9 +232,13 @@ public class KillEffect extends Module implements ModulePreview {
          int cr = color >> 16 & 0xFF;
          int cg = color >> 8 & 0xFF;
          int cb = color & 0xFF;
-         class_4587 matrices = e.getMatrixStack();
-         Matrix4f mat = matrices.method_23760().method_23761();
-         class_243 cam = mc.field_1773.method_19418().method_71156();
+         boolean anyBeam = false;
+         boolean anyLightning = false;
+         boolean anyImpact = false;
+         boolean anyShockwave = false;
+         boolean anyInferno = false;
+         boolean anySpirit = false;
+         boolean anyVortex = false;
          Iterator<KillEffect.KillBeam> it = this.beams.iterator();
 
          while (it.hasNext()) {
@@ -199,20 +251,163 @@ public class KillEffect extends Module implements ModulePreview {
                float fadeOut = progress > 0.5F ? 1.0F - (progress - 0.5F) / 0.5F : 1.0F;
                beam.alpha = smooth(fadeIn) * smooth(fadeOut);
                beam.progress = progress;
+               switch (beam.mode) {
+                  case MODE_LIGHTNING:
+                     anyLightning = true;
+                     anyImpact = true;
+                     break;
+                  case MODE_SHOCKWAVE:
+                     anyShockwave = true;
+                     break;
+                  case MODE_IMPACT:
+                     anyImpact = true;
+                     break;
+                  case MODE_INFERNO:
+                     anyInferno = true;
+                     break;
+                  case MODE_SPIRIT:
+                     anySpirit = true;
+                     break;
+                  case MODE_VORTEX:
+                     anyVortex = true;
+                     break;
+                  default:
+                     anyBeam = true;
+               }
             }
          }
 
          if (!this.beams.isEmpty()) {
-            class_4598 immediate = class_4597.method_22991(this.allocator);
-            class_4588 buf = immediate.method_73477(BEAM_LAYER);
+            class_4587 matrices = e.getMatrixStack();
+            Matrix4f mat = matrices.method_23760().method_23761();
+            class_243 cam = mc.field_1773.method_19418().method_71156();
+            float yaw = mc.field_1773.method_19418().method_23767();
             float pulse = 0.9F + 0.1F * class_3532.method_15374((double)((float)(now % 1600L) / 1600.0F * (float) (Math.PI * 2)));
+            class_4598 immediate = class_4597.method_22991(this.allocator);
 
-            for (KillEffect.KillBeam beam : this.beams) {
-               this.drawBeam(buf, mat, cam, beam, cr, cg, cb, pulse);
+            if (anyBeam) {
+               class_4588 buf = immediate.method_73477(BEAM_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_BEAM.equals(beam.mode)) {
+                     this.drawBeam(buf, mat, cam, beam, cr, cg, cb, pulse);
+                  }
+               }
+            }
+
+            if (anyLightning) {
+               class_4588 lightning = immediate.method_73477(LIGHTNING_LAYER);
+               class_4588 impact = immediate.method_73477(IMPACT_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_LIGHTNING.equals(beam.mode)) {
+                     Matrix4f billboard = billboardMatrix(matrices, cam, beam.x, beam.y + 0.02, beam.z, yaw);
+                     float height = this.beamHeight.getValue() + 6.0F;
+                     float halfWidth = Math.max(0.5F, this.beamWidth.getValue() * 2.0F);
+                     drawVertical(lightning, billboard, halfWidth, height, beam, cr, cg, cb);
+                     Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
+                     drawGround(impact, ground, 2.0F, beam, cr, cg, cb);
+                  }
+               }
+            }
+
+            if (anyShockwave) {
+               class_4588 shockwave = immediate.method_73477(SHOCKWAVE_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_SHOCKWAVE.equals(beam.mode)) {
+                     Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
+                     drawGround(shockwave, ground, 5.0F, beam, cr, cg, cb);
+                  }
+               }
+            }
+
+            if (anyImpact) {
+               class_4588 impact = immediate.method_73477(IMPACT_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_IMPACT.equals(beam.mode)) {
+                     Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
+                     drawGround(impact, ground, 3.0F, beam, cr, cg, cb);
+                  }
+               }
+            }
+
+            if (anyInferno) {
+               class_4588 inferno = immediate.method_73477(INFERNO_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_INFERNO.equals(beam.mode)) {
+                     Matrix4f billboard = billboardMatrix(matrices, cam, beam.x, beam.y + 0.02, beam.z, yaw);
+                     float height = Math.max(2.5F, this.beamHeight.getValue() * 0.8F);
+                     float halfWidth = Math.max(0.8F, this.beamWidth.getValue() * 3.0F);
+                     drawVertical(inferno, billboard, halfWidth, height, beam, cr, cg, cb);
+                  }
+               }
+            }
+
+            if (anySpirit) {
+               class_4588 spirit = immediate.method_73477(SPIRIT_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_SPIRIT.equals(beam.mode)) {
+                     float rise = smooth(beam.progress) * 1.6F;
+                     Matrix4f billboard = billboardMatrix(matrices, cam, beam.x, beam.y + 0.6 + rise, beam.z, yaw);
+                     drawVertical(spirit, billboard, 1.1F, 2.4F, beam, cr, cg, cb);
+                  }
+               }
+            }
+
+            if (anyVortex) {
+               class_4588 vortex = immediate.method_73477(VORTEX_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_VORTEX.equals(beam.mode)) {
+                     Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
+                     drawGround(vortex, ground, 4.0F, beam, cr, cg, cb);
+                  }
+               }
             }
 
             immediate.method_22993();
          }
+      }
+   }
+
+   private static Matrix4f billboardMatrix(class_4587 matrices, class_243 cam, double x, double y, double z, float yaw) {
+      matrices.method_22903();
+      matrices.method_22904(x - cam.field_1352, y - cam.field_1351, z - cam.field_1350);
+      matrices.method_22907(class_7833.field_40716.rotationDegrees(-yaw + 180.0F));
+      Matrix4f result = matrices.method_23760().method_23761();
+      matrices.method_22909();
+      return result;
+   }
+
+   private static Matrix4f groundMatrix(class_4587 matrices, class_243 cam, double x, double y, double z) {
+      matrices.method_22903();
+      matrices.method_22904(x - cam.field_1352, y - cam.field_1351, z - cam.field_1350);
+      Matrix4f result = matrices.method_23760().method_23761();
+      matrices.method_22909();
+      return result;
+   }
+
+   private static void drawVertical(class_4588 buf, Matrix4f m, float halfWidth, float height, KillEffect.KillBeam beam, int r, int g, int b) {
+      if (!(beam.alpha <= 0.01F) && !(height <= 0.01F) && !(halfWidth <= 0.01F)) {
+         int time = (int)(class_3532.method_15363(beam.progress, 0.0F, 1.0F) * 255.0F);
+         buf.method_22918(m, -halfWidth, 0.0F, 0.0F).method_22913(0.0F, 1.0F).method_1336(r, g, b, time);
+         buf.method_22918(m, halfWidth, 0.0F, 0.0F).method_22913(1.0F, 1.0F).method_1336(r, g, b, time);
+         buf.method_22918(m, halfWidth, height, 0.0F).method_22913(1.0F, 0.0F).method_1336(r, g, b, time);
+         buf.method_22918(m, -halfWidth, height, 0.0F).method_22913(0.0F, 0.0F).method_1336(r, g, b, time);
+      }
+   }
+
+   private static void drawGround(class_4588 buf, Matrix4f m, float halfSize, KillEffect.KillBeam beam, int r, int g, int b) {
+      if (!(beam.alpha <= 0.01F) && !(halfSize <= 0.01F)) {
+         int time = (int)(class_3532.method_15363(beam.progress, 0.0F, 1.0F) * 255.0F);
+         buf.method_22918(m, -halfSize, 0.0F, -halfSize).method_22913(0.0F, 0.0F).method_1336(r, g, b, time);
+         buf.method_22918(m, -halfSize, 0.0F, halfSize).method_22913(0.0F, 1.0F).method_1336(r, g, b, time);
+         buf.method_22918(m, halfSize, 0.0F, halfSize).method_22913(1.0F, 1.0F).method_1336(r, g, b, time);
+         buf.method_22918(m, halfSize, 0.0F, -halfSize).method_22913(1.0F, 0.0F).method_1336(r, g, b, time);
       }
    }
 
@@ -315,15 +510,17 @@ public class KillEffect extends Module implements ModulePreview {
       final double z;
       final float radius;
       final long start;
+      final String mode;
       float alpha;
       float progress;
 
-      KillBeam(KillEffect.KillPoint point) {
+      KillBeam(KillEffect.KillPoint point, String mode) {
          this.x = point.pos.field_1352;
          this.y = point.pos.field_1351;
          this.z = point.pos.field_1350;
          this.radius = point.radius;
          this.start = System.currentTimeMillis();
+         this.mode = mode;
       }
    }
 
