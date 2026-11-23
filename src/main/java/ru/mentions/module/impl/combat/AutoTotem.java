@@ -121,6 +121,9 @@ public class AutoTotem extends Module {
    private long moveStopUntil = 0L; // мікро-стоп руху на 100 мс (без блокування камери)
    private class_1799 expectedOffhand = class_1799.field_8037;
    private class_1799 previousOffhand = class_1799.field_8037;
+   private class_1799 pendingTotem = class_1799.field_8037;
+   private boolean totemSwapPending = false;
+   private int totemSwapTicks = 0;
 
    public AutoTotem() {
       instance = this;
@@ -265,36 +268,56 @@ public class AutoTotem extends Module {
 
    private void equipTotem(class_1799 offhand, boolean holdingTotem) {
       if (mc.field_1724.method_7357().method_7904(new class_1799(class_1802.field_8288))) {
+         this.clearTotemSwapPending();
          return;
       }
 
       int totemSlot = this.findTotemSlot();
       if (totemSlot == -1) {
+         this.clearTotemSwapPending();
          return;
       }
 
       boolean foundGlint = hasGlint(mc.field_1724.method_31548().method_5438(totemSlot));
       boolean offhandGlint = holdingTotem && hasGlint(offhand);
+      boolean needsSwap = !holdingTotem || (offhandGlint && !foundGlint);
 
-      if (!holdingTotem || (offhandGlint && !foundGlint)) {
-         if (!offhand.method_7960()) {
-            this.previousOffhand = offhand.method_7972();
+      if (this.totemSwapPending) {
+         if (!needsSwap || class_1799.method_31577(offhand, this.pendingTotem)) {
+            this.clearTotemSwapPending();
+            return;
          }
-         class_1799 totem = mc.field_1724.method_31548().method_5438(totemSlot).method_7972();
-         int containerSlot = toContainerSlot(totemSlot);
-         this.swapToOffhand(containerSlot);
-         this.rememberSwap(totem);
+         if (++this.totemSwapTicks >= 20) {
+            this.clearTotemSwapPending();
+         } else {
+            return;
+         }
+      }
 
-         if (this.notif.getValue()) {
-            int totemsLeft = this.countTotems();
-            NotificationManager.send(
-               "Взят тотем (Осталось: " + totemsLeft + ")",
-               NotificationManager.Type.INFO,
-               totem,
-               3000L,
-               this.soundMode.getValue()
-            );
-         }
+      if (!needsSwap) {
+         return;
+      }
+
+      if (!offhand.method_7960()) {
+         this.previousOffhand = offhand.method_7972();
+      }
+      class_1799 totem = mc.field_1724.method_31548().method_5438(totemSlot).method_7972();
+      int containerSlot = toContainerSlot(totemSlot);
+      this.swapToOffhand(containerSlot);
+      this.rememberSwap(totem);
+      this.pendingTotem = totem;
+      this.totemSwapPending = true;
+      this.totemSwapTicks = 0;
+
+      if (this.notif.getValue()) {
+         int totemsLeft = this.countTotems();
+         NotificationManager.send(
+            "Взят тотем (Осталось: " + totemsLeft + ")",
+            NotificationManager.Type.INFO,
+            totem,
+            3000L,
+            this.soundMode.getValue()
+         );
       }
    }
 
@@ -309,6 +332,7 @@ public class AutoTotem extends Module {
          int containerSlot = toContainerSlot(slot);
          this.swapToOffhand(containerSlot);
          this.rememberSwap(restored);
+         this.clearTotemSwapPending();
          this.previousOffhand = class_1799.field_8037;
       } else {
          this.previousOffhand = class_1799.field_8037;
@@ -623,6 +647,12 @@ public class AutoTotem extends Module {
       this.totemPopTicks = 0;
    }
 
+   private void clearTotemSwapPending() {
+      this.totemSwapPending = false;
+      this.totemSwapTicks = 0;
+      this.pendingTotem = class_1799.field_8037;
+   }
+
    private int swapBackDelayTicks() {
       return Math.round(this.swapBackDelay.getValue() * 20.0f);
    }
@@ -638,5 +668,6 @@ public class AutoTotem extends Module {
       this.inventoryActionDelayTicks = 0;
       this.expectedOffhand = class_1799.field_8037;
       this.previousOffhand = class_1799.field_8037;
+      this.clearTotemSwapPending();
    }
 }

@@ -1860,6 +1860,342 @@
                 }
             },
             "loop": true
+        },
+        "sit_idle": {
+            "animation_length": 3.6,
+            "loop": true,
+            "bones": {
+                "chair_group": {
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                -40.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "popcorn_group": {
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                -40.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "popcorn_bone": {
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                -40.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "rabbit_group": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                -10.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    },
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                -0.4,
+                                0.7
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "body_group": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                -8.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "1.8": {
+                            "vector": [
+                                -10.5,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                -8.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "head_group": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                16.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "1.2": {
+                            "vector": [
+                                11.0,
+                                -9.0,
+                                3.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "2.4": {
+                            "vector": [
+                                18.0,
+                                7.0,
+                                -3.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                16.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "ear_right_bone": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "1.8": {
+                            "vector": [
+                                6.0,
+                                0.0,
+                                -4.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "ear_left_bone": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "1.8": {
+                            "vector": [
+                                5.0,
+                                0.0,
+                                4.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "paw_front_right_bone": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                12.0,
+                                0.0,
+                                -7.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                12.0,
+                                0.0,
+                                -7.0
+                            ],
+                            "easing": "linear"
+                        }
+                    },
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                0.1,
+                                0.3,
+                                -0.6
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                0.1,
+                                0.3,
+                                -0.6
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "paw_front_left_bone": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                12.0,
+                                0.0,
+                                7.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                12.0,
+                                0.0,
+                                7.0
+                            ],
+                            "easing": "linear"
+                        }
+                    },
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                -0.1,
+                                0.3,
+                                -0.6
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                -0.1,
+                                0.3,
+                                -0.6
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "paw_back_right_bone": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                -55.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                -55.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    },
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                0.5,
+                                0.9
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                0.0,
+                                0.5,
+                                0.9
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                },
+                "paw_back_left_bone": {
+                    "rotation": {
+                        "0.0": {
+                            "vector": [
+                                -55.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                -55.0,
+                                0.0,
+                                0.0
+                            ],
+                            "easing": "linear"
+                        }
+                    },
+                    "position": {
+                        "0.0": {
+                            "vector": [
+                                0.0,
+                                0.5,
+                                0.9
+                            ],
+                            "easing": "linear"
+                        },
+                        "3.6": {
+                            "vector": [
+                                0.0,
+                                0.5,
+                                0.9
+                            ],
+                            "easing": "linear"
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.vertex.VertexFormat.class_5596;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -28,6 +29,7 @@ import net.minecraft.class_7833;
 import net.minecraft.class_9799;
 import net.minecraft.class_4597.class_4598;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import ru.mentions.manager.event_impl.AttackEvent;
 import ru.mentions.manager.event_impl.EventPacket;
 import ru.mentions.manager.event_impl.EventRender3D;
@@ -56,7 +58,7 @@ import ru.mentions.utils.render.RenderPipelineHelper;
 public class KillEffect extends Module implements ModulePreview {
    public ButtonSetting previewButton = PreviewSettings.button(this);
    public ModeSetting effect = new ModeSetting(
-      this, "Effect", "Beam", "Lightning", "Shockwave", "Impact", "Inferno", "Spirit", "Vortex"
+      this, "Effect", "Beam", "Lightning", "Shockwave", "Impact", "Inferno", "Spirit", "Vortex", "Shatter"
    );
    public ModeSetting typeColor = new ModeSetting(this, "Color mode", "Theme", "Custom");
    public ColorSetting tintColor = new ColorSetting(this, "Color", -16711681).setVisible(() -> this.typeColor.is("Custom"));
@@ -74,6 +76,7 @@ public class KillEffect extends Module implements ModulePreview {
    private static final String MODE_INFERNO = "Inferno";
    private static final String MODE_SPIRIT = "Spirit";
    private static final String MODE_VORTEX = "Vortex";
+   private static final String MODE_SHATTER = "Shatter";
    private final List<KillEffect.KillBeam> beams = new ArrayList<>();
    private final class_9799 allocator = new class_9799(32768);
    private class_1309 lastTarget;
@@ -108,6 +111,8 @@ public class KillEffect extends Module implements ModulePreview {
    private static final class_1921 SPIRIT_LAYER = killLayer("kill_spirit", SPIRIT_PIPELINE);
    private static final RenderPipeline VORTEX_PIPELINE = killPipeline("kill_vortex");
    private static final class_1921 VORTEX_LAYER = killLayer("kill_vortex", VORTEX_PIPELINE);
+   private static final RenderPipeline SHATTER_PIPELINE = killPipeline("kill_shatter");
+   private static final class_1921 SHATTER_LAYER = killLayer("kill_shatter", SHATTER_PIPELINE);
 
    private static RenderPipeline killPipeline(String name) {
       return RenderPipelineHelper.invokeMethod67887(
@@ -239,6 +244,7 @@ public class KillEffect extends Module implements ModulePreview {
          boolean anyInferno = false;
          boolean anySpirit = false;
          boolean anyVortex = false;
+         boolean anyShatter = false;
          Iterator<KillEffect.KillBeam> it = this.beams.iterator();
 
          while (it.hasNext()) {
@@ -270,6 +276,9 @@ public class KillEffect extends Module implements ModulePreview {
                      break;
                   case MODE_VORTEX:
                      anyVortex = true;
+                     break;
+                  case MODE_SHATTER:
+                     anyShatter = true;
                      break;
                   default:
                      anyBeam = true;
@@ -365,6 +374,16 @@ public class KillEffect extends Module implements ModulePreview {
                   if (MODE_VORTEX.equals(beam.mode)) {
                      Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
                      drawGround(vortex, ground, 4.0F, beam, cr, cg, cb);
+                  }
+               }
+            }
+
+            if (anyShatter) {
+               class_4588 shatter = immediate.method_73477(SHATTER_LAYER);
+
+               for (KillEffect.KillBeam beam : this.beams) {
+                  if (MODE_SHATTER.equals(beam.mode)) {
+                     this.drawShatter(matrices, cam, shatter, beam, cr, cg, cb);
                   }
                }
             }
@@ -488,6 +507,130 @@ public class KillEffect extends Module implements ModulePreview {
             buf.method_22918(mat, x + x1 * (radius - width), y, z + z1 * (radius - width)).method_1336(r, g, b, 0);
          }
       }
+   }
+
+   private void drawShatter(class_4587 matrices, class_243 cam, class_4588 buf, KillEffect.KillBeam beam, int tr, int tg, int tb) {
+      if (beam.alpha <= 0.01F) {
+         return;
+      }
+
+      float t = class_3532.method_15363(beam.progress, 0.0F, 1.0F);
+      float spread = t * t * (3.0F - 2.0F * t);
+      float dt = spread * this.duration.getValue();
+      int count = Math.max(30, Math.min(110, (int)(beam.radius * beam.radius * 38.0F) + 20));
+      double halfW = beam.radius * 0.6;
+      double height = beam.radius * 1.3;
+      double cx = beam.x;
+      double cy = beam.y + height * 0.5;
+      double cz = beam.z;
+      float themeR = tr / 255.0F;
+      float themeG = tg / 255.0F;
+      float themeB = tb / 255.0F;
+      float colorMix = smooth(class_3532.method_15363(t * 1.5F, 0.0F, 1.0F));
+
+      for (int i = 0; i < count; i++) {
+         float life = 0.72F + hash01(beam.start, i, 12) * 0.28F;
+         float lt = t / life;
+         if (lt >= 1.0F) {
+            continue;
+         }
+
+         double sx = cx + (hash01(beam.start, i, 0) * 2.0F - 1.0F) * halfW;
+         double sy = beam.y + 0.08 + hash01(beam.start, i, 1) * (height - 0.12);
+         double sz = cz + (hash01(beam.start, i, 2) * 2.0F - 1.0F) * halfW;
+
+         float rx = (float)(sx - cx);
+         float ry = (float)(sy - cy) * 0.7F + 0.9F;
+         float rz = (float)(sz - cz);
+         float rlen = (float)Math.sqrt(rx * rx + ry * ry + rz * rz);
+         if (rlen < 1.0E-4F) {
+            rlen = 1.0F;
+         }
+
+         float speed = 0.8F + hash01(beam.start, i, 5) * 1.5F;
+         float jitter = 0.25F;
+         double vx = rx / rlen * speed * 0.7 + (hash01(beam.start, i, 6) - 0.5F) * jitter;
+         double vy = ry / rlen * speed * 0.5 + 1.3F + (hash01(beam.start, i, 7) - 0.5F) * jitter;
+         double vz = rz / rlen * speed * 0.7 + (hash01(beam.start, i, 8) - 0.5F) * jitter;
+
+         double px = sx + vx * dt;
+         double py = sy + vy * dt - 0.9 * dt * dt;
+         double pz = sz + vz * dt;
+
+         float ax = hash01(beam.start, i, 3) * 2.0F - 1.0F;
+         float ay = hash01(beam.start, i, 4) * 2.0F - 1.0F;
+         float az = hash01(beam.start, i, 9) * 2.0F - 1.0F;
+         float alen = (float)Math.sqrt(ax * ax + ay * ay + az * az);
+         if (alen < 1.0E-4F) {
+            ax = 0.0F;
+            ay = 1.0F;
+            az = 0.0F;
+            alen = 1.0F;
+         }
+
+         float angle = (2.0F + hash01(beam.start, i, 10) * 7.0F) * dt * (hash01(beam.start, i, 11) < 0.5F ? -1.0F : 1.0F);
+         Quaternionf rot = new Quaternionf(ax / alen, ay / alen, az / alen, angle);
+
+         float shrink = (float)Math.pow(Math.max(0.0F, 1.0F - lt), 0.8);
+         float half = (0.03F + hash01(beam.start, i, 13) * 0.08F) * shrink;
+         if (half < 0.004F) {
+            continue;
+         }
+
+         int sc = Color.HSBtoRGB(hash01(beam.start, i, 14), 0.65F + hash01(beam.start, i, 15) * 0.3F, 1.0F);
+         float sr = (sc >> 16 & 0xFF) / 255.0F;
+         float sg = (sc >> 8 & 0xFF) / 255.0F;
+         float sb = (sc & 0xFF) / 255.0F;
+         int rr = (int)((sr + (themeR - sr) * colorMix) * 255.0F);
+         int gg = (int)((sg + (themeG - sg) * colorMix) * 255.0F);
+         int bb = (int)((sb + (themeB - sb) * colorMix) * 255.0F);
+         int alpha = (int)(beam.alpha * (1.0F - lt * 0.85F) * 255.0F);
+         if (alpha <= 2) {
+            continue;
+         }
+
+         matrices.method_22903();
+         matrices.method_22904(px - cam.field_1352, py - cam.field_1351, pz - cam.field_1350);
+         matrices.method_22907(rot);
+         Matrix4f m = matrices.method_23760().method_23761();
+         matrices.method_22909();
+         drawShard(buf, m, half, rr, gg, bb, alpha);
+      }
+   }
+
+   private static void drawShard(class_4588 buf, Matrix4f m, float h, int r, int g, int b, int a) {
+      quad(buf, m, -h, h, -h, h, h, -h, h, h, h, -h, h, h, r, g, b, a, 1.0F);
+      quad(buf, m, -h, -h, h, h, -h, h, h, -h, -h, -h, -h, h, r, g, b, a, 0.45F);
+      quad(buf, m, h, -h, -h, h, h, -h, h, h, h, h, -h, h, r, g, b, a, 0.8F);
+      quad(buf, m, -h, -h, h, -h, h, h, -h, h, -h, -h, -h, -h, r, g, b, a, 0.8F);
+      quad(buf, m, -h, -h, h, h, -h, h, h, h, h, -h, h, h, r, g, b, a, 0.8F);
+      quad(buf, m, h, -h, -h, -h, -h, -h, -h, h, -h, h, h, -h, r, g, b, a, 0.65F);
+   }
+
+   private static void quad(
+      class_4588 buf,
+      Matrix4f m,
+      float x0, float y0, float z0,
+      float x1, float y1, float z1,
+      float x2, float y2, float z2,
+      float x3, float y3, float z3,
+      int r, int g, int b, int a, float shade
+   ) {
+      int sr = Math.min(255, (int)(r * shade));
+      int sg = Math.min(255, (int)(g * shade));
+      int sb = Math.min(255, (int)(b * shade));
+      buf.method_22918(m, x0, y0, z0).method_22913(0.0F, 0.0F).method_1336(sr, sg, sb, a);
+      buf.method_22918(m, x1, y1, z1).method_22913(1.0F, 0.0F).method_1336(sr, sg, sb, a);
+      buf.method_22918(m, x2, y2, z2).method_22913(1.0F, 1.0F).method_1336(sr, sg, sb, a);
+      buf.method_22918(m, x3, y3, z3).method_22913(0.0F, 1.0F).method_1336(sr, sg, sb, a);
+   }
+
+   private static float hash01(long seed, int i, int k) {
+      long z = seed * 0x9E3779B97F4A7C15L + (long)i * 0xBF58476D1CE4E5B9L + (long)k * 0x94D049BB133111EBL;
+      z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+      z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+      z ^= z >>> 31;
+      return (float)((z >>> 11) & 0xFFFFFFL) / (float)0x1000000L;
    }
 
    private static float smooth(float t) {

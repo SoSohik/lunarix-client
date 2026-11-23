@@ -106,7 +106,7 @@ public class Pet extends Module {
    private long lastFrameNanos;
 
    // Логика состояний
-   private String currentAnim = "idle";
+   private String currentAnim = "sit_idle";
    private long animStartTime = 0L;
    private float oneShotRemaining = 0.0F;
 
@@ -131,6 +131,11 @@ public class Pet extends Module {
    private class_243 lastPosCheck = null;
    private float stuckTimer = 0.0F;
    private float jumpAnimTimer = 0.0F;
+
+   // Детекція «бігу на місці»: якщо пет не наближається до цілі і не рухається
+   private class_243 lastStallCheckPos = null;
+   private double lastGoalDist = -1.0;
+   private float stallTimer = 0.0F;
 
    @Override
    protected void onEnable() {
@@ -162,7 +167,10 @@ public class Pet extends Module {
       this.lastPosCheck = null;
       this.stuckTimer = 0.0F;
       this.jumpAnimTimer = 0.0F;
-      this.currentAnim = "idle";
+      this.lastStallCheckPos = null;
+      this.lastGoalDist = -1.0;
+      this.stallTimer = 0.0F;
+      this.currentAnim = "sit_idle";
       this.animStartTime = System.currentTimeMillis();
       this.lastFrameNanos = 0L;
       this.loadAttempted = false;
@@ -273,7 +281,10 @@ public class Pet extends Module {
       this.popcornTimeRemaining = 0.0F;
       this.popcornTargetPos = null;
       this.oneShotRemaining = 0.0F;
-      this.currentAnim = "idle";
+      this.lastStallCheckPos = null;
+      this.lastGoalDist = -1.0;
+      this.stallTimer = 0.0F;
+      this.currentAnim = "sit_idle";
       this.animStartTime = System.currentTimeMillis();
       this.lastFrameNanos = 0L;
    }
@@ -304,9 +315,11 @@ public class Pet extends Module {
       }
 
       if (this.popcornModeActive) {
-         // Попкорн режим активний доти, поки гравець пехається (!inCombat завершує режим)
-         if (!this.inCombat) {
+         // Попкорн режим активний доти, доки гравець пехається і не вийшов час
+         this.popcornTimeRemaining -= dt;
+         if (!this.inCombat || this.popcornTimeRemaining <= 0.0F) {
             this.popcornModeActive = false;
+            this.popcornTimeRemaining = 0.0F;
             this.popcornTargetPos = null;
          }
       }
@@ -398,11 +411,17 @@ public class Pet extends Module {
       if (this.popcornModeActive) {
          class_243 target = this.popcornTargetPos != null ? this.popcornTargetPos : playerPos;
          double distToTarget = this.petPos.method_1022(target);
-         if (distToTarget > 0.45) {
-            this.moveTo(target, 5.5 * (double)delta);
-            this.setLoopAnimation("run_hop");
+         if (distToTarget > 1.1) {
+            if (this.movementStalled(target, 1.1, (float)delta)) {
+               // Ціль недосяжна — кріль здається і просто chillить на місці
+               this.setLoopAnimation("popcorn_chill");
+            } else {
+               this.moveTo(target, 5.5 * (double)delta);
+               this.setLoopAnimation("run_hop");
+            }
          } else {
             // Кріль сидить на диванчику, дивиться бій і спокійно їсть попкорн без зміщення
+            this.resetStall();
             this.setLoopAnimation("popcorn_chill");
          }
          return;
@@ -460,11 +479,17 @@ public class Pet extends Module {
 
       if (this.inCombat) {
          if (distToPlayer > (double)followRad) {
-            double combatSpeed = Math.max(6.5, speed);
-            this.moveTo(playerPos, combatSpeed * (double)delta);
-            this.setLoopAnimation("run_hop");
+            if (this.movementStalled(playerPos, (double)followRad, (float)delta)) {
+               this.setLoopAnimation("pvp_alert");
+               this.rotateTowards(playerPos, delta * 8.0F);
+            } else {
+               double combatSpeed = Math.max(6.5, speed);
+               this.moveTo(playerPos, combatSpeed * (double)delta);
+               this.setLoopAnimation("run_hop");
+            }
             this.checkBinkyTrigger();
          } else {
+            this.resetStall();
             this.setLoopAnimation("pvp_alert");
             this.rotateTowards(playerPos, delta * 8.0F);
             this.checkBinkyTrigger();
@@ -473,14 +498,21 @@ public class Pet extends Module {
       }
 
       if (distToTarget > (double)followRad) {
-         this.moveTo(moveTarget, speed * (double)delta);
-         this.setLoopAnimation("run_hop");
-         this.checkBinkyTrigger();
+         if (this.movementStalled(moveTarget, (double)followRad, (float)delta)) {
+            // Не може дістатись цілі — сідає і чекає, а не бігає на місці
+            this.setLoopAnimation("sit_idle");
+            this.rotateTowards(playerPos, delta * 6.0F);
+         } else {
+            this.moveTo(moveTarget, speed * (double)delta);
+            this.setLoopAnimation("run_hop");
+            this.checkBinkyTrigger();
+         }
          return;
       }
 
-      // Прийшов до цілі і зупинився - гарантовано переходимо в idle
-      this.setLoopAnimation("idle");
+      // Прийшов до цілі і зупинився - сідає на стільчик
+      this.resetStall();
+      this.setLoopAnimation("sit_idle");
       this.rotateTowards(playerPos, delta * 6.0F);
 
       if (this.scratchCooldownTimer <= 0.0F && !this.popcornModeActive && !"popcorn_chill".equals(this.currentAnim)) {
@@ -573,6 +605,35 @@ public class Pet extends Module {
          float targetYaw = (float)Math.toDegrees(Math.atan2(-diff.field_1352, diff.field_1350));
          this.petYaw = lerpAngle(this.petYaw, targetYaw, 0.45F);
       }
+   }
+
+   // Повертає true, якщо пет ~4 секунди не може наблизитись до цілі
+   // (або стоїть на місці, або бігає, але дистанція не зменшується)
+   private boolean movementStalled(class_243 goal, double arriveDist, float delta) {
+      double dist = this.petPos.method_1022(goal);
+      boolean moved = this.lastStallCheckPos != null && this.petPos.method_1022(this.lastStallCheckPos) > 0.03;
+      boolean progress = this.lastGoalDist >= 0.0 && dist < this.lastGoalDist - 0.02;
+      this.lastStallCheckPos = this.petPos;
+      this.lastGoalDist = dist;
+
+      if (dist <= arriveDist || (moved && progress)) {
+         this.stallTimer = 0.0F;
+         return false;
+      }
+
+      this.stallTimer += delta;
+      if (this.stallTimer > 20.0F) {
+         // Періодично перепробовує дістатись цілі
+         this.stallTimer = 0.0F;
+         return false;
+      }
+      return this.stallTimer > 4.0F;
+   }
+
+   private void resetStall() {
+      this.lastStallCheckPos = null;
+      this.lastGoalDist = -1.0;
+      this.stallTimer = 0.0F;
    }
 
    private double findGroundY(double x, double startY, double z) {
