@@ -89,8 +89,10 @@ public class Pet extends Module {
    private static final float PETTING_BOOST_DURATION = 8.0F;
    private static final int PVP_HIT_THRESHOLD = 10;
    private static final float PVP_WINDOW = 15.0F;
-   private static final float POPCORN_DIST = 4.5F;
+   private static final float POPCORN_DIST = 2.0F;
    private static final float POPCORN_DURATION = 12.0F;
+   private static final double POPCORN_ARRIVE_SQ = 2.56; // ~1.6 блоку — пет сідає на диван
+   private static final double POPCORN_GETUP_SQ = 4.0;   // ~2.0 блоки — встає і біжить за тобою
 
    // Состояние модели и анимаций
    private GeoModel model;
@@ -409,20 +411,38 @@ public class Pet extends Module {
       }
 
       if (this.popcornModeActive) {
+         // Диван завжди тримається за гравцем: ~2 блоки позаду-боку на землі
+         class_1657 pl = mc.field_1724;
+         if (pl != null) {
+            float pyaw = pl.method_36454();
+            double ang = Math.toRadians((double)pyaw + 135.0);
+            double tx = playerPos.field_1352 - Math.sin(ang) * (double)POPCORN_DIST;
+            double tz = playerPos.field_1350 + Math.cos(ang) * (double)POPCORN_DIST;
+            double ty = this.findGroundY(tx, playerPos.field_1351, tz);
+            this.popcornTargetPos = new class_243(tx, ty, tz);
+         }
+
          class_243 target = this.popcornTargetPos != null ? this.popcornTargetPos : playerPos;
-         double distToTarget = this.petPos.method_1022(target);
-         if (distToTarget > 1.1) {
-            if (this.movementStalled(target, 1.1, (float)delta)) {
+         double distSq = this.petPos.method_1022(target);
+         if (distSq > POPCORN_GETUP_SQ) {
+            if (this.movementStalled(target, POPCORN_ARRIVE_SQ, (float)delta)) {
                // Ціль недосяжна — кріль здається і просто chillить на місці
                this.setLoopAnimation("popcorn_chill");
+               this.rotateTowards(playerPos, delta * 6.0F);
             } else {
-               this.moveTo(target, 5.5 * (double)delta);
-               this.setLoopAnimation("run_hop");
+               boolean moved = this.moveTo(target, 5.5 * (double)delta);
+               if (moved) {
+                  this.setLoopAnimation("run_hop");
+               } else {
+                  this.setLoopAnimation("popcorn_chill");
+                  this.rotateTowards(playerPos, delta * 6.0F);
+               }
             }
          } else {
-            // Кріль сидить на диванчику, дивиться бій і спокійно їсть попкорн без зміщення
+            // Кріль сидить на диванчику, дивиться на тебе/бій і спокійно їсть попкорн
             this.resetStall();
             this.setLoopAnimation("popcorn_chill");
+            this.rotateTowards(playerPos, delta * 6.0F);
          }
          return;
       }
@@ -484,8 +504,13 @@ public class Pet extends Module {
                this.rotateTowards(playerPos, delta * 8.0F);
             } else {
                double combatSpeed = Math.max(6.5, speed);
-               this.moveTo(playerPos, combatSpeed * (double)delta);
-               this.setLoopAnimation("run_hop");
+               boolean moved = this.moveTo(playerPos, combatSpeed * (double)delta);
+               if (moved) {
+                  this.setLoopAnimation("run_hop");
+               } else {
+                  this.setLoopAnimation("pvp_alert");
+                  this.rotateTowards(playerPos, delta * 8.0F);
+               }
             }
             this.checkBinkyTrigger();
          } else {
@@ -503,9 +528,15 @@ public class Pet extends Module {
             this.setLoopAnimation("sit_idle");
             this.rotateTowards(playerPos, delta * 6.0F);
          } else {
-            this.moveTo(moveTarget, speed * (double)delta);
-            this.setLoopAnimation("run_hop");
-            this.checkBinkyTrigger();
+            boolean moved = this.moveTo(moveTarget, speed * (double)delta);
+            if (moved) {
+               this.setLoopAnimation("run_hop");
+               this.checkBinkyTrigger();
+            } else {
+               // Не зміг фізично зрушити — сідає, а не бігає на місці
+               this.setLoopAnimation("sit_idle");
+               this.rotateTowards(playerPos, delta * 6.0F);
+            }
          }
          return;
       }
@@ -534,9 +565,23 @@ public class Pet extends Module {
       }
    }
 
-   private void moveTo(class_243 target, double step) {
+   // Повертає true, якщо пет реально змістився цього кадру.
+   // Якщо ціль строго над/під петом (горизонтальна дистанція ~0), підтягує висоту —
+   // інакше анімація бігу грала б на місці.
+   private boolean moveTo(class_243 target, double step) {
       class_243 diff = target.method_1020(this.petPos);
       double horizDist = Math.sqrt(diff.field_1352 * diff.field_1352 + diff.field_1350 * diff.field_1350);
+      boolean moved = false;
+      if (horizDist <= 0.01) {
+         double gy = this.findGroundY(this.petPos.field_1352, this.petPos.field_1351, this.petPos.field_1350);
+         double dy = gy - this.petPos.field_1351;
+         if (Math.abs(dy) > 0.05) {
+            double ny = this.petPos.field_1351 + Math.signum(dy) * Math.min(Math.abs(dy), step * 2.5);
+            this.petPos = new class_243(this.petPos.field_1352, ny, this.petPos.field_1350);
+            moved = true;
+         }
+         return moved;
+      }
       if (horizDist > 0.01) {
          double moveStep = Math.min(horizDist, step);
          double nx = diff.field_1352 / horizDist;
@@ -600,11 +645,13 @@ public class Pet extends Module {
          }
 
          this.petPos = new class_243(nextX, newY, nextZ);
+         moved = true;
 
          // Лицем дивиться строго вперед по руху без бокового зміщення
          float targetYaw = (float)Math.toDegrees(Math.atan2(-diff.field_1352, diff.field_1350));
          this.petYaw = lerpAngle(this.petYaw, targetYaw, 0.45F);
       }
+      return moved;
    }
 
    // Повертає true, якщо пет ~4 секунди не може наблизитись до цілі

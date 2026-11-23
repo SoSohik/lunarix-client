@@ -129,27 +129,36 @@ public final class LunarixNet {
          root.add("c", cMap);
 
          String payload = SIGNATURE + DATA_MARKER + root.toString();
-         if (payload.length() <= 256 && client.field_1724.field_3944 != null) {
-            client.field_1724.field_3944.method_45729(payload);
-         }
+         sendClientChatPayload(payload);
+      } catch (Throwable ignored) {}
+   }
+
+   // Відправка чат-пакета строго на клієнтському потоці —
+   // network handler не розрахований на виклики з інших потоків
+   private static void sendClientChatPayload(String payload) {
+      try {
+         class_310 client = class_310.method_1551();
+         if (client == null) return;
+         client.execute(() -> {
+            try {
+               if (payload.length() <= 256 && client.field_1724 != null && client.field_1724.field_3944 != null) {
+                  client.field_1724.field_3944.method_45729(payload);
+               }
+            } catch (Throwable ignored) {}
+         });
       } catch (Throwable ignored) {}
    }
 
    public static void broadcastEmotion(String emotionId) {
       scheduler.submit(() -> {
          try {
-            class_310 client = class_310.method_1551();
-            if (client == null || client.field_1724 == null) return;
-
             JsonObject root = new JsonObject();
             root.addProperty("t", "e");
             root.addProperty("u", getMyUsername());
             root.addProperty("id", emotionId);
 
             String payload = SIGNATURE + DATA_MARKER + root.toString();
-            if (payload.length() <= 256 && client.field_1724.field_3944 != null) {
-               client.field_1724.field_3944.method_45729(payload);
-            }
+            sendClientChatPayload(payload);
          } catch (Throwable ignored) {}
       });
    }
@@ -214,6 +223,12 @@ public final class LunarixNet {
    }
 
    private static void playRemotePlayerEmote(String username, String emoteId) {
+      playRemotePlayerEmote(username, emoteId, 24);
+   }
+
+   // Якщо гравець ще не підвантажився у світ — повторюємо до ~6 секунд,
+   // інакше емоція губилась мовчки
+   private static void playRemotePlayerEmote(String username, String emoteId, int attemptsLeft) {
       class_310 client = class_310.method_1551();
       if (client == null || client.field_1687 == null) return;
 
@@ -229,6 +244,8 @@ public final class LunarixNet {
 
             if (targetPlayer instanceof class_11890 animPlayer) {
                EmotePlayback.playFor(animPlayer, emoteId);
+            } else if (attemptsLeft > 0 && client.field_1687 != null) {
+               scheduler.schedule(() -> playRemotePlayerEmote(username, emoteId, attemptsLeft - 1), 250, TimeUnit.MILLISECONDS);
             }
          } catch (Throwable ignored) {}
       });

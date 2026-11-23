@@ -16,6 +16,7 @@ public final class EmotePlayback extends PlayerAnimationController implements IM
    private static final Logger LOGGER = LoggerFactory.getLogger("client/Emotes");
    private final EmoteMetadata emote;
    private static EmotePlayback active = null;
+   private static final java.util.Map<class_11890, EmotePlayback> remoteActive = new java.util.concurrent.ConcurrentHashMap<>();
 
    public EmotePlayback(class_11890 player, EmoteMetadata emote, int startTick) {
       super(player, (controller, state, animationSetter) -> PlayState.STOP);
@@ -75,8 +76,16 @@ public final class EmotePlayback extends PlayerAnimationController implements IM
       try {
          AvatarAnimManager manager = PlayerAnimationAccess.getPlayerAnimManager(player);
          if (manager != null) {
+            // Не стакати шари: знімаємо попередню remote-емоту цього гравця
+            EmotePlayback prev = remoteActive.remove(player);
+            if (prev != null) {
+               try {
+                  manager.removeLayer(prev);
+               } catch (Throwable ignored) {}
+            }
             EmotePlayback playback = new EmotePlayback(player, meta, 0);
             manager.addAnimLayer(2000, playback);
+            remoteActive.put(player, playback);
          }
       } catch (Throwable t) {
          LOGGER.warn("[Emotes] playFor failed for player: {}", t.toString());
