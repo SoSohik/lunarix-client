@@ -222,32 +222,49 @@ public class ShaderSkyRenderer {
       float tanHalf = (float)Math.tan(Math.toRadians((double)fovDeg) * 0.5);
       float aspect = (float)this.client.method_22683().method_4489() / Math.max(1.0F, (float)this.client.method_22683().method_4506());
       float invProjX = aspect * tanHalf;
-      float rightX = 1.0F;
+
+      // Extract true 3D camera orientation basis vectors from Minecraft's camera
+      float yawDeg = ru.mentions.manager.rotation.Rotation.cameraYaw();
+      float pitchDeg = ru.mentions.manager.rotation.Rotation.cameraPitch();
+      float yawRad = (float)Math.toRadians((double)yawDeg);
+      float pitchRad = (float)Math.toRadians((double)pitchDeg);
+
+      float cosPitch = (float)Math.cos((double)pitchRad);
+      float sinPitch = (float)Math.sin((double)pitchRad);
+      float cosYaw = (float)Math.cos((double)yawRad);
+      float sinYaw = (float)Math.sin((double)yawRad);
+
+      // Minecraft coordinate system: Forward direction is:
+      // x = -sin(yaw) * cos(pitch)
+      // y = -sin(pitch)
+      // z = cos(yaw) * cos(pitch)
+      float fwdX = -sinYaw * cosPitch;
+      float fwdY = -sinPitch;
+      float fwdZ = cosYaw * cosPitch;
+
+      // Camera right vector (screen +X direction in world space):
+      // When turning right (+yaw), target shifts left (-ndcX).
+      // Dot product: fwd + right * ndcX matches target world direction with:
+      // right = (-cos(yaw), 0, -sin(yaw))
+      float rightX = -cosYaw;
       float rightY = 0.0F;
-      float rightZ = 0.0F;
-      float upX = 0.0F;
-      float upY = 1.0F;
-      float upZ = 0.0F;
-      float fwdX = 0.0F;
-      float fwdY = 0.0F;
-      float fwdZ = -1.0F;
-      float anchorWeight = 0.0F;
-      ShaderSky anchorModule = ShaderSky.getInstance();
-      WorldTweaks wtAnchor = WorldTweaks.get();
-      boolean anchor = (wtAnchor != null && wtAnchor.isEnabled()) ? wtAnchor.skyAnchor.getValue() : (anchorModule != null && anchorModule.anchorToWorld.getValue());
-      if (anchor) {
-         Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix());
-         rightX = view.m00();
-         rightY = view.m10();
-         rightZ = view.m20();
-         upX = view.m01();
-         upY = view.m11();
-         upZ = view.m21();
-         fwdX = (float)Math.toRadians((double)ru.mentions.manager.rotation.Rotation.cameraYaw());
-         fwdY = (float)Math.toRadians((double)ru.mentions.manager.rotation.Rotation.cameraPitch());
-         fwdZ = 0.0F;
-         anchorWeight = 1.0F;
+      float rightZ = -sinYaw;
+
+      // Camera up vector (screen +Y direction in world space):
+      // When looking down (+pitch), target on horizon shifts to top of screen (+ndcY).
+      // up = (-sin(yaw) * sin(pitch), cos(pitch), cos(yaw) * sin(pitch))
+      float upX = -sinYaw * sinPitch;
+      float upY = cosPitch;
+      float upZ = cosYaw * sinPitch;
+      float upLen = (float)Math.sqrt((double)(upX * upX + upY * upY + upZ * upZ));
+      if (upLen > 0.0001F) {
+         upX /= upLen;
+         upY /= upLen;
+         upZ /= upLen;
       }
+
+      // Anchor weight is 1.0F so the sky is always anchored to the 3D world sphere!
+      float anchorWeight = 1.0F;
 
       this.dataBuffer.clear();
       this.dataBuffer.putFloat((float)width);

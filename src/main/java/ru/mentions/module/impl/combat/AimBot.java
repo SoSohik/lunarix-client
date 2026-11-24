@@ -149,7 +149,7 @@ public class AimBot extends Module {
    public SliderSetting sysDensity = new SliderSetting(this, "Плотность", 60.0F, 10.0F, 120.0F, 5.0F).setVisible(this::isParticleTargetEsp);
    public SliderSetting sysSpeed = new SliderSetting(this, "Скорость", 0.7F, 0.1F, 2.0F, 0.1F).setVisible(this::isParticleTargetEsp);
    public ModeSetting attackMode = new ModeSetting(this, "Режим атаки", "Обычный");
-   public ModeSetting hitConditions = new ModeSetting(this, "Условия удара", "Legacy", "Умные криты", "Только криты", "Обычный");
+   public ModeSetting hitConditions = new ModeSetting(this, "Условия удара", "Умные криты", "Legacy", "Только криты", "Обычный");
    public BooleanSetting randomizeTiming = new BooleanSetting(this, "Рандомизация задержки (Legacy)", true)
       .setVisible(() -> this.autoAttack.getValue() && this.hitConditions.is("Legacy"));
    public SliderSetting randomDelayMs = new SliderSetting(this, "Разброс задержки (мс)", 75.0F, 0.0F, 400.0F, 5.0F)

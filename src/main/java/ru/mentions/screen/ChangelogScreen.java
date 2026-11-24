@@ -39,7 +39,7 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
    private final List<ChangeItem> items = new ArrayList<>();
 
    public ChangelogScreen(class_437 parent) {
-      super(class_2561.method_43470("Список изменений"));
+      super(class_2561.method_43470("Changelog"));
       this.parent = parent;
       this.initItems();
    }
@@ -51,65 +51,69 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
       int cGreen = ColorUtil.getColor(90, 225, 130);
 
       this.items.add(new ChangeItem(
-         "Версия клиента v2.0",
-         "Глобальное обновление 2.0: новый функционал, питомец Вуглык, улучшенная графика, оптимизация и исправления стабильности.",
+         "Client Release v2.0",
+         "Global update 2.0: pet Vuglyk, enhanced 3D visuals, performance optimizations and combat stability.",
          cPurple
       ));
       this.items.add(new ChangeItem(
-         "Новый компаньон — Питомец Вуглик",
-         "Полноценная 3D анимационная модель со скелетной физикой, следованием, эмоциями, анимацией сидения на стуле/диване и поеданием попкорна при PvP.",
+         "New Companion — Pet Vuglyk",
+         "Full 3D animated model with skeletal physics, following, emotions, sofa chill and popcorn eating during PvP.",
          cOrange
       ));
       this.items.add(new ChangeItem(
-         "Фикс кастомного 3D Неба",
-         "Исправлено привязывание шейдерного неба к координатам мира: небо теперь зафиксировано на небесной сфере и не двигается за взглядом камеры.",
+         "Fixed Custom 3D Shader Sky",
+         "Fixed sky anchoring to 3D world sphere: shader sky is now permanently anchored in celestial space.",
          cBlue
       ));
       this.items.add(new ChangeItem(
-         "Новые режимы Килл-эффектов",
-         "Кастомные шейдерные эффекты при убийстве врагов: Impact, Inferno, Lightning, Shockwave, Shatter, Spirit, Vortex.",
+         "New Kill Effects Shaders",
+         "Custom animated kill shaders: Impact, Inferno, Lightning, Shockwave, Shatter, Spirit, Vortex.",
          cOrange
       ));
       this.items.add(new ChangeItem(
-         "Атмосфера и динамический свет (WorldTweaks)",
-         "Добавлена полная синхронизация времени и атмосферного освещения для режимов Dawn, Day, Dusk, Night, Sunset.",
+         "WorldTweaks & Dynamic Ambience",
+         "Full time and atmospheric lighting synchronization for Dawn, Day, Dusk, Night, and Sunset modes.",
          cGreen
       ));
       this.items.add(new ChangeItem(
          "Timer & EdgeJump & OpenWalls",
-         "Модули управления скоростью тиков мира, авто-прыжка с края блоков и просвечивания/открытия стен.",
+         "World tick speed manipulation, automatic edge block jumping, and wall outline reveals.",
          cBlue
       ));
       this.items.add(new ChangeItem(
          "Backtrack & AutoDodge & AutoCart",
-         "Слежение за позициями противников, автоматическое уклонение установкой блоков от взрывных зелий и авто-тележка.",
+         "Enemy position tracking, automatic block-dodge against splash potions, and automatic minecart tactics.",
          cOrange
       ));
       this.items.add(new ChangeItem(
          "StaffAlert & TotemPopNotifier",
-         "Оповещения о персонале/модераторах в сети и визуальные уведомления о срабатывании тотемов бессмертия.",
+         "Real-time online staff/moderator alerts and animated totem pop notifications.",
          cPurple
       ));
       this.items.add(new ChangeItem(
          "AutoAuth & RP Spoofer & Proxy",
-         "Автоматическая авторизация на серверах, подмена ресурс-паков и поддержка прокси-соединений.",
+         "Automatic server login, resource pack spoofing/bypassing, and built-in proxy support.",
          cGreen
       ));
       this.items.add(new ChangeItem(
          "Duration Visualiser & Potion Combiner",
-         "Красивый интерфейс таймеров зелий над хотбаром и автоматическое объединение зелий в инвентаре.",
+         "Sleek potion timer HUD above hotbar and automatic inventory potion stacking/combining.",
          cBlue
       ));
       this.items.add(new ChangeItem(
-         "Анимации & Визуалы (MotionBlur, BodyGlow, HitBubble)",
-         "Плавные анимации чата и хотбара, размытие в движении, свечение модели игрока и частицы пузырей при ударах.",
+         "Animations & Visuals (MotionBlur, BodyGlow, HitBubble)",
+         "Smooth chat/hotbar animations, motion blur, customizable player body glow, and hit bubble particles.",
          cPurple
       ));
       this.items.add(new ChangeItem(
          "World Color, No Pitch Limit & Hand Aura",
-         "Кастомная цветокоррекция мира, снятие ограничения угла наклона камеры (360 pitch) и аура вокруг руки.",
+         "Custom world color grading, 360-degree pitch camera freedom, and hand aura effects.",
          cGreen
       ));
+   }
+
+   @Override
+   public void method_25420(class_332 context, int mouseX, int mouseY, float delta) {
    }
 
    @Override
@@ -135,6 +139,8 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
 
          if (this.parent != null) {
             this.parent.method_25394(context, mouseX, mouseY, delta);
+         } else {
+            MainMenuScreen.renderMenuBg(screenW, screenH, (float)this.alpha.get(), this.mouseX, this.mouseY);
          }
 
          if (context != null) {
@@ -161,8 +167,8 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
 
          // Заголовок модального окна
          float headerH = 42.0F;
-         Fonts.sf_bold.draw("СПИСОК ИЗМЕНЕНИЙ", modalX + 18.0F, modalY + 16.0F, 14.0F, ColorUtil.getColor(255, 255, 255, alphaVal));
-         Fonts.sf_bold.draw("v1.3.9", modalX + 172.0F, modalY + 16.0F, 12.0F, ColorUtil.replAlpha(ColorUtil.client(), alphaVal));
+         Fonts.sf_bold.draw("CHANGELOG", modalX + 18.0F, modalY + 16.0F, 14.0F, ColorUtil.getColor(255, 255, 255, alphaVal));
+         Fonts.sf_bold.draw("v2.0", modalX + 115.0F, modalY + 16.0F, 12.0F, ColorUtil.replAlpha(ColorUtil.client(), alphaVal));
 
          // Кнопка закрытия (крестик)
          float closeBtnX = modalX + modalW - 28.0F;
