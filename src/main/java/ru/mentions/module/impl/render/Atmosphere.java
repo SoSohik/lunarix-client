@@ -37,7 +37,7 @@ public final class Atmosphere extends Module {
    public boolean isEnabled() {
       WorldTweaks wt = WorldTweaks.get();
       if (wt != null && wt.isEnabled()) {
-         return wt.atmosphereEnabled.getValue();
+         return wt.atmoGroup.getValue();
       }
       return super.isEnabled();
    }

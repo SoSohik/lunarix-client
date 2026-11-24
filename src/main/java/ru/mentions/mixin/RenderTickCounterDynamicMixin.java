@@ -40,6 +40,7 @@ public class RenderTickCounterDynamicMixin implements ITimerSpeed {
       )}
    )
    private void applySpeedToDelta(long timeMillis, CallbackInfoReturnable<Integer> cir) {
-      this.field_51958 = this.field_51958 * this.speed;
+      float mul = ru.mentions.module.impl.movement.TimerModule.getMultiplier();
+      this.field_51958 = this.field_51958 * (this.speed * mul);
    }
 }

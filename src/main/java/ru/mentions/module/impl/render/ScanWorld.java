@@ -9,7 +9,6 @@ import net.minecraft.class_243;
 import net.minecraft.class_2663;
 import ru.mentions.manager.event_impl.AttackEvent;
 import ru.mentions.manager.event_impl.EventPacket;
-import ru.mentions.manager.event_impl.EventRender3D;
 import ru.mentions.manager.event_impl.EventTick;
 import ru.mentions.manager.event_impl.WorldLoadEvent;
 import ru.mentions.manager.events.orbit.EventHandler;
@@ -21,6 +20,8 @@ import ru.mentions.module.api.settings.impl.ColorSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.utils.colors.ColorUtil;
+import ru.mentions.utils.other.Instance;
+import ru.mentions.utils.render.RenderUtil;
 import ru.mentions.utils.render.shader.ScanWorldRenderer;
 
 @ModuleInfo(
@@ -125,24 +126,24 @@ public class ScanWorld extends Module {
       }
    }
 
-   @EventHandler
-   public void onRender3D(EventRender3D e) {
-      if (mc.field_1724 != null && mc.field_1687 != null) {
-         int col = this.getColor();
-         int r = col >> 16 & 0xFF;
-         int g = col >> 8 & 0xFF;
-         int b = col & 0xFF;
-         ScanWorldRenderer renderer = ScanWorldRenderer.getInstance();
-         renderer.setDuration(this.duration.getValue());
-         renderer.setWidth(this.width.getValue());
-         renderer.setMaxRadius(this.maxRadius.getValue());
-         renderer.setOuterColor(new Color(r, g, b, 90));
-         renderer.setMidColor(new Color(r, g, b, 90));
-         renderer.setInnerColor(new Color(r, g, b, 180));
-         renderer.setScanlineColor(new Color(r, g, b, 90));
-         renderer.render(
-            e.getMatrixStack().method_23760().method_23761(), mc.field_1773.method_22973(((Integer)mc.field_1690.method_41808().method_41753()).floatValue())
-         );
+   public static void renderScene() {
+      ScanWorld module = Instance.get(ScanWorld.class);
+      if (module == null || !module.isEnabled() || mc.field_1724 == null || mc.field_1687 == null) {
+         return;
       }
+
+      int col = module.getColor();
+      int r = col >> 16 & 0xFF;
+      int g = col >> 8 & 0xFF;
+      int b = col & 0xFF;
+      ScanWorldRenderer renderer = ScanWorldRenderer.getInstance();
+      renderer.setDuration(module.duration.getValue());
+      renderer.setWidth(module.width.getValue());
+      renderer.setMaxRadius(module.maxRadius.getValue());
+      renderer.setOuterColor(new Color(r, g, b, 90));
+      renderer.setMidColor(new Color(r, g, b, 90));
+      renderer.setInnerColor(new Color(r, g, b, 180));
+      renderer.setScanlineColor(new Color(r, g, b, 90));
+      renderer.render(RenderUtil.Render3D.lastModMat, RenderUtil.Render3D.lastProjMat);
    }
 }

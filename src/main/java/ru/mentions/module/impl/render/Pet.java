@@ -92,7 +92,8 @@ public class Pet extends Module {
    private static final float POPCORN_DIST = 2.0F;
    private static final float POPCORN_DURATION = 12.0F;
    private static final double POPCORN_ARRIVE_SQ = 2.56; // ~1.6 блоку — пет сідає на диван
-   private static final double POPCORN_GETUP_SQ = 4.0;   // ~2.0 блоки — встає і біжить за тобою
+   private static final double SOFA_WATCH_DIST = 25.0;   // далі стільки блоків — диван біжить за гравцем
+   private static final double SOFA_SIT_DIST = 5.0;      // сідає на ~5 блоках від гравця
 
    // Состояние модели и анимаций
    private GeoModel model;
@@ -123,6 +124,7 @@ public class Pet extends Module {
    private boolean popcornModeActive = false;
    private float popcornTimeRemaining = 0.0F;
    private class_243 popcornTargetPos = null;
+   private boolean sofaSeated = false;
 
    // Таймеры и шансы
    private float pettingBoostTimer = 0.0F;
@@ -138,6 +140,11 @@ public class Pet extends Module {
    private class_243 lastStallCheckPos = null;
    private double lastGoalDist = -1.0;
    private float stallTimer = 0.0F;
+
+   // Гістерезис «arrived»: пет переходить у sit лише коли реально близько,
+   // і виходить у run лише коли далеко — інакше на межі followRad
+   // анімації run_hop/sit_idle/scratch_ear флікають щокадру.
+   private boolean petArrived = false;
 
    @Override
    protected void onEnable() {
@@ -162,6 +169,7 @@ public class Pet extends Module {
       this.popcornModeActive = false;
       this.popcornTimeRemaining = 0.0F;
       this.popcornTargetPos = null;
+      this.sofaSeated = false;
       this.pettingBoostTimer = 0.0F;
       this.binkyCooldownTimer = 0.0F;
       this.scratchCooldownTimer = 0.0F;
@@ -172,6 +180,7 @@ public class Pet extends Module {
       this.lastStallCheckPos = null;
       this.lastGoalDist = -1.0;
       this.stallTimer = 0.0F;
+      this.petArrived = false;
       this.currentAnim = "sit_idle";
       this.animStartTime = System.currentTimeMillis();
       this.lastFrameNanos = 0L;
@@ -192,6 +201,8 @@ public class Pet extends Module {
          if (this.combatHits >= PVP_HIT_THRESHOLD && !this.popcornModeActive) {
             this.popcornModeActive = true;
             this.popcornTimeRemaining = POPCORN_DURATION;
+            this.popcornTargetPos = null;
+            this.sofaSeated = false;
             this.combatHits = 0;
 
             if (mc.field_1724 != null) {
@@ -282,10 +293,12 @@ public class Pet extends Module {
       this.popcornModeActive = false;
       this.popcornTimeRemaining = 0.0F;
       this.popcornTargetPos = null;
+      this.sofaSeated = false;
       this.oneShotRemaining = 0.0F;
       this.lastStallCheckPos = null;
       this.lastGoalDist = -1.0;
       this.stallTimer = 0.0F;
+      this.petArrived = false;
       this.currentAnim = "sit_idle";
       this.animStartTime = System.currentTimeMillis();
       this.lastFrameNanos = 0L;
@@ -404,16 +417,40 @@ public class Pet extends Module {
 
    private void updateStateAndMovement(class_243 playerPos, double distToPlayer, float detRad, float followRad, float delta) {
       if (this.oneShotRemaining > 0.0F) {
-         if (!this.currentAnim.equals("binky_jump")) {
-            this.rotateTowards(playerPos, delta * 8.0F);
+         // Якщо пет має кудись бігти — перериваємо sit/idle/інші анімації і біжимо.
+         // binky_jump (стрибок) не перериваємо — він короткий і є частиною бігу.
+         if (!"binky_jump".equals(this.currentAnim) && this.petNeedsToMove(playerPos, followRad)) {
+            this.oneShotRemaining = 0.0F;
+         } else {
+            if (!this.currentAnim.equals("binky_jump")) {
+               this.rotateTowards(playerPos, delta * 8.0F);
+            }
+            return;
          }
-         return;
       }
 
-      if (this.popcornModeActive) {
-         // Диван завжди тримається за гравцем: ~2 блоки позаду-боку на землі
+      if (this.popcornModeActive || "popcorn_chill".equals(this.currentAnim)) {
          class_1657 pl = mc.field_1724;
-         if (pl != null) {
+         double distToPl = this.petPos.method_1022(playerPos);
+
+         // Коли пет вже сидить на стільці (popcorn_chill) — він НЕ бігає за гравцем!
+         // Він сидить на місці, крутить головою за гравцем і їсть попкорн.
+         // Тільки якщо гравець відійшов дуже далеко (наприклад > 60 блоків, squared > 3600.0) — пет телепортується, а не бігає.
+         if (this.sofaSeated || "popcorn_chill".equals(this.currentAnim)) {
+            if (distToPl > 3600.0) {
+               // Якщо гравець надто далеко — завершуємо попкорн режим або телепортуємо
+               this.popcornModeActive = false;
+               this.sofaSeated = false;
+            } else {
+               this.sofaSeated = true;
+               this.resetStall();
+               this.setLoopAnimation("popcorn_chill");
+               this.rotateTowards(playerPos, delta * 6.0F);
+               return;
+            }
+         }
+
+         if (this.popcornTargetPos == null && pl != null) {
             float pyaw = pl.method_36454();
             double ang = Math.toRadians((double)pyaw + 135.0);
             double tx = playerPos.field_1352 - Math.sin(ang) * (double)POPCORN_DIST;
@@ -424,22 +461,25 @@ public class Pet extends Module {
 
          class_243 target = this.popcornTargetPos != null ? this.popcornTargetPos : playerPos;
          double distSq = this.petPos.method_1022(target);
-         if (distSq > POPCORN_GETUP_SQ) {
+
+         if (distSq > POPCORN_ARRIVE_SQ) {
             if (this.movementStalled(target, POPCORN_ARRIVE_SQ, (float)delta)) {
-               // Ціль недосяжна — кріль здається і просто chillить на місці
+               this.sofaSeated = true;
                this.setLoopAnimation("popcorn_chill");
                this.rotateTowards(playerPos, delta * 6.0F);
             } else {
-               boolean moved = this.moveTo(target, 5.5 * (double)delta);
+               boolean moved = this.moveTo(target, 6.5 * (double)delta);
                if (moved) {
+                  this.sofaSeated = false;
                   this.setLoopAnimation("run_hop");
                } else {
+                  this.sofaSeated = true;
                   this.setLoopAnimation("popcorn_chill");
                   this.rotateTowards(playerPos, delta * 6.0F);
                }
             }
          } else {
-            // Кріль сидить на диванчику, дивиться на тебе/бій і спокійно їсть попкорн
+            this.sofaSeated = true;
             this.resetStall();
             this.setLoopAnimation("popcorn_chill");
             this.rotateTowards(playerPos, delta * 6.0F);
@@ -522,7 +562,13 @@ public class Pet extends Module {
          return;
       }
 
-      if (distToTarget > (double)followRad) {
+      // Гістерезис: у «arrived» переходимо лише коли пет реально близько до цілі
+      // (0.75 * followRad), а назад у біг — коли відстань перевищує followRad.
+      // Це прибирає флікання run_hop ↔ sit_idle на межі дистанції.
+      boolean wantsMove = this.petArrived ? distToTarget > (double)followRad : distToTarget > (double)followRad * 0.75;
+      this.petArrived = !wantsMove;
+
+      if (wantsMove) {
          if (this.movementStalled(moveTarget, (double)followRad, (float)delta)) {
             // Не може дістатись цілі — сідає і чекає, а не бігає на місці
             this.setLoopAnimation("sit_idle");
@@ -681,6 +727,18 @@ public class Pet extends Module {
       this.lastStallCheckPos = null;
       this.lastGoalDist = -1.0;
       this.stallTimer = 0.0F;
+   }
+
+   // Чи потребує пет рухатись зараз — використовується, щоб переривати
+   // одноразові анімації (scratch_ear тощо), коли гравець пішов.
+   private boolean petNeedsToMove(class_243 playerPos, float followRad) {
+      if (this.popcornModeActive) {
+         if (this.popcornTargetPos != null) {
+            return this.petPos.method_1022(this.popcornTargetPos) > POPCORN_ARRIVE_SQ;
+         }
+         return this.petPos.method_1022(playerPos) > SOFA_WATCH_DIST;
+      }
+      return this.petPos.method_1022(playerPos) > (double)followRad;
    }
 
    private double findGroundY(double x, double startY, double z) {

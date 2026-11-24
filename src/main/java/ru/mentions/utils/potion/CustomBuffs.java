@@ -431,7 +431,26 @@ public final class CustomBuffs {
 
                current.add(buffId);
                if (!previous.contains(buffId)) {
-                  broadcastBuffUsage(player, ab.getBuff());
+                  String throwerName = null;
+                  boolean alreadyNotified = false;
+                  PotionTracker.Attribution attr = PotionTracker.findAttribution(playerName, buffId);
+                  if (attr != null) {
+                     throwerName = attr.throwerName();
+                     alreadyNotified = attr.notified();
+                  }
+
+                  if (!alreadyNotified) {
+                     boolean splashed = attr != null;
+                     if (throwerName == null) {
+                        PotionTracker.Impact impact = PotionTracker.findRecentImpact(player, buffId);
+                        if (impact != null) {
+                           splashed = true;
+                           throwerName = impact.throwerName();
+                        }
+                     }
+
+                     broadcastBuffUsage(player, ab.getBuff(), throwerName, splashed);
+                  }
                }
             }
          }
@@ -444,7 +463,7 @@ public final class CustomBuffs {
       playerBuffCache.clear();
    }
 
-   private static void broadcastBuffUsage(class_1657 player, CustomBuffs.CustomBuff buff) {
+   public static void broadcastBuffUsage(class_1657 player, CustomBuffs.CustomBuff buff, String throwerName, boolean wasSplash) {
       if (!buff.isArrow() || !"zeus_arrow".equals(buff.getId()) && !"light_arrow".equals(buff.getId())) {
          String playerName = player.method_5477().getString();
          boolean isSelf = player == class_310.method_1551().field_1724;
@@ -453,6 +472,9 @@ public final class CustomBuffs {
             soundMode = InterFace.getInstance().effectsSound.getValue();
          }
 
+         String selfName = class_310.method_1551().field_1724 != null ? class_310.method_1551().field_1724.method_5477().getString() : null;
+         boolean thrownBySelf = throwerName != null && throwerName.equals(selfName);
+         boolean thrownByVictim = throwerName != null && throwerName.equals(playerName);
          String msg;
          String notifHeader;
          if (buff.isArrow()) {
@@ -466,8 +488,25 @@ public final class CustomBuffs {
                notifHeader = playerName + ": ";
             }
          } else if (isSelf) {
-            msg = Lang.isUkrainian() ? "§e[★] Ви використали §a" + buff.getNameUa() + "§e!" : "§e[★] Вы использовали §a" + buff.getNameRu() + "§e!";
-            notifHeader = Lang.isUkrainian() ? "Використано: " : "Использовано: ";
+            if (wasSplash && !thrownBySelf) {
+               if (throwerName != null) {
+                  msg = Lang.isUkrainian()
+                     ? "§c[★] Вас забафали: §e" + buff.getNameUa() + " §c(кинув §f" + throwerName + "§c)!"
+                     : "§c[★] Вас забафали: §e" + buff.getNameRu() + " §c(бросил §f" + throwerName + "§c)!";
+               } else {
+                  msg = Lang.isUkrainian() ? "§c[★] Вас забафали: §e" + buff.getNameUa() + "§c!" : "§c[★] Вас забафали: §e" + buff.getNameRu() + "§c!";
+               }
+
+               notifHeader = Lang.isUkrainian() ? "Забафали: " : "Забафали: ";
+            } else {
+               msg = Lang.isUkrainian() ? "§e[★] Ви використали §a" + buff.getNameUa() + "§e!" : "§e[★] Вы использовали §a" + buff.getNameRu() + "§e!";
+               notifHeader = Lang.isUkrainian() ? "Використано: " : "Использовано: ";
+            }
+         } else if (throwerName != null && !thrownByVictim) {
+            msg = Lang.isUkrainian()
+               ? "§e[★] §f" + throwerName + " §eзабросив §a" + buff.getNameUa() + " §eв §f" + playerName + "§e!"
+               : "§e[★] §f" + throwerName + " §eзабросил §a" + buff.getNameRu() + " §eв §f" + playerName + "§e!";
+            notifHeader = throwerName + " → " + playerName + ": ";
          } else {
             msg = Lang.isUkrainian()
                ? "§e[★] Гравець §f" + playerName + " §eзабафав §a" + buff.getNameUa() + "§e!"

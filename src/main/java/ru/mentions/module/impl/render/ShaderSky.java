@@ -124,7 +124,7 @@ public class ShaderSky extends Module {
    public boolean isEnabled() {
       WorldTweaks wt = WorldTweaks.get();
       if (wt != null && wt.isEnabled()) {
-         return wt.shaderSkyEnabled.getValue();
+         return wt.skyGroup.getValue();
       }
       return super.isEnabled();
    }

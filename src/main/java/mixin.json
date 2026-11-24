@@ -66,7 +66,10 @@
     "ScreenAccessor",
     "DisconnectedScreenAccessor",
     "ScreenRenderMixin",
-    "ItemReplacerMixin"
+    "ItemReplacerMixin",
+    "SpinBotMixin",
+    "HotbarAnimatorMixin",
+    "ChatAnimatorMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -2,6 +2,7 @@ package ru.mentions.module.impl.render;
 
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,7 +10,10 @@ import net.minecraft.class_11566;
 import net.minecraft.class_1297;
 import net.minecraft.class_1309;
 import net.minecraft.class_1799;
+import net.minecraft.class_1802;
+import net.minecraft.class_2960;
 import net.minecraft.class_3489;
+import net.minecraft.class_7923;
 import net.minecraft.class_811;
 import net.minecraft.class_9280;
 import net.minecraft.class_9334;
@@ -21,7 +25,7 @@ import ru.mentions.module.api.settings.impl.ModeSetting;
 
 @ModuleInfo(
    name = "Item Replacer",
-   desc = "Заменяет модель мечей на кастомную",
+   desc = "Заменяет модель мечей и булав в руке на кастомную",
    category = Category.RENDER
 )
 @Environment(EnvType.CLIENT)
@@ -151,7 +155,10 @@ public class ItemReplacer extends Module {
    private static final Map<class_1799, ItemReplacer.CachedModel> CACHE = new IdentityHashMap<>();
    private static final int CACHE_LIMIT = 512;
    public final BooleanSetting selfOnly = new BooleanSetting(this, "Только у меня", true);
-   public final ModeSetting model = new ModeSetting(this, "Модель", WEAPONS);
+   public final BooleanSetting replaceSwords = new BooleanSetting(this, "Мечи", true);
+   public final ModeSetting swordModel = new ModeSetting(this, "Модель меча", WEAPONS);
+   public final BooleanSetting replaceMaces = new BooleanSetting(this, "Булавы", true);
+   public final ModeSetting maceModel = new ModeSetting(this, "Модель булавы", WEAPONS);
 
    public ItemReplacer() {
       INSTANCE = this;
@@ -163,13 +170,42 @@ public class ItemReplacer extends Module {
       super.onDisable();
    }
 
+   private static boolean isHandContext(class_811 displayContext) {
+      return displayContext == class_811.field_4320
+         || displayContext == class_811.field_4321
+         || displayContext == class_811.field_4322
+         || displayContext == class_811.field_4323;
+   }
+
+   private static boolean isMaceStack(class_1799 stack) {
+      if (stack.method_31574(class_1802.field_49814)) {
+         return true;
+      } else {
+         try {
+            class_2960 id = class_7923.field_41178.method_10221(stack.method_7909());
+            if (id != null && "mace".equals(id.method_12832())) {
+               return true;
+            }
+         } catch (Throwable var2) {
+         }
+
+         String name = stack.method_7909().toString().toLowerCase(Locale.ROOT);
+         return name.contains("mace");
+      }
+   }
+
    public class_1799 replaceModel(class_1799 stack, class_11566 owner, class_811 displayContext) {
       if (!this.isEnabled() || stack == null || stack.method_7960()) {
          return stack;
       } else if (!stack.method_31573(class_3489.field_42611)) {
          return stack;
-      } else if (displayContext == class_811.field_4317) {
-         // Не заменять в GUI/инвентаре
+      } else if (displayContext != null && !isHandContext(displayContext)) {
+         // Заменяем только в руке (first/third person), в инвентаре, хотбаре и GUI — стандартная текстура
+         return stack;
+      }
+
+      boolean mace = isMaceStack(stack);
+      if (mace ? !this.replaceMaces.getValue() : !this.replaceSwords.getValue()) {
          return stack;
       }
 
@@ -186,12 +222,12 @@ public class ItemReplacer extends Module {
          }
       }
 
-      String selected = this.model.getValue();
+      String selected = mace ? this.maceModel.getValue() : this.swordModel.getValue();
       class_9280 value = new class_9280(List.of(), List.of(), List.of(selected), List.of());
       if (value.equals(stack.method_57381(class_9334.field_49637))) {
          return stack;
       } else {
-         int signature = stack.method_57353().hashCode();
+         int signature = stack.method_57353().hashCode() * 31 + (mace ? 1 : 0);
          ItemReplacer.CachedModel cached = CACHE.get(stack);
          if (cached != null && cached.signature == signature && cached.model.equals(selected)) {
             return cached.stack;

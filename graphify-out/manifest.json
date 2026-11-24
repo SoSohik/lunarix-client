@@ -83,9 +83,9 @@
     "ast_empty": true
   },
   "manifest.json": {
-    "mtime": 1795357462.2250214,
-    "seen": 1795358342.7248898,
-    "ast_hash": "8a02ccb503e91edf117b98d538217b15",
+    "mtime": 1795544986.443239,
+    "seen": 1795548364.0972002,
+    "ast_hash": "fede33b809e302446556f20a7b205728",
     "semantic_hash": ""
   },
   "mappings/build_args.py": {
@@ -3369,18 +3369,16 @@
     "ast_empty": true
   },
   "src/main/java/lunarix.mixins.json": {
-    "mtime": 1795016351.255317,
-    "seen": 1795338589.0789645,
-    "ast_hash": "79c47ef270f90ba37a5ffab0f7307ef0",
-    "semantic_hash": "79c47ef270f90ba37a5ffab0f7307ef0",
-    "ast_empty": true
+    "mtime": 1795552554.3920999,
+    "seen": 1795552856.8527946,
+    "ast_hash": "e9218cb0b983902154941dc664780099",
+    "semantic_hash": ""
   },
   "src/main/java/mixin.json": {
-    "mtime": 1794944316.1878572,
-    "seen": 1795338589.078968,
-    "ast_hash": "13cba24b9e7d8284829653d585f2d207",
-    "semantic_hash": "13cba24b9e7d8284829653d585f2d207",
-    "ast_empty": true
+    "mtime": 1795552554.5210965,
+    "seen": 1795552856.8528013,
+    "ast_hash": "e1acaa66395801fbf4530de627f97980",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/Client.java": {
     "mtime": 1794944316.1888642,
@@ -3479,10 +3477,10 @@
     "semantic_hash": "969f7148833534c6cfe79ee3618ea603"
   },
   "src/main/java/ru/mentions/config/ConfigManager.java": {
-    "mtime": 1794944316.2044196,
-    "seen": 1795338589.0841637,
-    "ast_hash": "bae42fbae04007ec4c35e662fad843ff",
-    "semantic_hash": "bae42fbae04007ec4c35e662fad843ff"
+    "mtime": 1795551620.5935347,
+    "seen": 1795551731.0364037,
+    "ast_hash": "855185452bfd3e818fde77578b6881b5",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/cosmetics/CosmeticEntry.java": {
     "mtime": 1794944316.2054167,
@@ -3563,8 +3561,8 @@
     "semantic_hash": "d69a62958956f073da4960da21cd3c7f"
   },
   "src/main/java/ru/mentions/cosmetics/render/CosmeticFeatureRenderer.java": {
-    "mtime": 1795342128.0451868,
-    "seen": 1795358342.726948,
+    "mtime": 1795359089.6731567,
+    "seen": 1795468568.2588673,
     "ast_hash": "4eebf5a607c3f4cb14047ed9c5620bc7",
     "semantic_hash": ""
   },
@@ -4187,10 +4185,10 @@
     "semantic_hash": "f397cd995d29306f416a20946b3bf4c6"
   },
   "src/main/java/ru/mentions/manager/rotation/RotationProcess.java": {
-    "mtime": 1795287395.9422047,
-    "seen": 1795338589.1207044,
-    "ast_hash": "bc1ffba257a294390872836828f3cac5",
-    "semantic_hash": "bc1ffba257a294390872836828f3cac5"
+    "mtime": 1795551939.6780703,
+    "seen": 1795552856.8533323,
+    "ast_hash": "5c0345ef0f91c90977752b14c87e1a1e",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/manager/rotation/TestRotation.java": {
     "mtime": 1794944316.3211422,
@@ -4199,10 +4197,10 @@
     "semantic_hash": "b8123ad1601fc0e503e87ed8506efec0"
   },
   "src/main/java/ru/mentions/mixin/AtmosphericFogModifierMixin.java": {
-    "mtime": 1794944316.3222308,
-    "seen": 1795338589.121318,
-    "ast_hash": "6592c6d915889f8b72b2d245e8272273",
-    "semantic_hash": "6592c6d915889f8b72b2d245e8272273"
+    "mtime": 1795551138.1988263,
+    "seen": 1795551560.4426262,
+    "ast_hash": "033bad8e5ab925e5d66bb3b867135f88",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/BackGroundRendererMixin.java": {
     "mtime": 1794944316.3227973,
@@ -4229,14 +4227,14 @@
     "semantic_hash": "99028c5bd678f9ad07964af3c593c650"
   },
   "src/main/java/ru/mentions/mixin/CameraMixin.java": {
-    "mtime": 1794944316.3251472,
-    "seen": 1795338589.1228447,
-    "ast_hash": "1cee30e42ce0010f91c6fce721932fa3",
-    "semantic_hash": "1cee30e42ce0010f91c6fce721932fa3"
+    "mtime": 1795545078.4419818,
+    "seen": 1795548364.0992093,
+    "ast_hash": "a0aa368ae981a604fc99f8f363a73558",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ChatHudMixin.java": {
-    "mtime": 1795341848.2285166,
-    "seen": 1795358342.727375,
+    "mtime": 1795540094.5426297,
+    "seen": 1795548364.0992122,
     "ast_hash": "967bcb0d347e3b43da917fe8f72eb1a9",
     "semantic_hash": ""
   },
@@ -4283,16 +4281,16 @@
     "semantic_hash": "b027ef801123adcb44a07e59d88e509b"
   },
   "src/main/java/ru/mentions/mixin/ClientWorldMixin.java": {
-    "mtime": 1795341298.490798,
-    "seen": 1795358342.7274058,
+    "mtime": 1795359089.6754417,
+    "seen": 1795468568.2593513,
     "ast_hash": "43368fce03645d416ce575c91136f0e9",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ClientWorldPropertiesMixin.java": {
-    "mtime": 1794944316.3333702,
-    "seen": 1795338589.1262946,
-    "ast_hash": "fb5b13003a6aaccf7112200414c908c3",
-    "semantic_hash": "fb5b13003a6aaccf7112200414c908c3"
+    "mtime": 1795551138.199836,
+    "seen": 1795551560.4426641,
+    "ast_hash": "841c6f39ef86f9cc7f31727b31ee5f13",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/CosmeticFeatureMixin.java": {
     "mtime": 1794944316.3339117,
@@ -4403,10 +4401,10 @@
     "semantic_hash": "72f8c37e51de57198f8157626c4d0df5"
   },
   "src/main/java/ru/mentions/mixin/GameRenderMixin.java": {
-    "mtime": 1795267537.812213,
-    "seen": 1795338589.132433,
-    "ast_hash": "e02fe38f704a14a9b863c6bfb127ddd9",
-    "semantic_hash": "e02fe38f704a14a9b863c6bfb127ddd9"
+    "mtime": 1795551315.3453953,
+    "seen": 1795551560.4427073,
+    "ast_hash": "8d45faf8ddb4a346fdc1306fde70f686",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/HandledScreenAccessor.java": {
     "mtime": 1794944316.3473887,
@@ -4421,16 +4419,16 @@
     "semantic_hash": "3d4ec945cf626fd7fc87a960a6c7ec5e"
   },
   "src/main/java/ru/mentions/mixin/HeldItemRendererMixin.java": {
-    "mtime": 1794944316.3489993,
-    "seen": 1795338589.1332972,
-    "ast_hash": "20f24edf7b93062a15c0a4b233702561",
-    "semantic_hash": "20f24edf7b93062a15c0a4b233702561"
+    "mtime": 1795552695.774293,
+    "seen": 1795552856.8534765,
+    "ast_hash": "ff2f084bee9d26d72febe0c12d6d857a",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/InGameHudMixin.java": {
-    "mtime": 1794944316.3495414,
-    "seen": 1795338589.1335673,
+    "mtime": 1795551220.529817,
+    "seen": 1795551560.4427154,
     "ast_hash": "ce32b81dc870ef47a75ea55d3c51b048",
-    "semantic_hash": "ce32b81dc870ef47a75ea55d3c51b048"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/InGameOverlayRendererMixin.java": {
     "mtime": 1794944316.350599,
@@ -4463,10 +4461,10 @@
     "semantic_hash": "357a63d89aa9bfc56a0c6829ee46d1ff"
   },
   "src/main/java/ru/mentions/mixin/KeyboardInputMixin.java": {
-    "mtime": 1794944316.35386,
-    "seen": 1795338589.1357136,
-    "ast_hash": "becb1f8821fbc1bf783ae8f802557bbf",
-    "semantic_hash": "becb1f8821fbc1bf783ae8f802557bbf"
+    "mtime": 1795382320.4969213,
+    "seen": 1795468568.2594745,
+    "ast_hash": "977a59a384f4eb0548098c3cc72b31b5",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/KeyboardMixin.java": {
     "mtime": 1794944316.3543966,
@@ -4529,8 +4527,8 @@
     "semantic_hash": "026ace8b81093767298a7eb40f1be19a"
   },
   "src/main/java/ru/mentions/mixin/MinecraftClientDisconnectMixin.java": {
-    "mtime": 1795341305.6760485,
-    "seen": 1795358342.727557,
+    "mtime": 1795359089.676511,
+    "seen": 1795468568.2595196,
     "ast_hash": "846cbe8ebbb3521cd713869f77f16158",
     "semantic_hash": ""
   },
@@ -4577,10 +4575,10 @@
     "semantic_hash": "dc218039cbe0d57e61e9c3679b455667"
   },
   "src/main/java/ru/mentions/mixin/RenderTickCounterDynamicMixin.java": {
-    "mtime": 1794944316.3672016,
-    "seen": 1795338589.1423657,
-    "ast_hash": "9896e84f2a9a16d2fcebbef595051177",
-    "semantic_hash": "9896e84f2a9a16d2fcebbef595051177"
+    "mtime": 1795545078.4479895,
+    "seen": 1795548364.0993483,
+    "ast_hash": "0dc72434d4b7754a3a2cd92639945cb7",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ScreenAccessor.java": {
     "mtime": 1794944316.3672016,
@@ -4595,10 +4593,10 @@
     "semantic_hash": "d0429743d78fcf53c6292d5e1a7d3135"
   },
   "src/main/java/ru/mentions/mixin/ServerResourcePackBypassMixin.java": {
-    "mtime": 1795016347.7166958,
-    "seen": 1795338589.1434233,
-    "ast_hash": "b0e11091036a315c904b5a6e89643d4a",
-    "semantic_hash": "b0e11091036a315c904b5a6e89643d4a"
+    "mtime": 1795545078.4521213,
+    "seen": 1795548364.099355,
+    "ast_hash": "60d097f28ef82d1ad3dc20df00295833",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ShaderLoaderMixin.java": {
     "mtime": 1794944316.3692126,
@@ -4667,9 +4665,9 @@
     "semantic_hash": "94ca7906f1dd7c380f53aa8d06453ce5"
   },
   "src/main/java/ru/mentions/module/api/ModuleManager.java": {
-    "mtime": 1795353479.092097,
-    "seen": 1795358342.7276428,
-    "ast_hash": "f65e3f07dc229cf82d134441e16fb3de",
+    "mtime": 1795551208.24051,
+    "seen": 1795551560.4428158,
+    "ast_hash": "389340def545300cea1623f4edf09857",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/api/preview/ModulePreview.java": {
@@ -4697,10 +4695,10 @@
     "semantic_hash": "4808984354216a590248b93e1409ab83"
   },
   "src/main/java/ru/mentions/module/api/settings/Setting.java": {
-    "mtime": 1794944316.38377,
-    "seen": 1795338589.1501825,
-    "ast_hash": "71764b588015208c40dfc38ee8048fe3",
-    "semantic_hash": "71764b588015208c40dfc38ee8048fe3"
+    "mtime": 1795551557.987391,
+    "seen": 1795551560.4428265,
+    "ast_hash": "bed87973b16326523d06cfa72be66beb",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/api/settings/impl/BindSetting.java": {
     "mtime": 1794944316.3847692,
@@ -4793,9 +4791,9 @@
     "semantic_hash": "525782ce751d2e2304a55b4f069de8c8"
   },
   "src/main/java/ru/mentions/module/impl/combat/AimBot.java": {
-    "mtime": 1795358834.7412646,
-    "seen": 1795358938.0632832,
-    "ast_hash": "a0af0fb1eab87da8964394973458b44e",
+    "mtime": 1795551823.2885017,
+    "seen": 1795552856.853638,
+    "ast_hash": "175e3f6e575b1eae81c9d099c3bd3a45",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/AntiBot.java": {
@@ -4805,9 +4803,9 @@
     "semantic_hash": "4d33c3bad5b4f7cb27925a4b38b1545d"
   },
   "src/main/java/ru/mentions/module/impl/combat/AttackAura.java": {
-    "mtime": 1795358854.2420783,
-    "seen": 1795358938.063293,
-    "ast_hash": "0869b5a9d3f019088d28777245de8e5c",
+    "mtime": 1795551902.64741,
+    "seen": 1795552856.8536427,
+    "ast_hash": "66a97d58c337894ebf27120393d201fc",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/AutoArmor.java": {
@@ -4817,15 +4815,15 @@
     "semantic_hash": "7ab8824cccf0b7d5600606fc71c9c305"
   },
   "src/main/java/ru/mentions/module/impl/combat/AutoSwap.java": {
-    "mtime": 1795358827.051142,
-    "seen": 1795358938.0633018,
-    "ast_hash": "952722f4f7d7dcf8a535ac7d7acaee74",
+    "mtime": 1795376980.8558214,
+    "seen": 1795468568.2597187,
+    "ast_hash": "b6daa7c0038c0ad5cc381918a7618f20",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/AutoTotem.java": {
-    "mtime": 1795358877.7849245,
-    "seen": 1795358938.0633073,
-    "ast_hash": "9fb6c5a895c0c12311b9ebba1c2e4596",
+    "mtime": 1795458456.23263,
+    "seen": 1795468568.2597227,
+    "ast_hash": "44177eea2a3b7b21b0fc4beee1f7d372",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/ClickPearlModule.java": {
@@ -5093,10 +5091,10 @@
     "semantic_hash": "65c54ff50f45e160052d0a057fba4f64"
   },
   "src/main/java/ru/mentions/module/impl/display/InterFace.java": {
-    "mtime": 1794944316.4343114,
-    "seen": 1795338589.1714263,
-    "ast_hash": "f19cd5e1be67a8661445fc5259ad395b",
-    "semantic_hash": "f19cd5e1be67a8661445fc5259ad395b"
+    "mtime": 1795545078.4554305,
+    "seen": 1795548364.0996091,
+    "ast_hash": "50ca0480d1999d0703d6ea1575e0fa90",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/display/Profiles.java": {
     "mtime": 1794944316.4353101,
@@ -5153,8 +5151,8 @@
     "semantic_hash": "087e055a1efddf08f7107c9dd194d09b"
   },
   "src/main/java/ru/mentions/module/impl/display/interfaceimpl/Potions.java": {
-    "mtime": 1794944316.443329,
-    "seen": 1795338589.1745312,
+    "mtime": 1795471592.7919774,
+    "seen": 1795472385.1875584,
     "ast_hash": "0206c98ab4d3fd5536e7f92b2db3cb3b",
     "semantic_hash": "0206c98ab4d3fd5536e7f92b2db3cb3b"
   },
@@ -5369,8 +5367,8 @@
     "semantic_hash": "a6e8aea6cb915129f45e6b6b16fba78f"
   },
   "src/main/java/ru/mentions/module/impl/player/ClickHelper.java": {
-    "mtime": 1795358813.3925416,
-    "seen": 1795358938.0636516,
+    "mtime": 1795359089.690988,
+    "seen": 1795468568.2600176,
     "ast_hash": "bc43fef491406d01f26c0000662555c9",
     "semantic_hash": ""
   },
@@ -5453,10 +5451,10 @@
     "semantic_hash": "52413f356627fbc2c6296933a53a5a48"
   },
   "src/main/java/ru/mentions/module/impl/render/ColorGrade.java": {
-    "mtime": 1795353540.827026,
-    "seen": 1795358342.7282362,
-    "ast_hash": "f2a9b3898f501923e1e295cd6819d931",
-    "semantic_hash": "f2a9b3898f501923e1e295cd6819d931"
+    "mtime": 1795376360.0561326,
+    "seen": 1795468568.260052,
+    "ast_hash": "d5e5d33a4a1f09cab3c54533737b0a86",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Cosmetics.java": {
     "mtime": 1794944316.4845278,
@@ -5477,9 +5475,9 @@
     "semantic_hash": "9e2d9df0579ce9fc05f30b68ba10492e"
   },
   "src/main/java/ru/mentions/module/impl/render/Emotions.java": {
-    "mtime": 1795341890.6254106,
-    "seen": 1795358342.728256,
-    "ast_hash": "18676afd9fdc9509f151d88ae6ec05e0",
+    "mtime": 1795364243.5684195,
+    "seen": 1795468568.26006,
+    "ast_hash": "c1924c5f364da91100c56af4ca803493",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/EntityEsp.java": {
@@ -5542,12 +5540,6 @@
     "ast_hash": "ea46476c0adaa4d3093a399598f0d32b",
     "semantic_hash": "ea46476c0adaa4d3093a399598f0d32b"
   },
-  "src/main/java/ru/mentions/module/impl/render/Hands3D.java": {
-    "mtime": 1794944316.4937658,
-    "seen": 1795338589.194928,
-    "ast_hash": "505beca10c7aae716296e3c25210d59d",
-    "semantic_hash": "505beca10c7aae716296e3c25210d59d"
-  },
   "src/main/java/ru/mentions/module/impl/render/HealthAlert.java": {
     "mtime": 1794944316.4943216,
     "seen": 1795338589.1951187,
@@ -5567,10 +5559,10 @@
     "semantic_hash": "a21ec85e13df7a39084b277e85eff60b"
   },
   "src/main/java/ru/mentions/module/impl/render/ItemReplacer.java": {
-    "mtime": 1795191566.3968136,
-    "seen": 1795338589.1961186,
-    "ast_hash": "fcf7729674d71d7f9cafd80e03734ce0",
-    "semantic_hash": "fcf7729674d71d7f9cafd80e03734ce0"
+    "mtime": 1795550760.539514,
+    "seen": 1795551560.4432344,
+    "ast_hash": "af50640c1d28f0b4c6f4b902d452dad7",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/JumpCircle.java": {
     "mtime": 1794944316.497542,
@@ -5585,10 +5577,10 @@
     "semantic_hash": "8bd3b620e9ff85a0387f3860b1344f10"
   },
   "src/main/java/ru/mentions/module/impl/render/KillEffect.java": {
-    "mtime": 1794944316.499156,
-    "seen": 1795338589.196943,
-    "ast_hash": "930bd4c0f7fa389361554a66404df93c",
-    "semantic_hash": "930bd4c0f7fa389361554a66404df93c"
+    "mtime": 1795551577.3780072,
+    "seen": 1795551619.8595085,
+    "ast_hash": "980537abf408d262398fd9a1be73a47a",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/LightningTargetESP.java": {
     "mtime": 1794944316.5002103,
@@ -5597,10 +5589,10 @@
     "semantic_hash": "5716316e6587f8e01a1195e09a2a99f2"
   },
   "src/main/java/ru/mentions/module/impl/render/MaceAlert.java": {
-    "mtime": 1795193474.1055634,
-    "seen": 1795338589.1976333,
-    "ast_hash": "42c993d9a05f73876abf5e1cfb4d0646",
-    "semantic_hash": "42c993d9a05f73876abf5e1cfb4d0646"
+    "mtime": 1795376372.072392,
+    "seen": 1795468568.2601013,
+    "ast_hash": "bc49fbc507c14a5bdfbed7ce8c3ad41f",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/NameTag.java": {
     "mtime": 1794944316.5012455,
@@ -5651,10 +5643,10 @@
     "semantic_hash": "eb14eb936a25c50528020f8b3fd5add7"
   },
   "src/main/java/ru/mentions/module/impl/render/ScanWorld.java": {
-    "mtime": 1794944316.5072272,
-    "seen": 1795338589.19964,
-    "ast_hash": "a5e559a05c4063bf09f2f40df51ee482",
-    "semantic_hash": "a5e559a05c4063bf09f2f40df51ee482"
+    "mtime": 1795551306.5505788,
+    "seen": 1795551560.4432755,
+    "ast_hash": "ffa053d546ebe009fde0c9c82f9c0fe8",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/ShaderEsp.java": {
     "mtime": 1794944316.507759,
@@ -5663,16 +5655,16 @@
     "semantic_hash": "7da0f7f12d9119abe8f5305c88cd0498"
   },
   "src/main/java/ru/mentions/module/impl/render/ShaderSky.java": {
-    "mtime": 1794944316.5088303,
-    "seen": 1795338589.2000456,
-    "ast_hash": "96cc8bde8fed656cad2c2626526fe61f",
-    "semantic_hash": "96cc8bde8fed656cad2c2626526fe61f"
+    "mtime": 1795551138.192799,
+    "seen": 1795551560.4432802,
+    "ast_hash": "8a0570ae50087e81488ddaeeecbe9e0c",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/SpinBot.java": {
-    "mtime": 1794944316.5093641,
-    "seen": 1795338589.2002428,
-    "ast_hash": "750c0f0f68f574561ebedee67c0e624b",
-    "semantic_hash": "750c0f0f68f574561ebedee67c0e624b"
+    "mtime": 1795551366.2410734,
+    "seen": 1795551560.4432821,
+    "ast_hash": "a6f19d97406e0a588d5d514a30595a09",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Structures.java": {
     "mtime": 1794944316.5104187,
@@ -5693,10 +5685,10 @@
     "semantic_hash": "fc4eccd33b7f0a28585b5c4e2b4ffefe"
   },
   "src/main/java/ru/mentions/module/impl/render/TargetEsp.java": {
-    "mtime": 1795297216.28938,
-    "seen": 1795338589.201029,
-    "ast_hash": "6878c0198222b2ea7903814526d4ad0e",
-    "semantic_hash": "6878c0198222b2ea7903814526d4ad0e"
+    "mtime": 1795551336.0742471,
+    "seen": 1795551560.4432914,
+    "ast_hash": "c0f3f9118dca44bd7949e733176c226a",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/TntTimer.java": {
     "mtime": 1794944316.513751,
@@ -5747,16 +5739,16 @@
     "semantic_hash": "2f44c3ebb6b84aaa6f612ee06b5933ad"
   },
   "src/main/java/ru/mentions/module/impl/render/WorldTweaks.java": {
-    "mtime": 1794944316.5201325,
-    "seen": 1795338589.2032626,
-    "ast_hash": "63797812241001ef529502aa4799f94b",
-    "semantic_hash": "63797812241001ef529502aa4799f94b"
+    "mtime": 1795551336.0641997,
+    "seen": 1795551560.4433117,
+    "ast_hash": "09fe2ea2dfe60f688ce0f7a1208ba093",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/lyrics/KineticLyrics.java": {
-    "mtime": 1794944316.5213108,
-    "seen": 1795338589.203575,
-    "ast_hash": "e1b93301c8accff061dc3f01c9fda544",
-    "semantic_hash": "e1b93301c8accff061dc3f01c9fda544"
+    "mtime": 1795379269.3072698,
+    "seen": 1795468568.26016,
+    "ast_hash": "ec324fb137caa44837fe70aefd7eefd6",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/lyrics/LrcLibClient.java": {
     "mtime": 1794944316.522373,
@@ -6095,10 +6087,10 @@
     "semantic_hash": "e70f8ac86a5b9561be4f01f9ddbca78e"
   },
   "src/main/java/ru/mentions/screen/EmotionAddScreen.java": {
-    "mtime": 1794852651.612926,
-    "seen": 1795338589.219563,
-    "ast_hash": "e94a30444fc50c367222bdaa2865d406",
-    "semantic_hash": "e94a30444fc50c367222bdaa2865d406"
+    "mtime": 1795364231.2281716,
+    "seen": 1795468568.2603276,
+    "ast_hash": "354d1a88e51529fc990daf8fe8bf5b12",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/EmotionPickerScreen.java": {
     "mtime": 1794852651.6148894,
@@ -6107,10 +6099,10 @@
     "semantic_hash": "2d73f24ac420f641fb95b9821a8ef56b"
   },
   "src/main/java/ru/mentions/screen/EmotionWheelScreen.java": {
-    "mtime": 1794852651.6163533,
-    "seen": 1795338589.2200391,
-    "ast_hash": "17879208a3f39b2cd496765ae9bb39ca",
-    "semantic_hash": "17879208a3f39b2cd496765ae9bb39ca"
+    "mtime": 1795376372.0735168,
+    "seen": 1795468568.260332,
+    "ast_hash": "39ff5dc53adef4890d7a3f1dd8d69e65",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/GhostChip.java": {
     "mtime": 1794944316.5697498,
@@ -6131,21 +6123,21 @@
     "semantic_hash": "20d9ca60568a795e5eda8595aab3ecca"
   },
   "src/main/java/ru/mentions/screen/MainMenuScreen.java": {
-    "mtime": 1795191585.5136125,
-    "seen": 1795338589.2213922,
-    "ast_hash": "58fedbc7b8c04f963cb4fef0096adf73",
-    "semantic_hash": "58fedbc7b8c04f963cb4fef0096adf73"
+    "mtime": 1795545051.2007475,
+    "seen": 1795548364.1000636,
+    "ast_hash": "94da925c5a9747d4f0019dbdf297e375",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/ManagementPanel.java": {
-    "mtime": 1795341986.8363376,
-    "seen": 1795358342.7290707,
+    "mtime": 1795359089.698045,
+    "seen": 1795468568.2603443,
     "ast_hash": "e7cb4a6666e0f5cec2795b8a9a0593a2",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/Menu.java": {
-    "mtime": 1795357431.4528792,
-    "seen": 1795358342.729074,
-    "ast_hash": "b38c43a39dcd893771b047adf208c570",
+    "mtime": 1795551078.880287,
+    "seen": 1795551560.443473,
+    "ast_hash": "1f22174a435781b2e7c7c3d442b80dd3",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/Menu2.java": {
@@ -6431,28 +6423,28 @@
     "semantic_hash": "7c92ca89079183ce856c2aaa741d54c5"
   },
   "src/main/java/ru/mentions/utils/emote/EmoteLibrary.java": {
-    "mtime": 1794852651.6275835,
-    "seen": 1795338589.234168,
-    "ast_hash": "7ba92ed5357125cd63a716a6d92e8506",
-    "semantic_hash": "7ba92ed5357125cd63a716a6d92e8506"
+    "mtime": 1795376372.0746546,
+    "seen": 1795468568.2604861,
+    "ast_hash": "377208121376a308d132dc67759180e2",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/emote/EmoteMetadata.java": {
-    "mtime": 1794852651.6285841,
-    "seen": 1795338589.2344801,
-    "ast_hash": "048bf479c506ea7d86a283687480109f",
-    "semantic_hash": "048bf479c506ea7d86a283687480109f"
+    "mtime": 1795364178.0437894,
+    "seen": 1795468568.2604885,
+    "ast_hash": "9d8dbba7c6578db24de96a64c220264e",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/emote/EmotePlayback.java": {
-    "mtime": 1795342008.4204464,
-    "seen": 1795358342.7292182,
-    "ast_hash": "01fd7cbda953f8c2355afa9ebd7ba6c4",
+    "mtime": 1795468369.6116211,
+    "seen": 1795468568.2604904,
+    "ast_hash": "04dd731385b8b38141c8eba2e7bf140d",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/emotion/EmotionRegistry.java": {
-    "mtime": 1794852651.6415567,
-    "seen": 1795338589.2351115,
-    "ast_hash": "3a24fd986e903f72b0fa2ab18e286ae7",
-    "semantic_hash": "3a24fd986e903f72b0fa2ab18e286ae7"
+    "mtime": 1795364186.609786,
+    "seen": 1795468568.2604928,
+    "ast_hash": "e408a2a92a0eb3b343bddd654b50455d",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/funtime/FunTimeEventsService.java": {
     "mtime": 1794944316.6157076,
@@ -6629,10 +6621,10 @@
     "semantic_hash": "46327d289633bb897935c4b00049b33f"
   },
   "src/main/java/ru/mentions/utils/potion/CustomBuffs.java": {
-    "mtime": 1794944316.6409152,
-    "seen": 1795338589.2443092,
-    "ast_hash": "8bf1b48270819a4978020892bdabc040",
-    "semantic_hash": "8bf1b48270819a4978020892bdabc040"
+    "mtime": 1795545078.4599383,
+    "seen": 1795548364.1002257,
+    "ast_hash": "16f586f724d56f6958d24e56d4275ac7",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/BlurPipeline.java": {
     "mtime": 1794944316.6414318,
@@ -6665,10 +6657,10 @@
     "semantic_hash": "4cb246623864ef0b10be8fd84325f09c"
   },
   "src/main/java/ru/mentions/utils/render/ColorGradePipeline.java": {
-    "mtime": 1795353525.7061636,
-    "seen": 1795358342.7293074,
-    "ast_hash": "86489afcf14f8759354105b941cc02e2",
-    "semantic_hash": "86489afcf14f8759354105b941cc02e2"
+    "mtime": 1795376360.0607934,
+    "seen": 1795468568.2605684,
+    "ast_hash": "30ae84a75c6a7f937ea9bc3e6367b988",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/Draw.java": {
     "mtime": 1794944316.6463487,
@@ -6815,9 +6807,9 @@
     "semantic_hash": "c60419c6bf6e3a3944f53ca5bd1ab865"
   },
   "src/main/java/ru/mentions/utils/render/RenderPipelineHelper.java": {
-    "mtime": 1795346977.8926954,
-    "seen": 1795358342.7293727,
-    "ast_hash": "9d523437eb1cda6918564647f8b311a3",
+    "mtime": 1795359089.7034702,
+    "seen": 1795468568.2606256,
+    "ast_hash": "2f398b227904a0316335b59871508cdc",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/RenderUtil.java": {
@@ -6863,10 +6855,10 @@
     "semantic_hash": "5f11b6ba70bc308bfc4d7d63e71f2c64"
   },
   "src/main/java/ru/mentions/utils/render/ShaderSkyRenderer.java": {
-    "mtime": 1794944316.670261,
-    "seen": 1795338589.2543666,
-    "ast_hash": "80da1521a0f49657a46830b685b1ae65",
-    "semantic_hash": "80da1521a0f49657a46830b685b1ae65"
+    "mtime": 1795545051.2031305,
+    "seen": 1795548364.1003072,
+    "ast_hash": "a54db209c55be594c7b21899982cfc66",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/TexturePipeline.java": {
     "mtime": 1794944316.6707888,
@@ -7940,15 +7932,15 @@
     "ast_empty": true
   },
   "src/main/resources/assets/client/models/vuglyk_animations.json": {
-    "mtime": 1795358179.1948237,
-    "seen": 1795358342.7300725,
-    "ast_hash": "ff489b85b5330ab2d867cf490b8b3aad",
+    "mtime": 1795458456.2371516,
+    "seen": 1795468568.2609823,
+    "ast_hash": "563ea5a3aff48484a48640eb4d21b544",
     "semantic_hash": ""
   },
   "src/main/resources/assets/client/models/vuglyk_geometry.json": {
-    "mtime": 1795358227.9343328,
-    "seen": 1795358342.730077,
-    "ast_hash": "c37d9c3afcdf3a2553b18917084fbec6",
+    "mtime": 1795449617.6047106,
+    "seen": 1795468568.2609847,
+    "ast_hash": "208b8427b59b7a02d793c265dd6de994",
     "semantic_hash": ""
   },
   "src/main/resources/assets/minecraft/items/copper_sword.json": {
@@ -8876,18 +8868,16 @@
     "ast_empty": true
   },
   "src/main/resources/assets/zenith/emotes/backflip.json": {
-    "mtime": 1794944318.0632458,
-    "seen": 1795338589.2620385,
-    "ast_hash": "af7cde886c001fff2819bda26b06e52a",
-    "semantic_hash": "af7cde886c001fff2819bda26b06e52a",
-    "ast_empty": true
+    "mtime": 1795376372.0784843,
+    "seen": 1795468568.2612667,
+    "ast_hash": "dd4847ec35a1a131f52ea7d12db1b978",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/clap.json": {
-    "mtime": 1794944318.0653727,
-    "seen": 1795338589.2620432,
-    "ast_hash": "ca73cd9eeb737f6f938882afec157ecd",
-    "semantic_hash": "ca73cd9eeb737f6f938882afec157ecd",
-    "ast_empty": true
+    "mtime": 1795376372.0795693,
+    "seen": 1795468568.2612689,
+    "ast_hash": "0e0838d309de78b5c0729044a9276f80",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/club_penguin_dance.json": {
     "mtime": 1794944318.0685332,
@@ -8897,991 +8887,850 @@
     "ast_empty": true
   },
   "src/main/resources/assets/zenith/emotes/crying.json": {
-    "mtime": 1794944318.0707097,
-    "seen": 1795338589.262052,
-    "ast_hash": "c4a25adafae986fbe3667eca40667d95",
-    "semantic_hash": "c4a25adafae986fbe3667eca40667d95",
-    "ast_empty": true
+    "mtime": 1795376372.0806415,
+    "seen": 1795468568.261273,
+    "ast_hash": "9609571103b5dc634b1fe51c8bf44d76",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/here.json": {
-    "mtime": 1794944318.0733433,
-    "seen": 1795338589.262056,
-    "ast_hash": "67b3b07eadcb7ea3df09b038a57009dd",
-    "semantic_hash": "67b3b07eadcb7ea3df09b038a57009dd",
-    "ast_empty": true
+    "mtime": 1795376372.0845227,
+    "seen": 1795468568.2612748,
+    "ast_hash": "c8a0f50bfc80f5886facd9d7de688910",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/kazotsky_kick.json": {
-    "mtime": 1794944318.0754738,
-    "seen": 1795338589.2620604,
-    "ast_hash": "a8609e913937d61748395c231e5c6715",
-    "semantic_hash": "a8609e913937d61748395c231e5c6715",
-    "ast_empty": true
+    "mtime": 1795376372.0864367,
+    "seen": 1795468568.261277,
+    "ast_hash": "c8386978717d076b7d830e03a444b324",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/palm.json": {
-    "mtime": 1794944318.0784993,
-    "seen": 1795338589.2620654,
-    "ast_hash": "e7f1584b031b049aa67e6069e84c21b1",
-    "semantic_hash": "e7f1584b031b049aa67e6069e84c21b1",
-    "ast_empty": true
+    "mtime": 1795376372.0880215,
+    "seen": 1795468568.2612789,
+    "ast_hash": "99a950fe72054ea7845dfe2fe83395cb",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/point.json": {
-    "mtime": 1794944318.0806034,
-    "seen": 1795338589.2620704,
-    "ast_hash": "434fe6c1d5b87f7d44fda3b5c01a1578",
-    "semantic_hash": "434fe6c1d5b87f7d44fda3b5c01a1578",
-    "ast_empty": true
+    "mtime": 1795376372.0891159,
+    "seen": 1795468568.261281,
+    "ast_hash": "8fb3938364caf6be6325cefab1eaac18",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/roblox_potion_dance.json": {
-    "mtime": 1794944318.0842044,
-    "seen": 1795338589.2620754,
-    "ast_hash": "3311a62a5860af1a7c859252652e1a47",
-    "semantic_hash": "3311a62a5860af1a7c859252652e1a47",
-    "ast_empty": true
+    "mtime": 1795376372.090713,
+    "seen": 1795468568.261283,
+    "ast_hash": "4ade6ffc6a4e0de19d6dd341864fb995",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/air_kiss.json": {
-    "mtime": 1794944318.0872338,
-    "seen": 1795338589.2620807,
-    "ast_hash": "175ca6a12d8dc5e42802898194b59d8c",
-    "semantic_hash": "175ca6a12d8dc5e42802898194b59d8c",
-    "ast_empty": true
+    "mtime": 1795376372.0936084,
+    "seen": 1795468568.261285,
+    "ast_hash": "41c51d6d4d63b6a355d8f8ccf2b1a721",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/bandage_hand.json": {
-    "mtime": 1794944318.092184,
-    "seen": 1795338589.2620857,
-    "ast_hash": "a7c1af61746e3ffebc0ada634a376c77",
-    "semantic_hash": "a7c1af61746e3ffebc0ada634a376c77",
-    "ast_empty": true
+    "mtime": 1795376372.096384,
+    "seen": 1795468568.261287,
+    "ast_hash": "ce88d67b9e4dedc4554beffc85b12016",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/be_ashamed.json": {
-    "mtime": 1794944318.0949373,
-    "seen": 1795338589.262183,
-    "ast_hash": "33bd800f764fb02a7aff63ca48bb353d",
-    "semantic_hash": "33bd800f764fb02a7aff63ca48bb353d",
-    "ast_empty": true
+    "mtime": 1795376372.0983868,
+    "seen": 1795468568.2612891,
+    "ast_hash": "8be6f976a0a2ae623fdc00ada96c394b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/consider_the_subject.json": {
-    "mtime": 1794944318.0970924,
-    "seen": 1795338589.262189,
-    "ast_hash": "8c6334784ffbce3c9d23a6f1c7b9e77a",
-    "semantic_hash": "8c6334784ffbce3c9d23a6f1c7b9e77a",
-    "ast_empty": true
+    "mtime": 1795376372.099913,
+    "seen": 1795468568.2612913,
+    "ast_hash": "9798809d060c8e33417a6de5fe499043",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/cool_drink_water.json": {
-    "mtime": 1794944318.1008823,
-    "seen": 1795338589.262194,
-    "ast_hash": "00888606b40315ad58a85a27b3710412",
-    "semantic_hash": "00888606b40315ad58a85a27b3710412",
-    "ast_empty": true
+    "mtime": 1795376372.1020439,
+    "seen": 1795468568.2612934,
+    "ast_hash": "86f411478bb4238e54bb72fe9aecb159",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/crawl.json": {
-    "mtime": 1794944318.1029978,
-    "seen": 1795338589.2621984,
-    "ast_hash": "4285b5a9f570a9f8ad6fc70cc3501235",
-    "semantic_hash": "4285b5a9f570a9f8ad6fc70cc3501235",
-    "ast_empty": true
+    "mtime": 1795376372.10315,
+    "seen": 1795468568.2612953,
+    "ast_hash": "337cbddcb395db4bd8cb74308c249d6a",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/cross_out_the_throat.json": {
-    "mtime": 1794944318.106185,
-    "seen": 1795338589.2622027,
-    "ast_hash": "ef7772df08b78ac86ddcff752ffb7921",
-    "semantic_hash": "ef7772df08b78ac86ddcff752ffb7921",
-    "ast_empty": true
+    "mtime": 1795376372.105427,
+    "seen": 1795468568.2612982,
+    "ast_hash": "e5bb1313feeee88581be8e7f20bd4c11",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/crouch.json": {
-    "mtime": 1794944318.1094465,
-    "seen": 1795338589.2622073,
-    "ast_hash": "683516273aca894f71d49d3e6b56db8d",
-    "semantic_hash": "683516273aca894f71d49d3e6b56db8d",
-    "ast_empty": true
+    "mtime": 1795376372.107773,
+    "seen": 1795468568.2613,
+    "ast_hash": "524e2f58e9c5d9c4b13f4de9f0174c9b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/dab.json": {
-    "mtime": 1794944318.112187,
-    "seen": 1795338589.2622125,
-    "ast_hash": "135a5ca1a35a151b0e414d1c78a53471",
-    "semantic_hash": "135a5ca1a35a151b0e414d1c78a53471",
-    "ast_empty": true
+    "mtime": 1795376372.1091056,
+    "seen": 1795468568.261302,
+    "ast_hash": "efeb72703454f5b97f6384a7d218ed69",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/dance.json": {
-    "mtime": 1794944318.1174276,
-    "seen": 1795338589.262217,
-    "ast_hash": "7a6aab5ed48440693da74a5bf5bdb81f",
-    "semantic_hash": "7a6aab5ed48440693da74a5bf5bdb81f",
-    "ast_empty": true
+    "mtime": 1795376372.11265,
+    "seen": 1795468568.261304,
+    "ast_hash": "114d90894f69c856889ac9c3dc617738",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/dance1.json": {
-    "mtime": 1794944318.1206203,
-    "seen": 1795338589.2622213,
-    "ast_hash": "c0981b18f01c02964f7876a4d8bccf1a",
-    "semantic_hash": "c0981b18f01c02964f7876a4d8bccf1a",
-    "ast_empty": true
+    "mtime": 1795376372.116164,
+    "seen": 1795468568.2613063,
+    "ast_hash": "7bea44890a84b1819a6a4fcd2c23df9e",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/dance2.json": {
-    "mtime": 1794944318.1232722,
-    "seen": 1795338589.2622259,
-    "ast_hash": "ea9ae00e86edae3a2fd43583b4ff9805",
-    "semantic_hash": "ea9ae00e86edae3a2fd43583b4ff9805",
-    "ast_empty": true
+    "mtime": 1795376372.117769,
+    "seen": 1795468568.2613084,
+    "ast_hash": "03b9f91ffe3271eb9ee0302ec43aca9c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/die.json": {
-    "mtime": 1794944318.1253805,
-    "seen": 1795338589.2622306,
-    "ast_hash": "09bbf8b4870346fa6165875cfa54d9a5",
-    "semantic_hash": "09bbf8b4870346fa6165875cfa54d9a5",
-    "ast_empty": true
+    "mtime": 1795376372.1197786,
+    "seen": 1795468568.2613108,
+    "ast_hash": "7d88b6ec384149414d2cd3bba011f74b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/drink_some_water.json": {
-    "mtime": 1794944318.1284778,
-    "seen": 1795338589.262235,
-    "ast_hash": "ed7723f7dc7b68681031dc83bdc27ee4",
-    "semantic_hash": "ed7723f7dc7b68681031dc83bdc27ee4",
-    "ast_empty": true
+    "mtime": 1795376372.1217961,
+    "seen": 1795468568.2613127,
+    "ast_hash": "7907ed2b757e386d09db595f67dd8894",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/facepalm.json": {
-    "mtime": 1794944318.1306155,
-    "seen": 1795338589.262239,
-    "ast_hash": "55a652dfb2f994c60a2110abaf37a69a",
-    "semantic_hash": "55a652dfb2f994c60a2110abaf37a69a",
-    "ast_empty": true
+    "mtime": 1795376372.1237967,
+    "seen": 1795468568.2613146,
+    "ast_hash": "3ff0ef0db5801a969880e0f70d3b3be0",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/fall_drunk.json": {
-    "mtime": 1794944318.1333773,
-    "seen": 1795338589.2622437,
-    "ast_hash": "e7a251ccacca5893dd1a3fb0fc774705",
-    "semantic_hash": "e7a251ccacca5893dd1a3fb0fc774705",
-    "ast_empty": true
+    "mtime": 1795376372.1267922,
+    "seen": 1795468568.2613168,
+    "ast_hash": "87ebe2320806dd33b2d3bd5af742927f",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/fear.json": {
-    "mtime": 1794944318.136548,
-    "seen": 1795338589.2622483,
-    "ast_hash": "02cb1a5af179e69b24a8ddcbe193a52f",
-    "semantic_hash": "02cb1a5af179e69b24a8ddcbe193a52f",
-    "ast_empty": true
+    "mtime": 1795376372.1287942,
+    "seen": 1795468568.261319,
+    "ast_hash": "b96b068b7ad353bd6187d22e26a2b1a1",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/fighting_pose.json": {
-    "mtime": 1794944318.1403544,
-    "seen": 1795338589.262253,
-    "ast_hash": "f6ffebe5a666ff6527546b1cde0f20e8",
-    "semantic_hash": "f6ffebe5a666ff6527546b1cde0f20e8",
-    "ast_empty": true
+    "mtime": 1795376372.1333156,
+    "seen": 1795468568.2613215,
+    "ast_hash": "5a02234a68b2131f0c4712767c29add8",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/fighting_pose_with_a_bow.json": {
-    "mtime": 1794944318.1440563,
-    "seen": 1795338589.2622576,
-    "ast_hash": "b5222f178d98debaaac07351b87901fc",
-    "semantic_hash": "b5222f178d98debaaac07351b87901fc",
-    "ast_empty": true
+    "mtime": 1795376372.1367567,
+    "seen": 1795468568.2613237,
+    "ast_hash": "3df3d2ac452fdd02e9512dcfd6e137e4",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/fighting_pose_with_shild.json": {
-    "mtime": 1794944318.147327,
-    "seen": 1795338589.2622628,
-    "ast_hash": "99b2ad6c82c81f677f02d8d6f6fa758b",
-    "semantic_hash": "99b2ad6c82c81f677f02d8d6f6fa758b",
-    "ast_empty": true
+    "mtime": 1795376372.139024,
+    "seen": 1795468568.2613258,
+    "ast_hash": "922923d5dd0bb734277ddce57270667d",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/fighting_stance_with_swords.json": {
-    "mtime": 1794944318.1512444,
-    "seen": 1795338589.2622662,
-    "ast_hash": "9406082d925f72c247ae1a1ef6695290",
-    "semantic_hash": "9406082d925f72c247ae1a1ef6695290",
-    "ast_empty": true
+    "mtime": 1795376372.142205,
+    "seen": 1795468568.2613285,
+    "ast_hash": "84d5183bcee2cabeb2a183ae9fdb2ecb",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/finishing.json": {
-    "mtime": 1794944318.1566737,
-    "seen": 1795338589.2622695,
-    "ast_hash": "904123c8be52fb3bf400ff02dd81025f",
-    "semantic_hash": "904123c8be52fb3bf400ff02dd81025f",
-    "ast_empty": true
+    "mtime": 1795376372.1462123,
+    "seen": 1795468568.2613306,
+    "ast_hash": "31594cc4cb423c3a95b9c6efa28c4608",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/floss.json": {
-    "mtime": 1794944318.1599119,
-    "seen": 1795338589.2622728,
-    "ast_hash": "6bf341882d26342146d9fd8ebf7864ca",
-    "semantic_hash": "6bf341882d26342146d9fd8ebf7864ca",
-    "ast_empty": true
+    "mtime": 1795376372.1487203,
+    "seen": 1795468568.261333,
+    "ast_hash": "480705ace488a7e1266dd34bb91f1a2c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/foot_tapping.json": {
-    "mtime": 1794944318.1636002,
-    "seen": 1795338589.2622764,
-    "ast_hash": "d6ae6f0db8250f9cae71e96d4fd294d2",
-    "semantic_hash": "d6ae6f0db8250f9cae71e96d4fd294d2",
-    "ast_empty": true
+    "mtime": 1795376372.150737,
+    "seen": 1795468568.261335,
+    "ast_hash": "84dea6a069ff6e6cd3cb78d58c239b60",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/forge.json": {
-    "mtime": 1794944318.1657426,
-    "seen": 1795338589.2622802,
-    "ast_hash": "01573dc0edf0e19077e88befb9633676",
-    "semantic_hash": "01573dc0edf0e19077e88befb9633676",
-    "ast_empty": true
+    "mtime": 1795376372.155753,
+    "seen": 1795468568.261337,
+    "ast_hash": "acfeb9881108570cbcef2176385df5a1",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/gait1.json": {
-    "mtime": 1794944318.1699774,
-    "seen": 1795338589.2622836,
-    "ast_hash": "035a821ac6112bda8c3801231e7859dc",
-    "semantic_hash": "035a821ac6112bda8c3801231e7859dc",
-    "ast_empty": true
+    "mtime": 1795376372.162742,
+    "seen": 1795468568.2613394,
+    "ast_hash": "5c64c97f791f489a602d398c1249b32f",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/gait2.json": {
-    "mtime": 1794944318.1742828,
-    "seen": 1795338589.2622867,
-    "ast_hash": "c0fc371a15dde73a42203b1861b21b50",
-    "semantic_hash": "c0fc371a15dde73a42203b1861b21b50",
-    "ast_empty": true
+    "mtime": 1795376372.1677494,
+    "seen": 1795468568.2613413,
+    "ast_hash": "7dc6b0760148922236af9d385feafe0d",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/gait3.json": {
-    "mtime": 1794944318.1785128,
-    "seen": 1795338589.2622907,
-    "ast_hash": "95f054b240684ec69af4f2d8eb7050da",
-    "semantic_hash": "95f054b240684ec69af4f2d8eb7050da",
-    "ast_empty": true
+    "mtime": 1795376372.172769,
+    "seen": 1795468568.261344,
+    "ast_hash": "0837a8a0a43d523e5fe5263b320ea884",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/gait4.json": {
-    "mtime": 1794944318.181678,
-    "seen": 1795338589.2622952,
-    "ast_hash": "d358f72beeb473ee44c7c8d147459024",
-    "semantic_hash": "d358f72beeb473ee44c7c8d147459024",
-    "ast_empty": true
+    "mtime": 1795376372.1767757,
+    "seen": 1795468568.2613459,
+    "ast_hash": "cdddadbf3f29345ed01baa8fb34cd427",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/gait5.json": {
-    "mtime": 1794944318.1843278,
-    "seen": 1795338589.2623003,
-    "ast_hash": "1275b2cf854eb49f5d40859f5217d32d",
-    "semantic_hash": "1275b2cf854eb49f5d40859f5217d32d",
-    "ast_empty": true
+    "mtime": 1795376372.1797743,
+    "seen": 1795468568.2613478,
+    "ast_hash": "0e028cb4a5edc632eb2e0c77689af118",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/get_on_one_knee.json": {
-    "mtime": 1794944318.187506,
-    "seen": 1795338589.262305,
-    "ast_hash": "86e4657ea1d77e09238e5c35c5254824",
-    "semantic_hash": "86e4657ea1d77e09238e5c35c5254824",
-    "ast_empty": true
+    "mtime": 1795376372.1847966,
+    "seen": 1795468568.26135,
+    "ast_hash": "2d4df249214525dc769508edfe6c32c1",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/give_it_here.json": {
-    "mtime": 1794944318.1924405,
-    "seen": 1795338589.262309,
-    "ast_hash": "0029be60469a52246319d77bd8d56cb3",
-    "semantic_hash": "0029be60469a52246319d77bd8d56cb3",
-    "ast_empty": true
+    "mtime": 1795376372.188796,
+    "seen": 1795468568.2613518,
+    "ast_hash": "e2fe6695376f8be7dcfc92eb14e9594b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/gopnik.json": {
-    "mtime": 1794944318.1979253,
-    "seen": 1795338589.262313,
-    "ast_hash": "c1f82d7abfc8b2939de8a8cfa0883dd6",
-    "semantic_hash": "c1f82d7abfc8b2939de8a8cfa0883dd6",
-    "ast_empty": true
+    "mtime": 1795376372.194067,
+    "seen": 1795468568.2613542,
+    "ast_hash": "a62d74faff2ecab99a44170fd9132223",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hand_on_heart.json": {
-    "mtime": 1794944318.2000842,
-    "seen": 1795338589.262317,
-    "ast_hash": "8520686f63e26c68fad412f13fb1d8b6",
-    "semantic_hash": "8520686f63e26c68fad412f13fb1d8b6",
-    "ast_empty": true
+    "mtime": 1795376372.1957939,
+    "seen": 1795468568.261356,
+    "ast_hash": "e92576f0a58f8a9f815b2e9316d3953e",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hands_behind.json": {
-    "mtime": 1794944318.202192,
-    "seen": 1795338589.262322,
-    "ast_hash": "5d1bbe05754d623bdafbafa4bdac7fc4",
-    "semantic_hash": "5d1bbe05754d623bdafbafa4bdac7fc4",
-    "ast_empty": true
+    "mtime": 1795376372.1969926,
+    "seen": 1795468568.261358,
+    "ast_hash": "18d9b856f6758b3cc0c4a25e6b927bf8",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hands_on_the_belt.json": {
-    "mtime": 1794944318.2037964,
-    "seen": 1795338589.2623267,
-    "ast_hash": "57824048e491985ada225b5f0ae4cae3",
-    "semantic_hash": "57824048e491985ada225b5f0ae4cae3",
-    "ast_empty": true
+    "mtime": 1795376372.198611,
+    "seen": 1795468568.26136,
+    "ast_hash": "f5db6cfaf95fa1ed6e0bb080d64427fd",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hands_up.json": {
-    "mtime": 1794944318.2059386,
-    "seen": 1795338589.2623315,
-    "ast_hash": "4880effa1e66daf048093b2b22545456",
-    "semantic_hash": "4880effa1e66daf048093b2b22545456",
-    "ast_empty": true
+    "mtime": 1795376372.199597,
+    "seen": 1795468568.2613618,
+    "ast_hash": "aeb865102e3dda83b7e0840664b5eed0",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hello.json": {
-    "mtime": 1794944318.208696,
-    "seen": 1795338589.2623355,
-    "ast_hash": "371869c80fece4e51d074ec26ac8ddc8",
-    "semantic_hash": "371869c80fece4e51d074ec26ac8ddc8",
-    "ast_empty": true
+    "mtime": 1795376372.2025962,
+    "seen": 1795468568.2613637,
+    "ast_hash": "5311fedf0b87b043d8c049b7f50c8121",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hold.json": {
-    "mtime": 1794944318.211256,
-    "seen": 1795338589.2623403,
-    "ast_hash": "4435300cfb786f596daaa460c8d8bca7",
-    "semantic_hash": "4435300cfb786f596daaa460c8d8bca7",
-    "ast_empty": true
+    "mtime": 1795376372.204604,
+    "seen": 1795468568.2613657,
+    "ast_hash": "75e845ff8a44f8c81e639701880f069c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hold_the_microphone.json": {
-    "mtime": 1794944318.2128623,
-    "seen": 1795338589.2623446,
-    "ast_hash": "47f5d3b8d00a082abe793795a4be83f6",
-    "semantic_hash": "47f5d3b8d00a082abe793795a4be83f6",
-    "ast_empty": true
+    "mtime": 1795376372.206877,
+    "seen": 1795468568.261368,
+    "ast_hash": "0dbdd4252e6b3151fb3e6125e93a24c7",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hold_the_microphone1.json": {
-    "mtime": 1794944318.2150056,
-    "seen": 1795338589.2623494,
-    "ast_hash": "f8b3d352100cae6537844019eeb95082",
-    "semantic_hash": "f8b3d352100cae6537844019eeb95082",
-    "ast_empty": true
+    "mtime": 1795376372.2080054,
+    "seen": 1795468568.2613707,
+    "ast_hash": "51e56c93a106946de7a942d82d7ea10a",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/holding_hands.json": {
-    "mtime": 1794944318.2177567,
-    "seen": 1795338589.2623537,
-    "ast_hash": "1b0e1bebb2dc639c39b2df1ec25eb851",
-    "semantic_hash": "1b0e1bebb2dc639c39b2df1ec25eb851",
-    "ast_empty": true
+    "mtime": 1795376372.2086763,
+    "seen": 1795468568.2613726,
+    "ast_hash": "e3191535dbec130c5cc10bcf859e9005",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/holding_hands1.json": {
-    "mtime": 1794944318.2194383,
-    "seen": 1795338589.262358,
-    "ast_hash": "6f6c15afeb6873d3726c85284eda66e1",
-    "semantic_hash": "6f6c15afeb6873d3726c85284eda66e1",
-    "ast_empty": true
+    "mtime": 1795376372.2113154,
+    "seen": 1795468568.2613747,
+    "ast_hash": "de8df4c7d877a3ac4d70935f55710d05",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hugs.json": {
-    "mtime": 1794944318.2210329,
-    "seen": 1795338589.2623625,
-    "ast_hash": "c0661b29aa064ca8b2ba6b1502c75b00",
-    "semantic_hash": "c0661b29aa064ca8b2ba6b1502c75b00",
-    "ast_empty": true
+    "mtime": 1795376372.2136967,
+    "seen": 1795468568.2613773,
+    "ast_hash": "f0e520e49200943ce76e98092898053b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/hype.json": {
-    "mtime": 1794944318.2253344,
-    "seen": 1795338589.262367,
-    "ast_hash": "fcefbc1e3fc4e7e2fa384b989e439fd4",
-    "semantic_hash": "fcefbc1e3fc4e7e2fa384b989e439fd4",
-    "ast_empty": true
+    "mtime": 1795376372.2180238,
+    "seen": 1795468568.2613792,
+    "ast_hash": "4b27d09231c7ad2e66044d8f199c5aa1",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/i_lean_against_the_wall_to_smoke.json": {
-    "mtime": 1794944318.2274518,
-    "seen": 1795338589.2623713,
-    "ast_hash": "79bba415a1f9283157418ee6eb216547",
-    "semantic_hash": "79bba415a1f9283157418ee6eb216547",
-    "ast_empty": true
+    "mtime": 1795376372.2207344,
+    "seen": 1795468568.2613814,
+    "ast_hash": "57d4731c330d07cd97d49aa867c6b428",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/jump_on_the_spot.json": {
-    "mtime": 1794944318.2311907,
-    "seen": 1795338589.2623763,
-    "ast_hash": "d7147e5a513ed4cdad8ae1fd6dab217a",
-    "semantic_hash": "d7147e5a513ed4cdad8ae1fd6dab217a",
-    "ast_empty": true
+    "mtime": 1795376372.2228477,
+    "seen": 1795468568.2613835,
+    "ast_hash": "e80c23a74a8d0a414a41d75fc40694e9",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/jump_to_the_floor.json": {
-    "mtime": 1794944318.2337587,
-    "seen": 1795338589.2623801,
-    "ast_hash": "dbf1868e6833046d751a3f65c8093be5",
-    "semantic_hash": "dbf1868e6833046d751a3f65c8093be5",
-    "ast_empty": true
+    "mtime": 1795376372.2238488,
+    "seen": 1795468568.2613854,
+    "ast_hash": "8a27b096db5cb8263d06849e81c97531",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/kneel_down.json": {
-    "mtime": 1794944318.2362585,
-    "seen": 1795338589.2623844,
-    "ast_hash": "4a8f36223d2dd0c9279f18fcd3e6f5f7",
-    "semantic_hash": "4a8f36223d2dd0c9279f18fcd3e6f5f7",
-    "ast_empty": true
+    "mtime": 1795376372.225849,
+    "seen": 1795468568.2613876,
+    "ast_hash": "ad3af280b04c8ab01e28dce9cc3d1030",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/kneel_down_with_your_hands_back.json": {
-    "mtime": 1794944318.238407,
-    "seen": 1795338589.2623887,
-    "ast_hash": "d5ef7157633eea142f4467d148c41e07",
-    "semantic_hash": "d5ef7157633eea142f4467d148c41e07",
-    "ast_empty": true
+    "mtime": 1795376372.2279277,
+    "seen": 1795468568.2613895,
+    "ast_hash": "1d236426751ab22db8ce476f836d061b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/laugh.json": {
-    "mtime": 1794944318.2406712,
-    "seen": 1795338589.2623937,
-    "ast_hash": "550952591409068598ccbb6a819628ff",
-    "semantic_hash": "550952591409068598ccbb6a819628ff",
-    "ast_empty": true
+    "mtime": 1795376372.228937,
+    "seen": 1795468568.2613916,
+    "ast_hash": "4cd926f84dfedb3635d6a4ade40c87e2",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lay.json": {
-    "mtime": 1794944318.242807,
-    "seen": 1795338589.2623982,
-    "ast_hash": "df241118dec069ffa014057e0bbdae5d",
-    "semantic_hash": "df241118dec069ffa014057e0bbdae5d",
-    "ast_empty": true
+    "mtime": 1795376372.2299452,
+    "seen": 1795468568.2613935,
+    "ast_hash": "7fe9f90555e699bb7662788e73427a15",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lean_back_on_the_block.json": {
-    "mtime": 1794944318.2449172,
-    "seen": 1795338589.2624028,
-    "ast_hash": "fa9aa60dea088ac83dbd4310a564b987",
-    "semantic_hash": "fa9aa60dea088ac83dbd4310a564b987",
-    "ast_empty": true
+    "mtime": 1795376372.231448,
+    "seen": 1795468568.2613966,
+    "ast_hash": "69e0bf66f8460844786129f135538308",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lean_with_a_straight_hand_against_the_wall.json": {
-    "mtime": 1794944318.2464955,
-    "seen": 1795338589.2624075,
-    "ast_hash": "2d67118fc8741adaa397483982f3dfc0",
-    "semantic_hash": "2d67118fc8741adaa397483982f3dfc0",
-    "ast_empty": true
+    "mtime": 1795376372.2324538,
+    "seen": 1795468568.2614014,
+    "ast_hash": "2b726bad010b7371dfefa10f011a9827",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lean_with_a_straight_hand_against_the_wall1.json": {
-    "mtime": 1794944318.2485847,
-    "seen": 1795338589.2624128,
-    "ast_hash": "071cc11ae79fec8f9f2c31b4d71a92de",
-    "semantic_hash": "071cc11ae79fec8f9f2c31b4d71a92de",
-    "ast_empty": true
+    "mtime": 1795376372.2334552,
+    "seen": 1795468568.2614052,
+    "ast_hash": "9215ce397ecdbab5f1b7aa3d6b07876a",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lean_your_elbow_on_the_wall.json": {
-    "mtime": 1794944318.2501826,
-    "seen": 1795338589.2624173,
-    "ast_hash": "ee164d12e3e30a20c2b46f3e4f827d0f",
-    "semantic_hash": "ee164d12e3e30a20c2b46f3e4f827d0f",
-    "ast_empty": true
+    "mtime": 1795376372.2354531,
+    "seen": 1795468568.2614095,
+    "ast_hash": "152f50fa2487bdbab46d7c5d20e83c6a",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lean_your_elbow_on_the_wall1.json": {
-    "mtime": 1794944318.2528417,
-    "seen": 1795338589.2624218,
-    "ast_hash": "9614f6c5731553100dbc98e005d39669",
-    "semantic_hash": "9614f6c5731553100dbc98e005d39669",
-    "ast_empty": true
+    "mtime": 1795376372.2364538,
+    "seen": 1795468568.261413,
+    "ast_hash": "f8b8a6bad551d8e323cedb7273b4bc99",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lean_your_hand_on_the_block.json": {
-    "mtime": 1794944318.2551496,
-    "seen": 1795338589.262426,
-    "ast_hash": "85ca2bd8d6c662f5e1cd60d0be42ea14",
-    "semantic_hash": "85ca2bd8d6c662f5e1cd60d0be42ea14",
-    "ast_empty": true
+    "mtime": 1795376372.2384553,
+    "seen": 1795468568.2614172,
+    "ast_hash": "a439d45b431a88a7b572c0b82be16678",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lean_your_hand_on_the_block1.json": {
-    "mtime": 1794944318.258118,
-    "seen": 1795338589.2624307,
-    "ast_hash": "f2810b8380f88e519d12086fd74e22b8",
-    "semantic_hash": "f2810b8380f88e519d12086fd74e22b8",
-    "ast_empty": true
+    "mtime": 1795376372.2399623,
+    "seen": 1795468568.2614202,
+    "ast_hash": "65beadaa8a65fa262ca7e6ee3ca7f426",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lie_on_your_stomach.json": {
-    "mtime": 1794944318.2603366,
-    "seen": 1795338589.2624354,
-    "ast_hash": "e6fc82da4a12a697a4fc5de02c02050e",
-    "semantic_hash": "e6fc82da4a12a697a4fc5de02c02050e",
-    "ast_empty": true
+    "mtime": 1795376372.2409694,
+    "seen": 1795468568.2614243,
+    "ast_hash": "247e08675de554c8a226dc327f3b7dc4",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/look_through_a_magnifying_glass.json": {
-    "mtime": 1794944318.26359,
-    "seen": 1795338589.2624395,
-    "ast_hash": "747d59df6af4d3a4ce615e3dc3891d51",
-    "semantic_hash": "747d59df6af4d3a4ce615e3dc3891d51",
-    "ast_empty": true
+    "mtime": 1795376372.244534,
+    "seen": 1795468568.2614279,
+    "ast_hash": "6a5dc9dcb1c045e12e62e56e892a94d8",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lublin.json": {
-    "mtime": 1794944318.2657514,
-    "seen": 1795338589.2624438,
-    "ast_hash": "0492ac84727977c069d9c4ab50cd8e4f",
-    "semantic_hash": "0492ac84727977c069d9c4ab50cd8e4f",
-    "ast_empty": true
+    "mtime": 1795376372.2461965,
+    "seen": 1795468568.2614312,
+    "ast_hash": "7b68cee9f28881ee03ee9752f09e4ea8",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lying_sideways1.json": {
-    "mtime": 1794944318.2678792,
-    "seen": 1795338589.2624483,
-    "ast_hash": "7a21acb9dc023fe8a689228eb20998e1",
-    "semantic_hash": "7a21acb9dc023fe8a689228eb20998e1",
-    "ast_empty": true
+    "mtime": 1795376372.2475405,
+    "seen": 1795468568.2614346,
+    "ast_hash": "4c069eccf05e2c154e99e78919ff4848",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lying_sideways2.json": {
-    "mtime": 1794944318.2701225,
-    "seen": 1795338589.2624528,
-    "ast_hash": "5f1f9d1bb452061385da831c9ac468e5",
-    "semantic_hash": "5f1f9d1bb452061385da831c9ac468e5",
-    "ast_empty": true
+    "mtime": 1795376372.2490356,
+    "seen": 1795468568.2614381,
+    "ast_hash": "5db47a48947b7f7cbae2f419976cd369",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/lying_with_your_hands_behind_your_head.json": {
-    "mtime": 1794944318.2717166,
-    "seen": 1795338589.262457,
-    "ast_hash": "311e085bd35de9e7764e14aa79481d54",
-    "semantic_hash": "311e085bd35de9e7764e14aa79481d54",
-    "ast_empty": true
+    "mtime": 1795376372.2501757,
+    "seen": 1795468568.2614417,
+    "ast_hash": "5760ded2136d74a9df1e3a7840556f8e",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/malicious_refusal.json": {
-    "mtime": 1794944318.27388,
-    "seen": 1795338589.262462,
-    "ast_hash": "214e106efa0de5a888fd1d3cfe495ab6",
-    "semantic_hash": "214e106efa0de5a888fd1d3cfe495ab6",
-    "ast_empty": true
+    "mtime": 1795376372.2517872,
+    "seen": 1795468568.261446,
+    "ast_hash": "50dbff03dc8af3bd485aa179ba61dde0",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/masturbate.json": {
-    "mtime": 1794944318.2756503,
-    "seen": 1795338589.262466,
-    "ast_hash": "5b0681c5d6e3bfcce1bd42388d806b92",
-    "semantic_hash": "5b0681c5d6e3bfcce1bd42388d806b92",
-    "ast_empty": true
+    "mtime": 1795376372.2529192,
+    "seen": 1795468568.2614498,
+    "ast_hash": "ecdd7359e3e73b81cc864b482e0d5f22",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose.json": {
-    "mtime": 1794944318.27757,
-    "seen": 1795338589.2624707,
-    "ast_hash": "0686d6488d7058a10fb663830795b384",
-    "semantic_hash": "0686d6488d7058a10fb663830795b384",
-    "ast_empty": true
+    "mtime": 1795376372.253986,
+    "seen": 1795468568.261454,
+    "ast_hash": "6cba95842852b3fb3331b7b4c0f43180",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose1.json": {
-    "mtime": 1794944318.2797914,
-    "seen": 1795338589.2624757,
-    "ast_hash": "979b00b5b7f94f5dc96699eddbd96c7d",
-    "semantic_hash": "979b00b5b7f94f5dc96699eddbd96c7d",
-    "ast_empty": true
+    "mtime": 1795376372.2550783,
+    "seen": 1795468568.2614577,
+    "ast_hash": "484aa40fdcd0109064f3c711d0979d55",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose2.json": {
-    "mtime": 1794944318.2813804,
-    "seen": 1795338589.2624805,
-    "ast_hash": "d9fa201236790da5682d2e62b2026fed",
-    "semantic_hash": "d9fa201236790da5682d2e62b2026fed",
-    "ast_empty": true
+    "mtime": 1795376372.2561474,
+    "seen": 1795468568.261462,
+    "ast_hash": "f76f03814f45052295fb9e5846dc5e82",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose3.json": {
-    "mtime": 1794944318.2835758,
-    "seen": 1795338589.2624855,
-    "ast_hash": "017335a498a001faa8541e66854e7f18",
-    "semantic_hash": "017335a498a001faa8541e66854e7f18",
-    "ast_empty": true
+    "mtime": 1795376372.2573392,
+    "seen": 1795468568.2614653,
+    "ast_hash": "4865b8f8267cb3df466f10db8cd7ebc6",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose4.json": {
-    "mtime": 1794944318.285267,
-    "seen": 1795338589.2624893,
-    "ast_hash": "52d70f2c4c86f4a23c0a1d94ceafd78d",
-    "semantic_hash": "52d70f2c4c86f4a23c0a1d94ceafd78d",
-    "ast_empty": true
+    "mtime": 1795376372.258923,
+    "seen": 1795468568.2614694,
+    "ast_hash": "528f4e21d439a145c9b98d27a088ee08",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose5.json": {
-    "mtime": 1794944318.2868695,
-    "seen": 1795338589.262493,
-    "ast_hash": "075a1e03795673159800fb96f76f969b",
-    "semantic_hash": "075a1e03795673159800fb96f76f969b",
-    "ast_empty": true
+    "mtime": 1795376372.2600784,
+    "seen": 1795468568.261474,
+    "ast_hash": "5f79e070da16436d918690d7fc1581a7",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose6.json": {
-    "mtime": 1794944318.2890046,
-    "seen": 1795338589.2624967,
-    "ast_hash": "ed3db174b4394a12f888993409ce7e0f",
-    "semantic_hash": "ed3db174b4394a12f888993409ce7e0f",
-    "ast_empty": true
+    "mtime": 1795376372.2605984,
+    "seen": 1795468568.261478,
+    "ast_hash": "9022b3006f6db7a9abeb0ca21807cc13",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose7.json": {
-    "mtime": 1794944318.291159,
-    "seen": 1795338589.2625003,
-    "ast_hash": "e54cabcdc6fa6d1bd429bda4b59b10b5",
-    "semantic_hash": "e54cabcdc6fa6d1bd429bda4b59b10b5",
-    "ast_empty": true
+    "mtime": 1795376372.2616072,
+    "seen": 1795468568.2614818,
+    "ast_hash": "5f6f14045db09058f77f937f8a173b51",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/modelpose8.json": {
-    "mtime": 1794944318.292734,
-    "seen": 1795338589.2625053,
-    "ast_hash": "5f1b29f2077e3a29b871092949e9afbf",
-    "semantic_hash": "5f1b29f2077e3a29b871092949e9afbf",
-    "ast_empty": true
+    "mtime": 1795376372.2636118,
+    "seen": 1795468568.261485,
+    "ast_hash": "97d86852ab25b74230ed8504683b8617",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/move_your_ass.json": {
-    "mtime": 1794944318.2953942,
-    "seen": 1795338589.2625093,
-    "ast_hash": "03ac8b0c70cd5b5b875fb19b8244c75b",
-    "semantic_hash": "03ac8b0c70cd5b5b875fb19b8244c75b",
-    "ast_empty": true
+    "mtime": 1795376372.2656128,
+    "seen": 1795468568.261489,
+    "ast_hash": "61bb928dff2151f29dc41a063e18c292",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/no.json": {
-    "mtime": 1794944318.2975254,
-    "seen": 1795338589.2625134,
-    "ast_hash": "b63a4631f26587b7d385441d0ba9d0b8",
-    "semantic_hash": "b63a4631f26587b7d385441d0ba9d0b8",
-    "ast_empty": true
+    "mtime": 1795376372.26704,
+    "seen": 1795468568.2614925,
+    "ast_hash": "2fdabd111e37a8ef1e183afe518d1a70",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/outrage.json": {
-    "mtime": 1794944318.3020208,
-    "seen": 1795338589.2625175,
-    "ast_hash": "edbd4b05796af0b600268667b66b98df",
-    "semantic_hash": "edbd4b05796af0b600268667b66b98df",
-    "ast_empty": true
+    "mtime": 1795376372.2700593,
+    "seen": 1795468568.261496,
+    "ast_hash": "9a44cea436ac990a1851049bd81a5a02",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/pinched_back.json": {
-    "mtime": 1794944318.3050728,
-    "seen": 1795338589.2625217,
-    "ast_hash": "3e8639aaf7a10bfb715c7315350a7595",
-    "semantic_hash": "3e8639aaf7a10bfb715c7315350a7595",
-    "ast_empty": true
+    "mtime": 1795376372.2725756,
+    "seen": 1795468568.2614996,
+    "ast_hash": "e7652da6cc51a2632fb4c3c7e2dbdd3e",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/point_out.json": {
-    "mtime": 1794944318.307211,
-    "seen": 1795338589.262527,
-    "ast_hash": "81686eafedcd5f6dc18d36b5e041992e",
-    "semantic_hash": "81686eafedcd5f6dc18d36b5e041992e",
-    "ast_empty": true
+    "mtime": 1795376372.273571,
+    "seen": 1795468568.261503,
+    "ast_hash": "c708b3dbe9bfbf7d8ee1edb218b5d9c6",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/polite_hello.json": {
-    "mtime": 1794944318.3093324,
-    "seen": 1795338589.2625318,
-    "ast_hash": "796385d7d4f96de761e1d597224abee1",
-    "semantic_hash": "796385d7d4f96de761e1d597224abee1",
-    "ast_empty": true
+    "mtime": 1795376372.2755723,
+    "seen": 1795468568.2615068,
+    "ast_hash": "531074bebb39bbf5b7311f4687bf7d20",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/push_ups.json": {
-    "mtime": 1794944318.3114552,
-    "seen": 1795338589.262537,
-    "ast_hash": "03759e80bf6753b428fca474b54cff1d",
-    "semantic_hash": "03759e80bf6753b428fca474b54cff1d",
-    "ast_empty": true
+    "mtime": 1795376372.2775717,
+    "seen": 1795468568.261511,
+    "ast_hash": "4a9dd804eda83a2b510ef3dd83b54cef",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/rock_paper_scissors.json": {
-    "mtime": 1794944318.3135936,
-    "seen": 1795338589.262541,
-    "ast_hash": "c4d2d8977600dadb4973d849d8e13d58",
-    "semantic_hash": "c4d2d8977600dadb4973d849d8e13d58",
-    "ast_empty": true
+    "mtime": 1795376372.2785716,
+    "seen": 1795468568.2615147,
+    "ast_hash": "73ca08e9c55f8e80ac01e047e8cedf23",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/run.json": {
-    "mtime": 1794944318.3163793,
-    "seen": 1795338589.2625458,
-    "ast_hash": "e3310b111b7b2c9ee65e289d715b5c3f",
-    "semantic_hash": "e3310b111b7b2c9ee65e289d715b5c3f",
-    "ast_empty": true
+    "mtime": 1795376372.2805824,
+    "seen": 1795468568.261519,
+    "ast_hash": "ed5129c78845f20f86bf0dfa73da31f4",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/salute.json": {
-    "mtime": 1794944318.3185146,
-    "seen": 1795338589.2625506,
-    "ast_hash": "9d5bc960f6b7e1ccc39eeb4898b9b5ad",
-    "semantic_hash": "9d5bc960f6b7e1ccc39eeb4898b9b5ad",
-    "ast_empty": true
+    "mtime": 1795376372.2821112,
+    "seen": 1795468568.2615223,
+    "ast_hash": "5614f82ff24a732bd561ad9ee28e232c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/salute1.json": {
-    "mtime": 1794944318.3206475,
-    "seen": 1795338589.2625544,
-    "ast_hash": "2b0ce583481dfd992df621bbbe441124",
-    "semantic_hash": "2b0ce583481dfd992df621bbbe441124",
-    "ast_empty": true
+    "mtime": 1795376372.2845316,
+    "seen": 1795468568.2615259,
+    "ast_hash": "b59c10c146309f2a32ba33ff97b8cb8c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/search.json": {
-    "mtime": 1794944318.3228054,
-    "seen": 1795338589.2625587,
-    "ast_hash": "cdb51624ad4a36702e63ff8194e92093",
-    "semantic_hash": "cdb51624ad4a36702e63ff8194e92093",
-    "ast_empty": true
+    "mtime": 1795376372.2861476,
+    "seen": 1795468568.261529,
+    "ast_hash": "88750fd3a36dbb2643b19a91856a0977",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/selfie.json": {
-    "mtime": 1794944318.3249357,
-    "seen": 1795338589.2625632,
-    "ast_hash": "8764aed37067fe52934888dab3060967",
-    "semantic_hash": "8764aed37067fe52934888dab3060967",
-    "ast_empty": true
+    "mtime": 1795376372.287314,
+    "seen": 1795468568.261533,
+    "ast_hash": "8e686c3a19d3f05e3c8e5f6d3fcbc082",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/send.json": {
-    "mtime": 1794944318.3271093,
-    "seen": 1795338589.262568,
-    "ast_hash": "6faf0746f6960212e67323f21c127485",
-    "semantic_hash": "6faf0746f6960212e67323f21c127485",
-    "ast_empty": true
+    "mtime": 1795376372.2881308,
+    "seen": 1795468568.2615366,
+    "ast_hash": "0465a3cf3ee5cbef048153d594d7f635",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sexact.json": {
-    "mtime": 1794944318.3287134,
-    "seen": 1795338589.2625723,
-    "ast_hash": "6664a78956a7b32088fc8a2d264ceaec",
-    "semantic_hash": "6664a78956a7b32088fc8a2d264ceaec",
-    "ast_empty": true
+    "mtime": 1795376372.2892182,
+    "seen": 1795468568.2615414,
+    "ast_hash": "512c8a9c6dbe7af0a230840a2666e7e1",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sexpass.json": {
-    "mtime": 1794944318.3309233,
-    "seen": 1795338589.262576,
-    "ast_hash": "151a0f930592ef89ce3c29534049ca7f",
-    "semantic_hash": "151a0f930592ef89ce3c29534049ca7f",
-    "ast_empty": true
+    "mtime": 1795376372.2902942,
+    "seen": 1795468568.261545,
+    "ast_hash": "ad42e840b201ecefa45221760f4e26a3",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/shrug_your_shoulders.json": {
-    "mtime": 1794944318.333047,
-    "seen": 1795338589.262581,
-    "ast_hash": "7ccd2eca967d359744572d25692c15b7",
-    "semantic_hash": "7ccd2eca967d359744572d25692c15b7",
-    "ast_empty": true
+    "mtime": 1795376372.29081,
+    "seen": 1795468568.2615497,
+    "ast_hash": "431a5f2e22abe50f5fd787590b05c483",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/shrug_your_shoulders1.json": {
-    "mtime": 1794944318.3356981,
-    "seen": 1795338589.2625859,
-    "ast_hash": "3009ca62a2c113b11aaa3317b9aae168",
-    "semantic_hash": "3009ca62a2c113b11aaa3317b9aae168",
-    "ast_empty": true
+    "mtime": 1795376372.2926028,
+    "seen": 1795468568.2615538,
+    "ast_hash": "5695841fae7be63183c03cfe82cc97f2",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sing_into_the_microphone.json": {
-    "mtime": 1794944318.3394122,
-    "seen": 1795338589.2625902,
-    "ast_hash": "08594d28a633dd9bad9ffafd57633bae",
-    "semantic_hash": "08594d28a633dd9bad9ffafd57633bae",
-    "ast_empty": true
+    "mtime": 1795376372.296909,
+    "seen": 1795468568.261558,
+    "ast_hash": "0e54cac4218bc86139ab3f479737435d",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit.json": {
-    "mtime": 1794944318.341561,
-    "seen": 1795338589.2625947,
-    "ast_hash": "18f2fc9e57d11869832eadd6c395c036",
-    "semantic_hash": "18f2fc9e57d11869832eadd6c395c036",
-    "ast_empty": true
+    "mtime": 1795376372.2980347,
+    "seen": 1795468568.2615619,
+    "ast_hash": "7d35dab1f620e41ce9f3f63a0ab361e4",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit2.json": {
-    "mtime": 1794944318.3436868,
-    "seen": 1795338589.262599,
-    "ast_hash": "df6dc0b63dbf7391c108e6214fdab613",
-    "semantic_hash": "df6dc0b63dbf7391c108e6214fdab613",
-    "ast_empty": true
+    "mtime": 1795376372.2996514,
+    "seen": 1795468568.2615662,
+    "ast_hash": "a5ae8910f4457c2a03da3d9321d88eb9",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit_down_like_a_boss.json": {
-    "mtime": 1794944318.3453257,
-    "seen": 1795338589.2626038,
-    "ast_hash": "d16d705b94f5692e1cb65970912672be",
-    "semantic_hash": "d16d705b94f5692e1cb65970912672be",
-    "ast_empty": true
+    "mtime": 1795376372.3006985,
+    "seen": 1795468568.2615697,
+    "ast_hash": "1e3b1f20a28ce29cddb76db729eb3e76",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit_down_like_a_genius.json": {
-    "mtime": 1794944318.3475552,
-    "seen": 1795338589.2626092,
-    "ast_hash": "72ae989989eeff97894e227a9efcce0f",
-    "semantic_hash": "72ae989989eeff97894e227a9efcce0f",
-    "ast_empty": true
+    "mtime": 1795376372.3017843,
+    "seen": 1795468568.261574,
+    "ast_hash": "529434fd0260063ff74fcb99a8fc80db",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit_elegantly.json": {
-    "mtime": 1794944318.349145,
-    "seen": 1795338589.262614,
-    "ast_hash": "087097645c45f73b96f0508336ff83b9",
-    "semantic_hash": "087097645c45f73b96f0508336ff83b9",
-    "ast_empty": true
+    "mtime": 1795376372.3028398,
+    "seen": 1795468568.2615778,
+    "ast_hash": "e1294d2808904011f37f95c158b752dc",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit_thoughtfully.json": {
-    "mtime": 1794944318.3512473,
-    "seen": 1795338589.262618,
-    "ast_hash": "4ddeafbe91ec58b3ce2007d557f9e406",
-    "semantic_hash": "4ddeafbe91ec58b3ce2007d557f9e406",
-    "ast_empty": true
+    "mtime": 1795376372.3039634,
+    "seen": 1795468568.261581,
+    "ast_hash": "19d145559f490aef6815ee7204150f33",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit_thoughtfully1.json": {
-    "mtime": 1794944318.3533633,
-    "seen": 1795338589.2626224,
-    "ast_hash": "7a5926fa7ead774aa16d18633713b53a",
-    "semantic_hash": "7a5926fa7ead774aa16d18633713b53a",
-    "ast_empty": true
+    "mtime": 1795376372.30504,
+    "seen": 1795468568.261585,
+    "ast_hash": "af579a477881de524dbe77022e92856d",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit_with_your_hands_back.json": {
-    "mtime": 1794944318.3556445,
-    "seen": 1795338589.262627,
-    "ast_hash": "30cd4054cb832c177610478585ea3377",
-    "semantic_hash": "30cd4054cb832c177610478585ea3377",
-    "ast_empty": true
+    "mtime": 1795376372.3061259,
+    "seen": 1795468568.2615893,
+    "ast_hash": "28945b1a36414e44bfa67dad3c820d87",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sit_with_your_hands_on_your_knees.json": {
-    "mtime": 1794944318.35849,
-    "seen": 1795338589.2626317,
-    "ast_hash": "20c9680a5d0b019512d4363ce30bef87",
-    "semantic_hash": "20c9680a5d0b019512d4363ce30bef87",
-    "ast_empty": true
+    "mtime": 1795376372.3071976,
+    "seen": 1795468568.2615929,
+    "ast_hash": "2f4353d2bb752654d41dd935de7d526e",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sneak_around.json": {
-    "mtime": 1794944318.3617835,
-    "seen": 1795338589.262636,
-    "ast_hash": "85c44af92418c6dc6930cbe310ae6502",
-    "semantic_hash": "85c44af92418c6dc6930cbe310ae6502",
-    "ast_empty": true
+    "mtime": 1795376372.3084874,
+    "seen": 1795468568.2615964,
+    "ast_hash": "5f9ec59c31f328401511ff06aab6d6bd",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/sneeze.json": {
-    "mtime": 1794944318.363932,
-    "seen": 1795338589.262641,
-    "ast_hash": "25c530330f0a5f86f38a9ab076bc11e0",
-    "semantic_hash": "25c530330f0a5f86f38a9ab076bc11e0",
-    "ast_empty": true
+    "mtime": 1795376372.3112674,
+    "seen": 1795468568.2616,
+    "ast_hash": "4cb62af93956ae72c98553c4e281520b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/stomach_pain.json": {
-    "mtime": 1794944318.367687,
-    "seen": 1795338589.2626455,
-    "ast_hash": "d1147e1746423aa0cf4a5a6d202e621f",
-    "semantic_hash": "d1147e1746423aa0cf4a5a6d202e621f",
-    "ast_empty": true
+    "mtime": 1795376372.314473,
+    "seen": 1795468568.2616036,
+    "ast_hash": "f238b064343294dd37c1f4aac4555914",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/strange_dance.json": {
-    "mtime": 1794944318.3698227,
-    "seen": 1795338589.26265,
-    "ast_hash": "2f85f85f37a223667a869d979fc2c667",
-    "semantic_hash": "2f85f85f37a223667a869d979fc2c667",
-    "ast_empty": true
+    "mtime": 1795376372.3161235,
+    "seen": 1795468568.2616076,
+    "ast_hash": "1e68038b6e23b755a155e4c83e4b2705",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/strange_to_shoot.json": {
-    "mtime": 1794944318.372481,
-    "seen": 1795338589.2626545,
-    "ast_hash": "08c3cbdbe90c56f1fef6c14a754971be",
-    "semantic_hash": "08c3cbdbe90c56f1fef6c14a754971be",
-    "ast_empty": true
+    "mtime": 1795376372.3171847,
+    "seen": 1795468568.261612,
+    "ast_hash": "7f9fcf7f43cbe838d005e61699771c7b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/successful_pose.json": {
-    "mtime": 1794944318.3746078,
-    "seen": 1795338589.2626593,
-    "ast_hash": "515724683c0314cf08cee627445eb4a2",
-    "semantic_hash": "515724683c0314cf08cee627445eb4a2",
-    "ast_empty": true
+    "mtime": 1795376372.3183944,
+    "seen": 1795468568.261617,
+    "ast_hash": "c911592560df21a11da5475455ad6886",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/swim.json": {
-    "mtime": 1794944318.3778698,
-    "seen": 1795338589.262664,
-    "ast_hash": "1f410f6352c4c5dc58d1624e63d2d879",
-    "semantic_hash": "1f410f6352c4c5dc58d1624e63d2d879",
-    "ast_empty": true
+    "mtime": 1795376372.3202841,
+    "seen": 1795468568.2616203,
+    "ast_hash": "73819915f83c91bb6dcdf5f76108804b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/swing_the_sword.json": {
-    "mtime": 1794944318.380512,
-    "seen": 1795338589.2626681,
-    "ast_hash": "77df4c2e15ef03646cc2b5283c60b634",
-    "semantic_hash": "77df4c2e15ef03646cc2b5283c60b634",
-    "ast_empty": true
+    "mtime": 1795376372.3235066,
+    "seen": 1795468568.2616222,
+    "ast_hash": "6d881b0f8a2f59d8820a6dd0daec6b6c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/t_pose.json": {
-    "mtime": 1794944318.3822012,
-    "seen": 1795338589.262672,
-    "ast_hash": "2ecae8d6af92597f97dcb7351b886708",
-    "semantic_hash": "2ecae8d6af92597f97dcb7351b886708",
-    "ast_empty": true
+    "mtime": 1795376372.324645,
+    "seen": 1795468568.2616243,
+    "ast_hash": "3295d37d6640af1fac5b9a9db6a76f41",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/tadam.json": {
-    "mtime": 1794944318.3849137,
-    "seen": 1795338589.2626767,
-    "ast_hash": "322ddebeeb71d363b1195bf02984013e",
-    "semantic_hash": "322ddebeeb71d363b1195bf02984013e",
-    "ast_empty": true
+    "mtime": 1795376372.325733,
+    "seen": 1795468568.2616272,
+    "ast_hash": "3b4eb63a7d7f32379d10a9822f6affab",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/tadam1.json": {
-    "mtime": 1794944318.386978,
-    "seen": 1795338589.262681,
-    "ast_hash": "051d86eea48ee839af9422ca8d831e92",
-    "semantic_hash": "051d86eea48ee839af9422ca8d831e92",
-    "ast_empty": true
+    "mtime": 1795376372.3269188,
+    "seen": 1795468568.2616293,
+    "ast_hash": "789a321b00a2b6e7fb7b8da8379a7f97",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/talking.json": {
-    "mtime": 1794944318.391499,
-    "seen": 1795338589.2626853,
-    "ast_hash": "c61f35d5968edc953dafd6ef7137a370",
-    "semantic_hash": "c61f35d5968edc953dafd6ef7137a370",
-    "ast_empty": true
+    "mtime": 1795376372.3296702,
+    "seen": 1795468568.2616317,
+    "ast_hash": "401ec406431b08677847f565a0659b13",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/talking1.json": {
-    "mtime": 1794944318.3965054,
-    "seen": 1795338589.2626896,
-    "ast_hash": "07ecd797ef2a3ce33503d0be461e0466",
-    "semantic_hash": "07ecd797ef2a3ce33503d0be461e0466",
-    "ast_empty": true
+    "mtime": 1795376372.3336873,
+    "seen": 1795468568.2616343,
+    "ast_hash": "e332e5eb956f5acfe3585b0c769684b5",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/talking2.json": {
-    "mtime": 1794944318.4005315,
-    "seen": 1795338589.262694,
-    "ast_hash": "bd3869fddbe18bb4df23b73764fec0e9",
-    "semantic_hash": "bd3869fddbe18bb4df23b73764fec0e9",
-    "ast_empty": true
+    "mtime": 1795376372.3371658,
+    "seen": 1795468568.2616363,
+    "ast_hash": "1017f1a8f6fec4d0977026437cf2a5f0",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/talking_at_the_bar.json": {
-    "mtime": 1794944318.4027162,
-    "seen": 1795338589.2626975,
-    "ast_hash": "9a0a1aabdd34730b78abb9d45f5ec254",
-    "semantic_hash": "9a0a1aabdd34730b78abb9d45f5ec254",
-    "ast_empty": true
+    "mtime": 1795376372.3389482,
+    "seen": 1795468568.2616384,
+    "ast_hash": "d79fffe9d09a3c798d9eeec404e78210",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/talking_on_a_phone.json": {
-    "mtime": 1794944318.4070787,
-    "seen": 1795338589.2627022,
-    "ast_hash": "d588ace80bb06fbc745d38df6ac3a704",
-    "semantic_hash": "d588ace80bb06fbc745d38df6ac3a704",
-    "ast_empty": true
+    "mtime": 1795376372.3426995,
+    "seen": 1795468568.2616408,
+    "ast_hash": "19c37bf573d387cabe33d3594fb502a8",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/think.json": {
-    "mtime": 1794944318.4101264,
-    "seen": 1795338589.2627065,
-    "ast_hash": "1bdc7e6f2b95d5d640d5fcd5e5acf9bc",
-    "semantic_hash": "1bdc7e6f2b95d5d640d5fcd5e5acf9bc",
-    "ast_empty": true
+    "mtime": 1795376372.343707,
+    "seen": 1795468568.2616432,
+    "ast_hash": "0b9b7e7ed51fe4ae98b3ed48641eaf3d",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/to_die_by_hitting_the_wall.json": {
-    "mtime": 1794944318.4129264,
-    "seen": 1795338589.2627108,
-    "ast_hash": "636f2efcecc5764f19e8aae0ae18e6fc",
-    "semantic_hash": "636f2efcecc5764f19e8aae0ae18e6fc",
-    "ast_empty": true
+    "mtime": 1795376372.3455663,
+    "seen": 1795468568.2616453,
+    "ast_hash": "279912f4a8dc5f69e15bbc03a28e3b83",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/to_smoke.json": {
-    "mtime": 1794944318.4148612,
-    "seen": 1795338589.2627149,
-    "ast_hash": "80e76cbb7790b36ba3304c6c3d52e0f1",
-    "semantic_hash": "80e76cbb7790b36ba3304c6c3d52e0f1",
-    "ast_empty": true
+    "mtime": 1795376372.3465729,
+    "seen": 1795468568.2616477,
+    "ast_hash": "595758457d725279d62b51843ec8058c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/tumbler.json": {
-    "mtime": 1794944318.4186485,
-    "seen": 1795338589.2627194,
-    "ast_hash": "9d517a23569fee9ca00ab3d55e175f22",
-    "semantic_hash": "9d517a23569fee9ca00ab3d55e175f22",
-    "ast_empty": true
+    "mtime": 1795376372.349083,
+    "seen": 1795468568.26165,
+    "ast_hash": "4dbf7cefd8f43867586123e2f596cbcd",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/tverk.json": {
-    "mtime": 1794944318.421522,
-    "seen": 1795338589.2627242,
-    "ast_hash": "41e4ee1fbc85c450f149291dad036d8b",
-    "semantic_hash": "41e4ee1fbc85c450f149291dad036d8b",
-    "ast_empty": true
+    "mtime": 1795376372.3506098,
+    "seen": 1795468568.2616527,
+    "ast_hash": "9e9a3959ac38671280365515a0b8af8e",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/twine.json": {
-    "mtime": 1794944318.4234452,
-    "seen": 1795338589.2627285,
-    "ast_hash": "7844c60e905ba596d56e68d94d3a1f86",
-    "semantic_hash": "7844c60e905ba596d56e68d94d3a1f86",
-    "ast_empty": true
+    "mtime": 1795376372.351618,
+    "seen": 1795468568.2616549,
+    "ast_hash": "c2b98f655c0f7382aacfd2cce3246b59",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/twisting.json": {
-    "mtime": 1794944318.4256606,
-    "seen": 1795338589.2627342,
-    "ast_hash": "8e263cbac62c9b55e1b732a7c2c1e42c",
-    "semantic_hash": "8e263cbac62c9b55e1b732a7c2c1e42c",
-    "ast_empty": true
+    "mtime": 1795376372.3536224,
+    "seen": 1795468568.261658,
+    "ast_hash": "5ff8f9c5d57bed347f6e9614ab658bc5",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/typing_on_the_keyboard.json": {
-    "mtime": 1794944318.4278855,
-    "seen": 1795338589.2627397,
-    "ast_hash": "43ceefe3e8791afd4eb2c21960b4505e",
-    "semantic_hash": "43ceefe3e8791afd4eb2c21960b4505e",
-    "ast_empty": true
+    "mtime": 1795376372.3556218,
+    "seen": 1795468568.2616603,
+    "ast_hash": "7d3fbf9597bcc96e7d14918f302e2f42",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/view_flowers.json": {
-    "mtime": 1794944318.4295988,
-    "seen": 1795338589.2627435,
-    "ast_hash": "599bc3365e807b1e55cb604041c7cd42",
-    "semantic_hash": "599bc3365e807b1e55cb604041c7cd42",
-    "ast_empty": true
+    "mtime": 1795376372.3566208,
+    "seen": 1795468568.2616627,
+    "ast_hash": "f52cbb31e11a77679434db73cd4482ed",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/wait_at_the_wall.json": {
-    "mtime": 1794944318.4323099,
-    "seen": 1795338589.2627478,
-    "ast_hash": "c2229d527469c6a0a34a16d1faa043b9",
-    "semantic_hash": "c2229d527469c6a0a34a16d1faa043b9",
-    "ast_empty": true
+    "mtime": 1795376372.3576217,
+    "seen": 1795468568.2616656,
+    "ast_hash": "121900dc8a01f246031dcefacfc180dd",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/waiting_for_the_race.json": {
-    "mtime": 1794944318.4344227,
-    "seen": 1795338589.2627518,
-    "ast_hash": "a0bbf29d2d97185341e969eafe8c9053",
-    "semantic_hash": "a0bbf29d2d97185341e969eafe8c9053",
-    "ast_empty": true
+    "mtime": 1795376372.3586206,
+    "seen": 1795468568.2616675,
+    "ast_hash": "b126fd49a42d7b02883bc985693eb80c",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/wave_your_hand.json": {
-    "mtime": 1794944318.4365442,
-    "seen": 1795338589.2627556,
-    "ast_hash": "1cddce9a58ba39d504c1fd4e8b933b72",
-    "semantic_hash": "1cddce9a58ba39d504c1fd4e8b933b72",
-    "ast_empty": true
+    "mtime": 1795376372.360628,
+    "seen": 1795468568.2616696,
+    "ast_hash": "4907e0856649cd3df945d29125edc2b0",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/worship.json": {
-    "mtime": 1794944318.439222,
-    "seen": 1795338589.2627604,
-    "ast_hash": "3741a0ba41f2da37f8d828e30702c7d8",
-    "semantic_hash": "3741a0ba41f2da37f8d828e30702c7d8",
-    "ast_empty": true
+    "mtime": 1795376372.3616338,
+    "seen": 1795468568.2616718,
+    "ast_hash": "d420b1587ec566addc2a3595cdb43ec3",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/writing_a_book.json": {
-    "mtime": 1794944318.442365,
-    "seen": 1795338589.2627654,
-    "ast_hash": "a6c4dcb4e4800204e2dcd24585dc5a1e",
-    "semantic_hash": "a6c4dcb4e4800204e2dcd24585dc5a1e",
-    "ast_empty": true
+    "mtime": 1795376372.3636405,
+    "seen": 1795468568.2616754,
+    "ast_hash": "99be9e6193e0ac413bb82fccb18d929b",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/spemotes/yes.json": {
-    "mtime": 1794944318.4445393,
-    "seen": 1795338589.2627695,
-    "ast_hash": "4c9abeeb409752ca19c1ee80070f52e8",
-    "semantic_hash": "4c9abeeb409752ca19c1ee80070f52e8",
-    "ast_empty": true
+    "mtime": 1795376372.3646426,
+    "seen": 1795468568.261679,
+    "ast_hash": "da54e3c1992361e0070827aa076ee0af",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/emotes/twerk.json": {
     "mtime": 1794944318.446723,
@@ -9891,11 +9740,10 @@
     "ast_empty": true
   },
   "src/main/resources/assets/zenith/emotes/waving.json": {
-    "mtime": 1794944318.4483244,
-    "seen": 1795338589.262777,
-    "ast_hash": "94b93d0a7d944870d4c15dccabeb7170",
-    "semantic_hash": "94b93d0a7d944870d4c15dccabeb7170",
-    "ast_empty": true
+    "mtime": 1795376372.3656406,
+    "seen": 1795468568.261688,
+    "ast_hash": "dbfa5361e4896372b1142ca242c4d852",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/zenith/fonts/msdf/bold.json": {
     "mtime": 1794944318.4515183,
@@ -10269,11 +10117,10 @@
     "ast_empty": true
   },
   "src/main/resources/lunarix.mixins.json": {
-    "mtime": 1795192224.5518572,
-    "seen": 1795338589.263019,
-    "ast_hash": "ac36fdb6a4b0df691ad71dedc9842996",
-    "semantic_hash": "ac36fdb6a4b0df691ad71dedc9842996",
-    "ast_empty": true
+    "mtime": 1795551176.7205966,
+    "seen": 1795551560.4450147,
+    "ast_hash": "dbb61b0f398b4000c671d91fd8cffe3b",
+    "semantic_hash": ""
   },
   "version.json": {
     "mtime": 1794944318.8299277,
@@ -11394,27 +11241,27 @@
     "semantic_hash": "9cb76ce094c36ffcb927af004f5406b8"
   },
   "src/main/java/ru/mentions/module/impl/render/Pet.java": {
-    "mtime": 1795358655.616095,
-    "seen": 1795358938.0638158,
-    "ast_hash": "e2511b08aff8088c6435826fed4938de",
+    "mtime": 1795545078.4574323,
+    "seen": 1795548364.0998845,
+    "ast_hash": "a30c292b98caa936b6091ed64bd52d72",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/misc/AutoEZ.java": {
-    "mtime": 1795344890.2987392,
-    "seen": 1795358342.7280045,
-    "ast_hash": "f491638d860a6accfc53b67275171cd0",
+    "mtime": 1795359089.6884723,
+    "seen": 1795468568.2599442,
+    "ast_hash": "0db14f4ea07f806eae0c7b4cd169aeed",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Atmosphere.java": {
-    "mtime": 1795353422.0049138,
-    "seen": 1795358342.728224,
-    "ast_hash": "3b6c2046a746e016f214eca77b258fc6",
+    "mtime": 1795551138.1973178,
+    "seen": 1795551560.4431753,
+    "ast_hash": "933fae39a4777c7cf06bd93da7aa0f80",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/net/LunarixNet.java": {
-    "mtime": 1795342099.982052,
-    "seen": 1795358342.7289991,
-    "ast_hash": "03aa95fd9c290b99c3a7ead5edb20499",
+    "mtime": 1795468369.6106217,
+    "seen": 1795468568.2602835,
+    "ast_hash": "04f506707aeac07e60a3f3846d6bb234",
     "semantic_hash": ""
   },
   "README.md": {
@@ -17832,9 +17679,9 @@
     "semantic_hash": ""
   },
   "src/main/resources/assets/client/textures/vuglyk_slim.png": {
-    "mtime": 1795338784.5353465,
-    "seen": 1795358342.7365022,
-    "ast_hash": "4883ad29c427e53cadc15c9aaf59ea9b",
+    "mtime": 1795449574.573331,
+    "seen": 1795468568.2649639,
+    "ast_hash": "5ab77338ac8b780d006cc7d763fa2577",
     "semantic_hash": ""
   },
   "src/main/resources/assets/delta/pictures/particles/snow_cover.png": {
@@ -20313,6 +20160,366 @@
     "mtime": 1794944318.8267362,
     "seen": 1795358342.7378333,
     "ast_hash": "043ece9310e5a874d9f010b67580551f",
+    "semantic_hash": ""
+  },
+  "information/RESOURCE_PACK_RESET_BUG.md": {
+    "mtime": 1795545079.220919,
+    "seen": 1795548364.101841,
+    "ast_hash": "deab3a35850da1f4a88b1ddbc3fe53cf",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/client/textures/visuals/sword_body.png": {
+    "mtime": 1795381334.8983634,
+    "seen": 1795468568.2649302,
+    "ast_hash": "889d97131f4d893210039dbae55e3116",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/client/textures/visuals/sword_glow.png": {
+    "mtime": 1795381334.8983634,
+    "seen": 1795468568.2649343,
+    "ast_hash": "e83195424f560e55396d3582a2bfdec3",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/client/textures/visuals/sword_outline.png": {
+    "mtime": 1795381334.8993638,
+    "seen": 1795468568.2649364,
+    "ast_hash": "98623a08a260d18868d2eb1a4bd737a6",
+    "semantic_hash": ""
+  },
+  ".gemini/settings.json": {
+    "mtime": 1795545078.620014,
+    "seen": 1795548364.0971458,
+    "ast_hash": "ec32e2d4cf6f912b38a8dcb57a4424e6",
+    "semantic_hash": ""
+  },
+  "GEMINI.md": {
+    "mtime": 1795545078.6205225,
+    "seen": 1795548364.1018345,
+    "ast_hash": "10eeecf661517c85e7c610720d31618a",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/display/interfaceimpl/HealthHud.java": {
+    "mtime": 1795545079.2569938,
+    "seen": 1795548364.0996208,
+    "ast_hash": "0ae8e58686a5af875f787aca898f4177",
+    "semantic_hash": ""
+  },
+  "compile_potion.py": {
+    "mtime": 1795545078.622028,
+    "seen": 1795548364.097156,
+    "ast_hash": "a426be884b2adebb9d51864a96238664",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/PotionCollisionMixin.java": {
+    "mtime": 1795545079.2407868,
+    "seen": 1795548364.0993457,
+    "ast_hash": "9d41f53928a5787371ca2c3534e29f22",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/CombatTargeting.java": {
+    "mtime": 1795545079.2488132,
+    "seen": 1795548364.0994487,
+    "ast_hash": "691f04207b8e895a0635698dad61524b",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/ProjectileAim.java": {
+    "mtime": 1795545079.2520356,
+    "seen": 1795548364.0994718,
+    "ast_hash": "9bae5d2d02e25e8487a0ca8042db1bf6",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/ShiftTap.java": {
+    "mtime": 1795545079.2530494,
+    "seen": 1795548364.099474,
+    "ast_hash": "9bc66cddf7deaa8d610316dd88995b02",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/SpearSwap.java": {
+    "mtime": 1795545079.2540493,
+    "seen": 1795548364.0994766,
+    "ast_hash": "48eea8d5298fc2aeca816c61a72acec3",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/StunSlam.java": {
+    "mtime": 1795545079.2540493,
+    "seen": 1795548364.0994787,
+    "ast_hash": "3663517e401c1d7ee9b7cde14f06f805",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/StreamBypass.java": {
+    "mtime": 1795545079.2628186,
+    "seen": 1795548364.0997243,
+    "ast_hash": "ba0afa5fcba8326338cffe5f7a4594bb",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/utils/potion/PotionTracker.java": {
+    "mtime": 1795545079.2812881,
+    "seen": 1795548364.1002278,
+    "ast_hash": "76116c545c2d057c63ca2476e47b5475",
+    "semantic_hash": ""
+  },
+  "make_argfile.py": {
+    "mtime": 1795545079.2332807,
+    "seen": 1795548364.0971973,
+    "ast_hash": "6999445d9f0417aff7fdf726e7b589e9",
+    "semantic_hash": ""
+  },
+  "read_wild.py": {
+    "mtime": 1795545079.2382832,
+    "seen": 1795548364.09721,
+    "ast_hash": "7658db480f3583ac3ae0f1cadca52639",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/AutoCart.java": {
+    "mtime": 1795545079.244813,
+    "seen": 1795548364.0994346,
+    "ast_hash": "a6c8b6b078a5866eb4438e84001c2c87",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/AutoDodge.java": {
+    "mtime": 1795545079.2458117,
+    "seen": 1795548364.0994368,
+    "ast_hash": "a1dc3c57569ab62b500554d38dad409a",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/Backtrack.java": {
+    "mtime": 1795545079.2478142,
+    "seen": 1795548364.0994434,
+    "ast_hash": "3538f628450688632868513bab22074d",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/NoEntityTrace.java": {
+    "mtime": 1795545079.2488132,
+    "seen": 1795548364.09946,
+    "ast_hash": "52d46f75e0303a086a965b8d6030eef4",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/TotemPopNotifier.java": {
+    "mtime": 1795545079.2559228,
+    "seen": 1795548364.0994825,
+    "ast_hash": "a3c73f9558a51e21e63a5389cac0e3ec",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/HitSound.java": {
+    "mtime": 1795545079.2587123,
+    "seen": 1795548364.0997062,
+    "ast_hash": "49b1f7e2aefa3eca51db7fbb042b548d",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/PotionCombiner.java": {
+    "mtime": 1795545079.2587123,
+    "seen": 1795548364.099711,
+    "ast_hash": "ffa0e780947b23f1c0317f5aa9f075ad",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/ProxyModule.java": {
+    "mtime": 1795545079.2603834,
+    "seen": 1795548364.0997136,
+    "ast_hash": "0ee1996ab4c88b9cc8c5d69d101009c7",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/RPSpoofer.java": {
+    "mtime": 1795545079.2610364,
+    "seen": 1795548364.0997155,
+    "ast_hash": "bf0f041e5120f108dccd79817865a503",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/StaffAlert.java": {
+    "mtime": 1795551537.1010728,
+    "seen": 1795551560.4430861,
+    "ast_hash": "f97dc856696a201c5905425cdc9c76da",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/EdgeJump.java": {
+    "mtime": 1795545079.264231,
+    "seen": 1795548364.0997288,
+    "ast_hash": "e07730ab9d9453be4586f3af9d508ed6",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/NoPitchLimit.java": {
+    "mtime": 1795545079.2653115,
+    "seen": 1795548364.099731,
+    "ast_hash": "6d7df73f8d405a40af15bdf99a48a175",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/TimerModule.java": {
+    "mtime": 1795545079.2663865,
+    "seen": 1795548364.099743,
+    "ast_hash": "0f501825c1580634c0f45326d3f3a248",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/TrapdoorBypass.java": {
+    "mtime": 1795545079.2674375,
+    "seen": 1795548364.0997453,
+    "ast_hash": "85ac7a7be1879398248d0d6c05d78160",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/player/AutoAuth.java": {
+    "mtime": 1795545079.2686324,
+    "seen": 1795548364.09977,
+    "ast_hash": "3c0bbf2518d7ddac47294d371e333ff1",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/player/OpenWalls.java": {
+    "mtime": 1795545079.2698746,
+    "seen": 1795548364.0997949,
+    "ast_hash": "403f422391cbce928d7676722d5adcc8",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/BodyGlow.java": {
+    "mtime": 1795545079.2713518,
+    "seen": 1795548364.0998075,
+    "ast_hash": "b36275629afb623e6c45f28510672aba",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/ChatAnimator.java": {
+    "mtime": 1795545079.272361,
+    "seen": 1795548364.09981,
+    "ast_hash": "8ecc254fdc0f639b3d3de151754d29ef",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/HandAura.java": {
+    "mtime": 1795552773.1135676,
+    "seen": 1795552856.8540428,
+    "ast_hash": "3645674b0834cf4aecdac7760cd6a32c",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/HitBubble.java": {
+    "mtime": 1795551580.1593924,
+    "seen": 1795551619.8594923,
+    "ast_hash": "960bceb0fa78314c21db5f955e460359",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/HotbarAnimator.java": {
+    "mtime": 1795552548.2747245,
+    "seen": 1795552856.8540525,
+    "ast_hash": "cf6a38a11d65aca555aa40818af17e5a",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/MotionBlur.java": {
+    "mtime": 1795551044.8245802,
+    "seen": 1795551560.443247,
+    "ast_hash": "3bd759cad07c6208e8a2fe529e183630",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/screen/ChangelogScreen.java": {
+    "mtime": 1795551008.432993,
+    "seen": 1795551560.4434412,
+    "ast_hash": "00c545749ac27ba176c7fe9f3f75c911",
+    "semantic_hash": ""
+  },
+  "launch_cmd.txt": {
+    "mtime": 1795545079.221919,
+    "seen": 1795548364.1018434,
+    "ast_hash": "b8d6bd16f3d6cf75c8e579a541e69391",
+    "semantic_hash": ""
+  },
+  "launch_cmd_clean.txt": {
+    "mtime": 1795545079.224927,
+    "seen": 1795548364.101846,
+    "ast_hash": "b8d6bd16f3d6cf75c8e579a541e69391",
+    "semantic_hash": ""
+  },
+  "mc_args.txt": {
+    "mtime": 1795545079.2352827,
+    "seen": 1795548364.1018524,
+    "ast_hash": "364c81bf70ed9ab8aca6ee059f73db7b",
+    "semantic_hash": ""
+  },
+  "mc_args_fixed.txt": {
+    "mtime": 1795545079.2362804,
+    "seen": 1795548364.1018548,
+    "ast_hash": "796764211bb5f0932d2794b224dadb14",
+    "semantic_hash": ""
+  },
+  "mc_args_fixed2.txt": {
+    "mtime": 1795545079.2372804,
+    "seen": 1795548364.1018565,
+    "ast_hash": "c2da08be09a014828a6459cbb16fa7ec",
+    "semantic_hash": ""
+  },
+  "compile_changed.py": {
+    "mtime": 1795551537.2993674,
+    "seen": 1795551560.4406998,
+    "ast_hash": "33b8e87907aa08321b5d7c8650dc2d38",
+    "semantic_hash": ""
+  },
+  "decrypt_shader.py": {
+    "mtime": 1795550031.5303025,
+    "seen": 1795551560.4407566,
+    "ast_hash": "3d9de717035389b2c3118a58e4a1e8ee",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/BlockColorsMixin.java": {
+    "mtime": 1795551175.6334915,
+    "seen": 1795551560.442635,
+    "ast_hash": "f9f7e9aed0535de57cee42cb491ff7a9",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/SpinBotMixin.java": {
+    "mtime": 1795551376.146143,
+    "seen": 1795551560.4427946,
+    "ast_hash": "6521f2d58bb685ea724ba00db06807ba",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/api/settings/impl/GroupSetting.java": {
+    "mtime": 1795551026.8500187,
+    "seen": 1795551560.4428496,
+    "ast_hash": "a8da4da923f54158175b9a5fac0fd163",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/utils/render/MotionBlurPipeline.java": {
+    "mtime": 1795551039.9771128,
+    "seen": 1795551560.4437227,
+    "ast_hash": "e009fc19488b0c489824a43098c8e078",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/minecraft/items/mace.json": {
+    "mtime": 1795548903.8560028,
+    "seen": 1795551560.4441214,
+    "ast_hash": "806fd37a10beccaf359063e74fba6001",
+    "semantic_hash": ""
+  },
+  "scratch_enum/hxs.txt": {
+    "mtime": 1795551335.5981667,
+    "seen": 1795551560.4450555,
+    "ast_hash": "1d8f1e6b457ef8d37e6958a84ebe8eb5",
+    "semantic_hash": ""
+  },
+  "scratch_enum/ly.txt": {
+    "mtime": 1795551480.3197129,
+    "seen": 1795551560.4450579,
+    "ast_hash": "3860f5ae6a6a24578f2e9639d05c7d02",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/ChatAnimatorMixin.java": {
+    "mtime": 1795552594.871967,
+    "seen": 1795552856.8533719,
+    "ast_hash": "c3bb34430a72538353301032fc743f28",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/HotbarAnimatorMixin.java": {
+    "mtime": 1795552554.251121,
+    "seen": 1795552856.8534791,
+    "ast_hash": "ca3828ce35c2ed375ec8b85a4e8aab16",
+    "semantic_hash": ""
+  },
+  "scratch_enum/gfc.txt": {
+    "mtime": 1795552298.3221762,
+    "seen": 1795552856.8576493,
+    "ast_hash": "e863beb8a3f790136374ae6302fd3cff",
+    "semantic_hash": ""
+  },
+  "scratch_enum/giq.txt": {
+    "mtime": 1795552030.1083817,
+    "seen": 1795552856.8576548,
+    "ast_hash": "d0bce34d5a864d9b437b1b99b07edca3",
+    "semantic_hash": ""
+  },
+  "scratch_enum/gjf.txt": {
+    "mtime": 1795552179.231135,
+    "seen": 1795552856.8576586,
+    "ast_hash": "695b9d4f2bf9b537f82256d62aee14e6",
     "semantic_hash": ""
   }
 }

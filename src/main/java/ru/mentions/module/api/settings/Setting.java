@@ -17,6 +17,7 @@ public class Setting<Value> implements ISetting, IMinecraft {
    private Value value;
    public final String name;
    private Supplier<Boolean> visible = () -> true;
+   private Supplier<Boolean> guiGate = () -> true;
    private Module parent;
    private final Animation animation = new Animation();
    private final ru.mentions.utils.animation.satoshi.Animation animation1 = new EaseInOutQuad(300, 1.0);
@@ -50,6 +51,16 @@ public class Setting<Value> implements ISetting, IMinecraft {
       }
 
       return this;
+   }
+
+   @SuppressWarnings("unchecked")
+   public <S extends Setting<?>> S setGuiGate(Supplier<Boolean> gate) {
+      this.guiGate = gate;
+      return (S)this;
+   }
+
+   public boolean isGuiVisible() {
+      return this.guiGate.get();
    }
 
    public Setting<?> onAction(Runnable action) {

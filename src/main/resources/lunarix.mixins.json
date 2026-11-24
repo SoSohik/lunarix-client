@@ -46,6 +46,7 @@
     "AtmosphericFogModifierMixin",
     "TextVisitFactoryMixin",
     "ClientWorldPropertiesMixin",
+    "BlockColorsMixin",
     "ItemStackTooltipMixin",
     "TitleScreenMixin",
     "SplashOverlayMixin",

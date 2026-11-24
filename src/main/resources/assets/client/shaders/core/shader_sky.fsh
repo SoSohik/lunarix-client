@@ -51,16 +51,14 @@ vec2 getSkyUV(vec2 uv) {
     ndc.x *= params2.z;
     ndc.y *= params2.w;
 
-    if (cameraForward.w > 0.5) {
-        float deltaYaw = atan(ndc.x);
-        float deltaPitch = atan(ndc.y);
-        float rayYaw = cameraForward.x + deltaYaw;
-        float rayPitch = cameraForward.y - deltaPitch;
-        return vec2(fract(rayYaw / 6.2831853 + 0.5), clamp(-rayPitch / 3.14159265 + 0.5, 0.0, 1.0));
-    } else {
-        vec3 dir = normalize(vec3(ndc.x, ndc.y, -1.0));
-        return vec2(atan(dir.z, dir.x) / 6.2831853 + 0.5, dir.y * 0.5 + 0.5);
-    }
+    // Construct 3D world ray from camera view basis:
+    // cameraForward.xyz = look vector, cameraRight.xyz = right vector, cameraUp.xyz = up vector
+    vec3 worldRay = normalize(cameraForward.xyz + cameraRight.xyz * ndc.x + cameraUp.xyz * ndc.y);
+
+    // Compute spherical celestial coordinates (yaw in [0, 1], pitch in [0, 1])
+    float yaw = atan(worldRay.z, worldRay.x);
+    float pitch = asin(clamp(worldRay.y, -1.0, 1.0));
+    return vec2(fract(yaw / 6.2831853 + 0.5), clamp(pitch / 3.14159265 + 0.5, 0.0, 1.0));
 }
 
 void main() {

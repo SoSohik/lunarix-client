@@ -34,6 +34,7 @@ import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.BooleanSettingHud;
 import ru.mentions.module.api.settings.impl.ColorSetting;
 import ru.mentions.module.api.settings.impl.DragSetting;
+import ru.mentions.module.api.settings.impl.GroupSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.module.api.settings.impl.ModeSettingHud;
 import ru.mentions.module.api.settings.impl.MultiBooleanSetting;
@@ -477,7 +478,9 @@ public class ConfigManager {
             return;
          }
 
-         if (setting instanceof BooleanSetting bs) {
+         if (setting instanceof GroupSetting gs) {
+            gs.set(el.getAsBoolean());
+         } else if (setting instanceof BooleanSetting bs) {
             bs.set(el.getAsBoolean());
          } else if (setting instanceof BooleanSettingHud bs) {
             bs.set(el.getAsBoolean());

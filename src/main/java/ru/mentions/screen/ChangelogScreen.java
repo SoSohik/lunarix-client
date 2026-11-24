@@ -96,8 +96,8 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
          cGreen
       ));
       this.items.add(new ChangeItem(
-         "Duration Visualiser & Potion Combiner",
-         "Sleek potion timer HUD above hotbar and automatic inventory potion stacking/combining.",
+         "Potion Combiner & Hit Effects",
+         "Automatic inventory potion stacking/combining and animated hit bubble particles.",
          cBlue
       ));
       this.items.add(new ChangeItem(
@@ -107,7 +107,7 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
       ));
       this.items.add(new ChangeItem(
          "World Color, No Pitch Limit & Hand Aura",
-         "Custom world color grading, 360-degree pitch camera freedom, and hand aura effects.",
+         "Custom world color grading in World Tweaks, 360-degree pitch camera freedom, and hand aura effects.",
          cGreen
       ));
    }
@@ -165,10 +165,13 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
          Draw.rect(modalX, modalY, modalW, modalH, ColorUtil.getColor(16, 18, 26, alphaVal * 0.94F), 10.0F);
          Draw.outline(modalX, modalY, modalW, modalH, 1.0F, ColorUtil.getColor(255, 255, 255, alphaVal * 0.1F), 10.0F);
 
-         // Заголовок модального окна
-         float headerH = 42.0F;
-         Fonts.sf_bold.draw("CHANGELOG", modalX + 18.0F, modalY + 16.0F, 14.0F, ColorUtil.getColor(255, 255, 255, alphaVal));
-         Fonts.sf_bold.draw("v2.0", modalX + 115.0F, modalY + 16.0F, 12.0F, ColorUtil.replAlpha(ColorUtil.client(), alphaVal));
+         // Заголовок модального окна с крупной версией
+         float headerH = 72.0F;
+         Fonts.sf_medium.draw("CHANGELOG", modalX + 18.0F, modalY + 12.0F, 8.5F, ColorUtil.getColor(255, 255, 255, alphaVal * 0.45F));
+         Fonts.sf_bold.draw("v2.0", modalX + 17.0F, modalY + 24.0F, 26.0F, ColorUtil.getColor(255, 255, 255, alphaVal));
+         String updateTag = "GLOBAL UPDATE";
+         Fonts.sf_medium.draw(updateTag, modalX + modalW - 18.0F - Fonts.sf_medium.getWidth(updateTag, 7.5F), modalY + 16.0F, 7.5F, ColorUtil.replAlpha(ColorUtil.client(), alphaVal * 0.9F));
+         Fonts.sf_regular.draw(this.items.size() + " improvements & fixes", modalX + 18.0F, modalY + 56.0F, 8.5F, ColorUtil.getColor(170, 175, 190, alphaVal * 0.8F));
 
          // Кнопка закрытия (крестик)
          float closeBtnX = modalX + modalW - 28.0F;
@@ -183,7 +186,7 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
          Draw.rect(modalX + 16.0F, modalY + headerH, modalW - 32.0F, 1.0F, ColorUtil.getColor(255, 255, 255, alphaVal * 0.07F));
 
          // Скроллинг списка изменений
-         this.scroll = MathUtil.lerp(this.scroll, this.scrollTarget, 0.25F);
+         this.scroll = MathUtil.clamp(MathUtil.lerp(this.scroll, this.scrollTarget, 0.22F), 0.0F, this.maxScroll());
          float contentX = modalX + 16.0F;
          float contentY = modalY + headerH + 10.0F;
          float contentW = modalW - 32.0F;
@@ -207,6 +210,7 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
          float totalHeight = (float)this.items.size() * 52.0F;
          float maxScroll = Math.max(0.0F, totalHeight - contentH);
          this.scrollTarget = Math.max(0.0F, Math.min(maxScroll, this.scrollTarget));
+         this.scroll = Math.min(this.scroll, maxScroll);
 
          Scissor.disable();
 
@@ -248,9 +252,22 @@ public class ChangelogScreen extends class_437 implements IMinecraft {
       return super.method_25402(click, doubled);
    }
 
+   private float maxScroll() {
+      int screenW = (int)((float)mc.method_22683().method_4486() / this.scaleFix);
+      int screenH = (int)((float)mc.method_22683().method_4502() / this.scaleFix);
+      float modalW = Math.min(480.0F, (float)screenW - 40.0F);
+      float modalH = Math.min(360.0F, (float)screenH - 50.0F);
+      float headerH = 72.0F;
+      float contentH = modalH - headerH - 20.0F;
+      float totalHeight = (float)this.items.size() * 52.0F;
+      return Math.max(0.0F, totalHeight - contentH);
+   }
+
    @Override
    public boolean method_25401(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-      this.scrollTarget -= (float)(verticalAmount * 24.0);
+      if (verticalAmount != 0.0) {
+         this.scrollTarget = MathUtil.clamp(this.scrollTarget - (float)(verticalAmount * 16.0), 0.0F, this.maxScroll());
+      }
       return true;
    }
 

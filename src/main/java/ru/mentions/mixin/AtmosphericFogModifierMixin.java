@@ -24,7 +24,7 @@ public class AtmosphericFogModifierMixin {
    )
    private void onGetFogColor(class_638 world, class_4184 camera, int viewDistance, float tickProgress, CallbackInfoReturnable<Integer> cir) {
       WorldTweaks worldTweaks = WorldTweaks.get();
-      if (worldTweaks != null && worldTweaks.isEnabled() && worldTweaks.atmosphereEnabled.getValue()) {
+      if (worldTweaks != null && worldTweaks.isEnabled() && worldTweaks.atmoGroup.getValue()) {
          cir.setReturnValue(worldTweaks.getResolvedFogColor());
       }
    }
@@ -35,7 +35,7 @@ public class AtmosphericFogModifierMixin {
    )
    private void onApplyStartEnd(class_7285 fogData, class_4184 camera, class_638 world, float viewDistance, class_9779 tickCounter, CallbackInfo ci) {
       WorldTweaks worldTweaks = WorldTweaks.get();
-      if (worldTweaks != null && worldTweaks.isEnabled() && worldTweaks.atmosphereEnabled.getValue()) {
+      if (worldTweaks != null && worldTweaks.isEnabled() && worldTweaks.atmoGroup.getValue()) {
          float end = worldTweaks.atmoDistance.getValue();
          fogData.field_60582 = Math.min(2.0F, end * 0.25F);
          fogData.field_60584 = end;

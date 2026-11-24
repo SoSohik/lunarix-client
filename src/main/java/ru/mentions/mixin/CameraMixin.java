@@ -97,6 +97,10 @@ public abstract class CameraMixin {
       )
    )
    private void redirectSetRotation(class_4184 instance, float yaw, float pitch) {
+      if (ru.mentions.module.impl.movement.NoPitchLimit.isPitchUnlocked()) {
+         this.method_19325(yaw, pitch);
+         return;
+      }
       if (!DualWindowService.isCleanPass()
          && this.mentions$rotationEvent != null
          && (this.mentions$rotationEvent.getYaw() != this.mentions$originalYaw || this.mentions$rotationEvent.getPitch() != this.mentions$originalPitch)) {

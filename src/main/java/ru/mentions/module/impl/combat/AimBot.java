@@ -103,51 +103,6 @@ public class AimBot extends Module {
    public BooleanSetting sticky = new BooleanSetting(this, "Прилипание к цели (Friction)", true).setVisible(() -> !this.aimMode.is("Отключен"));
    public SliderSetting stickyStrength = new SliderSetting(this, "Сила прилипания", 0.5F, 0.1F, 0.9F, 0.05F)
       .setVisible(() -> !this.aimMode.is("Отключен") && this.sticky.getValue());
-   public ModeSetting typeTargetESP = new ModeSetting(
-      this,
-      "Отображение таргета",
-      "Картинка",
-      "Духи",
-      "Кольцо",
-      "Кубики",
-      "Куб",
-      "Ореол",
-      "Треугольник",
-      "Молния",
-      "Спираль",
-      "Орбита",
-      "Угли",
-      "Руны",
-      "Пульс",
-      "Бублик",
-      "Цепи",
-      "Души",
-      "Celestial",
-      "Кристаллы",
-      "Ромб",
-      "Гроза",
-      "Пентограма",
-      "Атом",
-      "Карты",
-      "Мечи",
-      "Девочка-целочка",
-      "Скан",
-      "Не отображать"
-   );
-   public SliderSetting cubeSize = new SliderSetting(this, "Размер куба", 1.15F, 0.6F, 2.5F, 0.05F).setVisible(() -> this.typeTargetESP.is("Куб"));
-   public SliderSetting cubeRotateSpeed = new SliderSetting(this, "Скорость вращения куба", 1.2F, 0.2F, 4.0F, 0.05F)
-      .setVisible(() -> this.typeTargetESP.is("Куб"));
-   public SliderSetting cubeThickness = new SliderSetting(this, "Толщина куба", 2.2F, 0.6F, 5.0F, 0.1F).setVisible(() -> this.typeTargetESP.is("Куб"));
-   public BooleanSetting cubeColorOnHit = new BooleanSetting(this, "Цвет куба при ударе", true).setVisible(() -> this.typeTargetESP.is("Куб"));
-   public BooleanSetting cubeGlow = new BooleanSetting(this, "Свечение куба", true).setVisible(() -> this.typeTargetESP.is("Куб"));
-   public SliderSetting scanSpeed = new SliderSetting(this, "Скорость скана", 1.0F, 0.2F, 3.0F, 0.1F).setVisible(() -> this.typeTargetESP.is("Скан"));
-   public SliderSetting scanGlow = new SliderSetting(this, "Блум свечение", 1.5F, 0.5F, 3.0F, 0.1F).setVisible(() -> this.typeTargetESP.is("Скан"));
-   public ModeSetting sysEffect = new ModeSetting(this, "Эффект", "Кольцо", "Треугольник", "Молния", "Спираль", "Орбита", "Угли", "Руны", "Пульс")
-      .setVisible(this::isParticleTargetEsp);
-   public SliderSetting sysRadius = new SliderSetting(this, "Радиус", 0.7F, 0.4F, 1.6F, 0.05F).setVisible(this::isParticleTargetEsp);
-   public SliderSetting sysSize = new SliderSetting(this, "Размер частиц", 0.17F, 0.04F, 0.4F, 0.01F).setVisible(this::isParticleTargetEsp);
-   public SliderSetting sysDensity = new SliderSetting(this, "Плотность", 60.0F, 10.0F, 120.0F, 5.0F).setVisible(this::isParticleTargetEsp);
-   public SliderSetting sysSpeed = new SliderSetting(this, "Скорость", 0.7F, 0.1F, 2.0F, 0.1F).setVisible(this::isParticleTargetEsp);
    public ModeSetting attackMode = new ModeSetting(this, "Режим атаки", "Обычный");
    public ModeSetting hitConditions = new ModeSetting(this, "Условия удара", "Умные криты", "Legacy", "Только криты", "Обычный");
    public BooleanSetting randomizeTiming = new BooleanSetting(this, "Рандомизация задержки (Legacy)", true)
@@ -209,17 +164,6 @@ public class AimBot extends Module {
    private boolean fallStateFlag;
    private int lastFallTick = -1;
    private double lastFallY;
-
-   public boolean isParticleTargetEsp() {
-      return this.typeTargetESP.is("Ореол")
-         || this.typeTargetESP.is("Треугольник")
-         || this.typeTargetESP.is("Молния")
-         || this.typeTargetESP.is("Спираль")
-         || this.typeTargetESP.is("Орбита")
-         || this.typeTargetESP.is("Угли")
-         || this.typeTargetESP.is("Руны")
-         || this.typeTargetESP.is("Пульс");
-   }
 
    public AimBot() {
       INSTANCE = this;

@@ -30,6 +30,7 @@ import ru.mentions.module.api.settings.impl.BindSetting;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.ButtonSetting;
 import ru.mentions.module.api.settings.impl.ColorSetting;
+import ru.mentions.module.api.settings.impl.GroupSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.module.api.settings.impl.MultiBooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
@@ -249,7 +250,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
 
    private float visAnim(Module f, Setting<?> setting) {
       ru.mentions.utils.animation.satoshi.Animation a = this.visAnims.computeIfAbsent(setting, k -> new EaseInOutQuad(300, 1.0));
-      a.setDirection(setting.getVisible().get() ? Direction.FORWARDS : Direction.BACKWARDS);
+      a.setDirection(setting.getVisible().get() && setting.isGuiVisible() ? Direction.FORWARDS : Direction.BACKWARDS);
       return a.getOutput();
    }
 
@@ -1425,6 +1426,59 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                            }
 
                            yST += (hMulti + 5.0F * S) * fa * vis;
+                        }
+
+                        if (setting instanceof GroupSetting && (vis = this.visAnim(fx, s = setting)) > 0.01F) {
+                           float sax = fa * vis;
+                           GroupSetting g = (GroupSetting)s;
+                           g.getExpandAnimation().setDirection(g.isExpanded() ? Direction.FORWARDS : Direction.BACKWARDS);
+                           g.animation3.setDirection(g.isExpanded() ? Direction.FORWARDS : Direction.BACKWARDS);
+                           float arrowA = g.animation3.getOutput();
+                           boolean onScreenG = yST + 16.0F * S >= setTop && yST <= setBottom;
+                           boolean hovG = onScreenG && MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, xST, yST, wST, 16.0F * S);
+                           g.animation.setDirection(hovG ? Direction.FORWARDS : Direction.BACKWARDS);
+                           float hoverG = g.animation.getOutput();
+                           g.animation2.setDirection(g.getValue() ? Direction.FORWARDS : Direction.BACKWARDS);
+                           float togG = g.animation2.getOutput();
+                           if (onScreenG) {
+                              RenderUtil.Render2D.glow(xST, yST, wST, 16.0F * S, ColorUtil.getColor(0, 0.06F * globalAnim * sax), 5.0F * S, 7.0F, 1.0F);
+                              RenderUtil.Render2D.rect(xST, yST, wST, 16.0F * S, ColorUtil.getColor(40, 0.15F * globalAnim * sax), 5.0F * S);
+                              RenderUtil.Render2D.outline(
+                                 xST, yST, wST, 16.0F * S, 0.5F * S, ColorUtil.replAlpha(ColorUtil.client(), globalAnim * sax * hoverG), 5.0F * S
+                              );
+                              draw.draw(
+                                 s.getDisplayName(),
+                                 xST + 6.0F * S,
+                                 yST + 4.0F * S,
+                                 6.5F * S,
+                                 ColorUtil.getColor(255, globalAnim * sax * (0.5F + 0.5F * hoverG))
+                              );
+                              float arrowX = xST + wST - 6.0F * S - 12.0F * S - 14.0F * S;
+                              regular.drawCentered(">", arrowX, yST + 4.5F * S, 7.0F * S, ColorUtil.replAlpha(ColorUtil.client(), globalAnim * sax * (0.4F + 0.6F * (1.0F - arrowA))));
+                              regular.drawCentered("v", arrowX, yST + 4.5F * S, 7.0F * S, ColorUtil.replAlpha(ColorUtil.client(), globalAnim * sax * (0.4F + 0.6F * arrowA)));
+                              RenderUtil.Render2D.rect(
+                                 xST + wST - 6.0F * S - 12.0F * S,
+                                 yST + 4.5F * S,
+                                 12.0F * S,
+                                 7.0F * S,
+                                 ColorUtil.overCol(
+                                    ColorUtil.getColor(0, 0.2F * globalAnim * sax),
+                                    ColorUtil.replAlpha(ColorUtil.client(), globalAnim * sax * (0.5F + 0.5F * hoverG)),
+                                    togG
+                                 ),
+                                 3.5F * S
+                              );
+                              RenderUtil.Render2D.rect(
+                                 xST + wST - 6.0F * S - 12.0F * S + 1.25F * S + 4.5F * S * togG,
+                                 yST + 5.75F * S,
+                                 4.5F * S,
+                                 4.5F * S,
+                                 ColorUtil.getColor(255, globalAnim * sax * (0.2F + 0.4F * togG + 0.4F * hoverG)),
+                                 2.5F * S
+                              );
+                           }
+
+                           yST += 21.0F * S * fa * vis;
                         }
 
                         if (setting instanceof BooleanSetting && (vis = this.visAnim(fx, s = setting)) > 0.01F) {
@@ -3383,6 +3437,23 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                                  }
 
                                  yST += (hMulti + 5.0F * S) * vis;
+                              }
+
+                              if (setting instanceof GroupSetting && (vis = this.visAnim(this.select, s = setting)) > 0.01F) {
+                                 GroupSetting g = (GroupSetting)s;
+                                 if (Boolean.TRUE.equals(s.getVisible().get())
+                                    && s.isGuiVisible()
+                                    && MathUtil.isHovered(mouseX, mouseY, xST, yST, wST, 16.0F * S)) {
+                                    if (click.method_74245() == 1) {
+                                       g.setExpanded(!g.isExpanded());
+                                       GuiSounds.expand(g.isExpanded());
+                                    } else if (click.method_74245() == 0) {
+                                       g.set(!g.getValue());
+                                       GuiSounds.toggle(g.getValue());
+                                    }
+                                 }
+
+                                 yST += 21.0F * S * vis;
                               }
 
                               if (setting instanceof BooleanSetting && (vis = this.visAnim(this.select, s = setting)) > 0.01F) {

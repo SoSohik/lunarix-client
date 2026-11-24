@@ -38,7 +38,9 @@ import ru.mentions.inventorypreset.InventoryPresetOverlay;
 import ru.mentions.module.impl.pasted.ZoomSystem;
 import ru.mentions.module.impl.render.AspectRatio;
 import ru.mentions.module.impl.render.ColorGrade;
+import ru.mentions.module.impl.render.MotionBlur;
 import ru.mentions.module.impl.render.NoRender;
+import ru.mentions.module.impl.render.ScanWorld;
 import ru.mentions.screen.ClickGuiScreen;
 import ru.mentions.screen.HandsEditor;
 import ru.mentions.utils.player.Spectator;
@@ -71,6 +73,7 @@ public abstract class GameRenderMixin {
    )
    private void onClose(CallbackInfo ci) {
       ColorGrade.closeRenderer();
+      MotionBlur.closeRenderer();
       if (Client.get() != null && Client.get().render2D() != null) {
          Client.get().render2D().close();
       }
@@ -83,6 +86,8 @@ public abstract class GameRenderMixin {
    private void gradeCompletedWorld(class_9779 tickCounter, CallbackInfo ci) {
       if (!DualWindowService.isCleanPass()) {
          ColorGrade.renderScene();
+         MotionBlur.renderScene();
+         ScanWorld.renderScene();
       }
    }
 

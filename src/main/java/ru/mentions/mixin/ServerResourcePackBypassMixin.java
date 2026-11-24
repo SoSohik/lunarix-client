@@ -8,6 +8,7 @@ import net.minecraft.class_2856;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import ru.mentions.module.impl.misc.RPSpoofer;
 
 @Environment(EnvType.CLIENT)
 @Mixin(targets = "net.minecraft.class_1066$6")
@@ -20,7 +21,7 @@ public abstract class ServerResourcePackBypassMixin {
       )
    )
    private void lunarix$reportPackAsLoaded(class_2535 connection, class_2596 packet) {
-      if (packet instanceof class_2856 packPacket) {
+      if (packet instanceof class_2856 packPacket && RPSpoofer.isSpoofing()) {
          class_2856 spoofed = new class_2856(
             packPacket.comp_2163(),
             class_2856.class_2857.field_13017

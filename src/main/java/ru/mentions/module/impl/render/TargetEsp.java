@@ -83,9 +83,8 @@ public class TargetEsp extends Module implements ModulePreview {
       "Гроза",
       "Пентограма",
       "Атом",
-      "Карты",
+      "Пустота",
       "Мечи",
-      "Девочка-целочка",
       "Скан"
    );
    public SliderSetting scanSpeed = new SliderSetting(this, "Скорость скана", 1.0F, 0.2F, 3.0F, 0.1F).setVisible(() -> this.type.is("Скан"));
@@ -106,10 +105,10 @@ public class TargetEsp extends Module implements ModulePreview {
    public SliderSetting diamondSpeed = new SliderSetting(this, "Скорость ромба", 1.0F, 0.1F, 4.0F, 0.05F).setVisible(() -> this.type.is("Ромб"));
    public SliderSetting diamondSize = new SliderSetting(this, "Размер ромба", 0.7F, 0.3F, 1.5F, 0.05F).setVisible(() -> this.type.is("Ромб"));
    public ModeSetting diamondStyle = new ModeSetting(this, "Стиль ромба", "Стиль 1", "Стиль 2", "Скобки", "Маркер").setVisible(() -> this.type.is("Ромб"));
-   public SliderSetting speed = new SliderSetting(this, "Скорость призраков", 900.0F, 400.0F, 1500.0F, 50.0F).setVisible(() -> this.type.is("Призраки"));
+   public SliderSetting speed = new SliderSetting(this, "Скорость призраков", 2400.0F, 1200.0F, 4000.0F, 100.0F).setVisible(() -> this.type.is("Призраки"));
    public SliderSetting sizeGlow = new SliderSetting(this, "Сила свечения", 0.35F, 0.1F, 0.75F, 0.05F).setVisible(() -> this.type.is("Призраки"));
    public SliderSetting sizeGlowOFF = new SliderSetting(this, "Размер свечения", 0.7F, 0.1F, 2.0F, 0.05F).setVisible(() -> this.type.is("Призраки"));
-   public SliderSetting speed_2 = new SliderSetting(this, "Скорость картинки", 1000.0F, 500.0F, 3000.0F, 100.0F).setVisible(() -> this.type.is("Картинка"));
+   public SliderSetting speed_2 = new SliderSetting(this, "Скорость картинки", 4000.0F, 2000.0F, 8000.0F, 250.0F).setVisible(() -> this.type.is("Картинка"));
    public SliderSetting size_2 = new SliderSetting(this, "Размер картинки", 1.0F, 0.25F, 3.0F, 0.05F).setVisible(() -> this.type.is("Картинка"));
    public SliderSetting ringSpeed = new SliderSetting(this, "Скорость кольца", 1800.0F, 600.0F, 4000.0F, 100.0F).setVisible(() -> this.type.is("Кольцо"));
    public SliderSetting bublikSpeed = new SliderSetting(this, "Скорость бублика", 1400.0F, 600.0F, 4000.0F, 100.0F).setVisible(() -> this.type.is("Бублик"));
@@ -200,14 +199,13 @@ public class TargetEsp extends Module implements ModulePreview {
 
    public boolean isLegacyShapeMode() {
       return this.type.is("Цепи")
-         || this.type.is("Девочка-целочка")
          || this.type.is("Души")
          || this.type.is("Celestial")
          || this.type.is("Кристаллы")
          || this.type.is("Ромб")
          || this.type.is("Пентограма")
          || this.type.is("Атом")
-         || this.type.is("Карты")
+         || this.type.is("Пустота")
          || this.type.is("Мечи")
          || this.type.is("Скан");
    }
@@ -259,8 +257,25 @@ public class TargetEsp extends Module implements ModulePreview {
       }
    }
 
+   private static boolean isCombatActive() {
+      return moduleEnabled(ru.mentions.module.impl.combat.AttackAura.class)
+         || moduleEnabled(ru.mentions.module.impl.combat.AimBot.class)
+         || moduleEnabled(ru.mentions.module.impl.combat.TriggerBot.class)
+         || moduleEnabled(ru.mentions.module.impl.combat.CrystalAura.class)
+         || moduleEnabled(ru.mentions.module.impl.combat.ProjectileAim.class)
+         || moduleEnabled(ru.mentions.module.impl.pasted.AimAssistSystem.class)
+         || moduleEnabled(ru.mentions.module.impl.pasted.TriggerBotSystem.class);
+   }
+
+   private static boolean moduleEnabled(Class<? extends Module> clazz) {
+      Module module = ru.mentions.utils.other.Instance.get(clazz);
+      return module != null && module.isEnabled();
+   }
+
    private class_1309 resolveTarget() {
-      if (AttackAura.target != null && AttackAura.target.method_5805()) {
+      if (!isCombatActive()) {
+         return null;
+      } else if (AttackAura.target != null && AttackAura.target.method_5805()) {
          return AttackAura.target;
       } else if (ru.mentions.module.impl.combat.AimBot.target != null && ru.mentions.module.impl.combat.AimBot.target.method_5805()) {
          return ru.mentions.module.impl.combat.AimBot.target;
@@ -291,7 +306,7 @@ public class TargetEsp extends Module implements ModulePreview {
 
             long timeDiff;
             if ((timeDiff = currentTime2 - this.currentTimeSpirits) > 0L) {
-               this.animationNurik = this.animationNurik + (float)(5L * timeDiff) / (float)this.speed.getValue().longValue();
+               this.animationNurik = this.animationNurik + (float)(1.5D * (double)timeDiff) / (float)this.speed.getValue().longValue();
             }
 
             this.currentTimeSpirits = currentTime2;
@@ -400,7 +415,7 @@ public class TargetEsp extends Module implements ModulePreview {
 
             long timeDiff;
             if ((timeDiff = currentTime2x - this.currentTimeSpirits) > 0L) {
-               this.animationNurik = this.animationNurik + (float)(5L * timeDiff) / (float)this.speed.getValue().longValue();
+               this.animationNurik = this.animationNurik + (float)(1.5D * (double)timeDiff) / (float)this.speed.getValue().longValue();
             }
 
             this.currentTimeSpirits = currentTime2x;
@@ -510,7 +525,7 @@ public class TargetEsp extends Module implements ModulePreview {
 
             long timeDiff2;
             if ((timeDiff2 = currentTime - this.currentTimeSpirits) > 0L) {
-               this.animationNurik += (float)(5L * timeDiff2) / (float)speed_f;
+               this.animationNurik += (float)(1.5D * (double)timeDiff2) / (float)speed_f;
             }
 
             this.currentTimeSpirits = currentTime;
@@ -525,7 +540,7 @@ public class TargetEsp extends Module implements ModulePreview {
             class_243 lerpedPos2 = this.target.method_30950(e.getTickDelta());
             class_243 cameraPos2 = mc.field_1773.method_19418().method_71156();
             long time = System.currentTimeMillis();
-            double speed = (double)time / (double)speed_f;
+            double speed = (double)time / ((double)speed_f * 2.0);
             float radius = this.target.method_17681() + 0.25F - 0.25F * alphaPC;
             int ghostCount = 3;
             int cound = 10;
@@ -568,7 +583,7 @@ public class TargetEsp extends Module implements ModulePreview {
 
             long timeDiff3;
             if ((timeDiff3 = currentTimex - this.currentTimeSpirits) > 0L) {
-               this.animationNurik += (float)(5L * timeDiff3) / (float)speed_fx;
+               this.animationNurik += (float)(1.5D * (double)timeDiff3) / (float)speed_fx;
             }
 
             this.currentTimeSpirits = currentTimex;
@@ -583,7 +598,7 @@ public class TargetEsp extends Module implements ModulePreview {
             class_243 lerpedPos3 = this.target.method_30950(e.getTickDelta());
             class_243 cameraPos3 = mc.field_1773.method_19418().method_71156();
             long time = System.currentTimeMillis();
-            double speed = (double)time / (double)speed_fx;
+            double speed = (double)time / ((double)speed_fx * 2.0);
             float radius = this.target.method_17681() + 0.25F - 0.25F * alphaPC;
             int ghostCount = 3;
             int cound = 9;
@@ -894,7 +909,7 @@ public class TargetEsp extends Module implements ModulePreview {
             float radiusL = this.target.method_17681() * 1.15F;
             float heightL = this.target.method_17682();
             int shapeColor = ColorUtil.multAlpha(ColorUtil.fade(1), alphaPC);
-            if (this.type.is("Цепи") || this.type.is("Девочка-целочка")) {
+            if (this.type.is("Цепи")) {
                renderChainsESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL, this.chainSpeed.getValue());
             } else if (this.type.is("Души")) {
                renderSoulsESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL, this.soulSpeed.getValue());
@@ -922,8 +937,8 @@ public class TargetEsp extends Module implements ModulePreview {
                renderPentagramESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
             } else if (this.type.is("Атом")) {
                renderAtomESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
-            } else if (this.type.is("Карты")) {
-               renderCardsESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
+            } else if (this.type.is("Пустота")) {
+               renderVoidESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
             } else if (this.type.is("Мечи")) {
                renderSwordsESP(immediate, matricesL, cameraL, txL, tyL, tzL, radiusL, heightL, shapeColor, alphaPC, nowL);
             } else if (this.type.is("Скан")) {
@@ -954,9 +969,9 @@ public class TargetEsp extends Module implements ModulePreview {
             } else if (this.type.is("Marker")) {
                renderNativeMarker(lines, nativeMatrices, nx, ny, nz, nr, nh, nc, nt);
             } else if (this.type.is("Sword")) {
-               renderNativeSword(lines, nativeMatrices, nx, ny, nz, nr, nh, nc, nt);
+               renderSwordBillboards(immediate, nativeMatrices, mc.field_1773.method_19418(), nx, ny, nz, nr, nh, nc, nt, alphaPC);
             } else if (this.type.is("Skull")) {
-               renderNativeSkull(lines, nativeMatrices, nx, ny, nz, nr, nh, nc, nt);
+               renderSkullBillboard(immediate, nativeMatrices, mc.field_1773.method_19418(), nx, ny, nz, nr, nh, nc, nt, alphaPC);
             } else if (this.type.is("Aura")) {
                renderNativeAura(lines, nativeMatrices, nx, ny, nz, nr, nh, nc, nt);
             }
@@ -1320,45 +1335,77 @@ public class TargetEsp extends Module implements ModulePreview {
       matrices.method_22909();
    }
 
-   private static void renderNativeSword(class_4588 buffer, class_4587 matrices, double x, double y, double z, float radius, float height, int color, long time) {
-      matrices.method_22903();
-      matrices.method_22904(x, y + (double)height * 0.5, z);
-      matrices.method_22907(class_7833.field_40718.rotationDegrees((float)(time / 22L % 360L)));
-      Matrix4f m = matrices.method_23760().method_23761();
-      float len = Math.max(0.7F, height * 0.72F);
-      float w = radius * 0.42F;
-      nativeLine(buffer, m, 0.0F, len * 0.5F, 0.0F, 0.0F, -len * 0.28F, 0.0F, color);
-      nativeLine(buffer, m, 0.0F, len * 0.5F, 0.0F, -w, len * 0.28F, 0.0F, color);
-      nativeLine(buffer, m, 0.0F, len * 0.5F, 0.0F, w, len * 0.28F, 0.0F, color);
-      nativeLine(buffer, m, -w, len * 0.28F, 0.0F, w, len * 0.28F, 0.0F, color);
-      nativeLine(buffer, m, -w * 0.55F, len * 0.28F, 0.0F, w * 0.55F, -len * 0.28F, 0.0F, color);
-      nativeLine(buffer, m, w * 0.55F, len * 0.28F, 0.0F, -w * 0.55F, -len * 0.28F, 0.0F, color);
-      nativeLine(buffer, m, -w * 0.55F, -len * 0.28F, 0.0F, w * 0.55F, -len * 0.28F, 0.0F, color);
-      nativeLine(buffer, m, 0.0F, -len * 0.28F, -w * 0.5F, 0.0F, -len * 0.5F, w * 0.5F, color);
-      nativeLine(buffer, m, 0.0F, -len * 0.28F, w * 0.5F, 0.0F, -len * 0.5F, -w * 0.5F, color);
-      matrices.method_22909();
-   }
+   private static final String[] SWORD_TEXTURES = new String[]{
+      "textures/item/diamond_sword.png",
+      "textures/item/netherite_sword.png",
+      "textures/item/iron_sword.png",
+      "textures/item/golden_sword.png"
+   };
 
-   private static void renderNativeSkull(class_4588 buffer, class_4587 matrices, double x, double y, double z, float radius, float height, int color, long time) {
-      matrices.method_22903();
-      matrices.method_22904(x, y + (double)height * 0.5, z);
-      matrices.method_22907(class_7833.field_40718.rotationDegrees((float)(time / 30L % 360L)));
-      Matrix4f m = matrices.method_23760().method_23761();
-      float w = radius * 0.72F;
-      float h = Math.max(0.28F, height * 0.3F);
-      float d = w * 0.7F;
-      float[][] corners = new float[][]{{-w, -h, -d}, {w, -h, -d}, {w, h, -d}, {-w, h, -d}, {-w, -h, d}, {w, -h, d}, {w, h, d}, {-w, h, d}};
-      int[][] edges = new int[][]{{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-
-      for (int[] edge : edges) {
-         float[] a = corners[edge[0]];
-         float[] b = corners[edge[1]];
-         nativeLine(buffer, m, a[0], a[1], a[2], b[0], b[1], b[2], color);
+   public static void renderSwordBillboards(
+      class_4598 immediate,
+      class_4587 matrices,
+      class_4184 camera,
+      double tx,
+      double ty,
+      double tz,
+      float radius,
+      float height,
+      int color,
+      long time,
+      float alphaPC
+   ) {
+      if (alphaPC <= 0.001F) {
+         return;
       }
 
-      nativeLine(buffer, m, -w * 0.55F, -h, -d, -w * 0.55F, -h * 1.45F, d * 0.25F, color);
-      nativeLine(buffer, m, w * 0.55F, -h, -d, w * 0.55F, -h * 1.45F, d * 0.25F, color);
-      matrices.method_22909();
+      int count = 6;
+      double centerY = ty + (double)height * 0.5;
+      double orbit = (double)(time % 4000L) / 4000.0 * (Math.PI * 2.0);
+      class_2960 glowTex = visualTexture("glow.png");
+      int glowAlpha = (int)(70.0F * alphaPC);
+      int texAlpha = (int)(255.0F * alphaPC);
+
+      for (int i = 0; i < count; i++) {
+         double angle = orbit + (double)i * (Math.PI * 2.0 / (double)count);
+         double px = tx + Math.cos(angle) * (double)radius * 1.15;
+         double pz = tz + Math.sin(angle) * (double)radius * 1.15;
+         double py = centerY + Math.sin((double)time * 0.0022 + (double)i * 1.1) * 0.18;
+         float spin = (float)(time * 0.0016 + (double)i * 0.9);
+         float sx = Math.max(0.3F, height * 0.34F);
+         float sy = sx * 1.9F;
+         drawBillboardQuad(immediate, matrices, camera, px, py, pz, sx * 1.9F, sy * 1.9F, glowTex, color, glowAlpha);
+         class_2960 swordTex = class_2960.method_60655("minecraft", SWORD_TEXTURES[i % SWORD_TEXTURES.length]);
+         drawBillboardTESP(immediate, matrices, camera, px, py, pz, sx, sy, spin, swordTex, -1, texAlpha);
+      }
+   }
+
+   public static void renderSkullBillboard(
+      class_4598 immediate,
+      class_4587 matrices,
+      class_4184 camera,
+      double tx,
+      double ty,
+      double tz,
+      float radius,
+      float height,
+      int color,
+      long time,
+      float alphaPC
+   ) {
+      if (alphaPC <= 0.001F) {
+         return;
+      }
+
+      double centerY = ty + (double)height * 0.55;
+      float size = Math.max(0.45F, height * 0.6F);
+      float spin = (float)((double)(time % 6000L) / 6000.0 * (Math.PI * 2.0));
+      class_2960 skullTex = class_2960.method_60655("minecraft", "textures/entity/banner/skull.png");
+      class_2960 glowTex = visualTexture("glow.png");
+      int glowAlpha = (int)(80.0F * alphaPC);
+      int texAlpha = (int)(255.0F * alphaPC);
+      drawBillboardQuad(immediate, matrices, camera, tx, centerY, tz, size * 2.1F, size * 2.1F, glowTex, color, glowAlpha);
+      drawBillboardTESP(immediate, matrices, camera, tx, centerY, tz, size, size, spin, skullTex, -1, texAlpha);
    }
 
    private static void renderNativeAura(class_4588 buffer, class_4587 matrices, double x, double y, double z, float radius, float height, int color, long time) {
@@ -1429,8 +1476,8 @@ public class TargetEsp extends Module implements ModulePreview {
       if (alphaPC <= 0.001F) return;
       double t = animSeconds(now, speed);
       class_2960 texture = visualTexture("chain.png");
-      int links = 36;
-      float linkH = 0.42F;
+      int links = 16;
+      float linkH = 0.6F;
       int alpha = (int)(255.0F * alphaPC);
       double centerY = ty + (double)height * 0.5;
       float maxTilt = 45.0F;
@@ -1438,7 +1485,7 @@ public class TargetEsp extends Module implements ModulePreview {
 
       for (int c = 0; c < 2; c++) {
          float tilt = c == 0 ? currentTilt : -currentTilt;
-         double spin = (c == 0 ? 1.0 : -1.0) * t * 2.5;
+         double spin = (c == 0 ? 1.0 : -1.0) * t * 1.4;
 
          matrices.method_22903();
          matrices.method_22904(tx, centerY, tz);
@@ -1578,20 +1625,50 @@ public class TargetEsp extends Module implements ModulePreview {
       long now,
       float speed
    ) {
+      if (alphaPC <= 0.001F) {
+         return;
+      }
+
       double t = animSeconds(now, speed);
       int count = 5;
       int alpha = (int)(235.0F * alphaPC);
+      class_4588 fill = immediate.method_73477(RING_FILL_LAYER);
+      class_4588 line = immediate.method_73477(RING_LINE_LAYER);
+      int fillColor = ColorUtil.multAlpha(color, alphaPC);
+      int lineColor = ColorUtil.replAlpha(color, alpha);
 
       for (int i = 0; i < count; i++) {
-         double angle = t * 0.8 + (double)i * ((Math.PI * 2) / (double)count);
+         double angle = t * 0.8 + (double)i * (Math.PI * 2.0 / (double)count);
          double px = tx + Math.cos(angle) * (double)radius;
          double pz = tz + Math.sin(angle) * (double)radius;
          double py = ty + (double)height * 0.5 + Math.sin(t * 1.3 + (double)i) * (double)height * 0.3;
-         class_2960 texture = visualTexture("diamond_" + (i % 4 + 1) + ".png");
-         float spin = (float)(t * 1.6 + (double)i);
-         float sx = 0.28F * (0.35F + 0.65F * Math.abs((float)Math.cos((double)spin)));
-         float sy = 0.42F;
-         drawBillboardTESP(immediate, matrices, camera, px, py, pz, sx, sy, 0.0F, texture, color, alpha);
+         matrices.method_22903();
+         matrices.method_22904(px, py, pz);
+         matrices.method_22907(class_7833.field_40716.rotationDegrees((float)Math.toDegrees(t * 1.7 + (double)i)));
+         matrices.method_22907(class_7833.field_40714.rotationDegrees(14.0F + (float)Math.sin(t + (double)i) * 12.0F));
+         Matrix4f m = matrices.method_23760().method_23761();
+         float s = 0.3F;
+         drawOctahedron(fill, line, m, s, s * 1.7F, s, fillColor, lineColor);
+         matrices.method_22909();
+      }
+   }
+
+   private static void drawOctahedron(class_4588 fill, class_4588 line, Matrix4f m, float sx, float sy, float sz, int fillColor, int lineColor) {
+      float[][] eq = new float[][]{{sx, 0.0F, 0.0F}, {0.0F, 0.0F, sz}, {-sx, 0.0F, 0.0F}, {0.0F, 0.0F, -sz}};
+
+      for (int i = 0; i < 4; i++) {
+         int j = (i + 1) % 4;
+         fill.method_22918(m, 0.0F, sy, 0.0F).method_39415(fillColor);
+         fill.method_22918(m, eq[i][0], 0.0F, eq[i][2]).method_39415(fillColor);
+         fill.method_22918(m, eq[j][0], 0.0F, eq[j][2]).method_39415(fillColor);
+         fill.method_22918(m, eq[j][0], 0.0F, eq[j][2]).method_39415(fillColor);
+         fill.method_22918(m, 0.0F, -sy, 0.0F).method_39415(fillColor);
+         fill.method_22918(m, eq[j][0], 0.0F, eq[j][2]).method_39415(fillColor);
+         fill.method_22918(m, eq[i][0], 0.0F, eq[i][2]).method_39415(fillColor);
+         fill.method_22918(m, eq[i][0], 0.0F, eq[i][2]).method_39415(fillColor);
+         nativeLine(line, m, 0.0F, sy, 0.0F, eq[i][0], 0.0F, eq[i][2], lineColor);
+         nativeLine(line, m, 0.0F, -sy, 0.0F, eq[i][0], 0.0F, eq[i][2], lineColor);
+         nativeLine(line, m, eq[i][0], 0.0F, eq[i][2], eq[j][0], 0.0F, eq[j][2], lineColor);
       }
    }
 
@@ -1754,7 +1831,7 @@ public class TargetEsp extends Module implements ModulePreview {
       matrices.method_22909();
    }
 
-   public static void renderCardsESP(
+   public static void renderVoidESP(
       class_4598 immediate,
       class_4587 matrices,
       class_4184 camera,
@@ -1795,82 +1872,7 @@ public class TargetEsp extends Module implements ModulePreview {
       float alphaPC,
       long now
    ) {
-      if (alphaPC <= 0.001F) return;
-      class_2960 swordBodyTex = visualTexture("sword_body.png");
-      class_2960 swordGlowTex = visualTexture("sword_glow.png");
-      class_2960 swordOutlineTex = visualTexture("sword_outline.png");
-
-      int swords = 8;
-      double centerY = ty + (double)height * 0.45;
-      double speedVal = 2200.0;
-      double orbitAngle = ((double)(now % (long)speedVal) / speedVal) * (Math.PI * 2.0);
-
-      float sw = 0.22F;
-      float sh = 0.44F;
-
-      int themeColor = ColorUtil.fade(1);
-      int glowColor = ColorUtil.replAlpha(themeColor, (int)(180.0F * alphaPC));
-      int outlineColor = ColorUtil.replAlpha(themeColor, (int)(255.0F * alphaPC));
-      int innerBodyColor = ColorUtil.replAlpha(0xFFFFFF, (int)(140.0F * alphaPC));
-
-      // 3D volumetric offset depths for the volumetric holographic sword
-      float[] layerDepths = new float[]{-0.035F, 0.0F, 0.035F};
-
-      for (int i = 0; i < swords; i++) {
-         double swordAngle = orbitAngle + (double)i * (Math.PI * 2.0 / (double)swords);
-         double bob = Math.sin((double)now * 0.0035 + (double)i * (Math.PI / 4.0)) * 0.12;
-         double px = tx + Math.cos(swordAngle) * (double)radius;
-         double pz = tz + Math.sin(swordAngle) * (double)radius;
-         double py = centerY + bob;
-
-         // Rotate sword so it angles inward towards target slightly (tangent spin)
-         float yawFacing = (float)Math.toDegrees(Math.atan2(tx - px, tz - pz));
-
-         matrices.method_22903();
-         matrices.method_22904(px, py, pz);
-         // Rotate sword around vertical axis and angle it pointing downwards
-         matrices.method_22907(class_7833.field_40716.rotationDegrees(yawFacing));
-         matrices.method_22907(class_7833.field_40714.rotationDegrees(15.0F));
-
-         Matrix4f matrix = matrices.method_23760().method_23761();
-
-         // 1. Soft Bloom Glow Layer (wider halo)
-         class_4588 glowConsumer = immediate.method_73477(ROMB_ESP.apply(swordGlowTex));
-         float gw = sw * 1.35F;
-         float gh = sh * 1.35F;
-         glowConsumer.method_22918(matrix, -gw, -gh, 0.0F).method_39415(glowColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         glowConsumer.method_22918(matrix, gw, -gh, 0.0F).method_39415(glowColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         glowConsumer.method_22918(matrix, gw, gh, 0.0F).method_39415(glowColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         glowConsumer.method_22918(matrix, -gw, gh, 0.0F).method_39415(glowColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-
-         // 2. Volumetric 3D layers (front, center, back)
-         class_4588 bodyConsumer = immediate.method_73477(ROMB_ESP.apply(swordBodyTex));
-         class_4588 outlineConsumer = immediate.method_73477(ROMB_ESP.apply(swordOutlineTex));
-
-         for (float depth : layerDepths) {
-            // Semi-transparent sword body
-            bodyConsumer.method_22918(matrix, -sw, -sh, depth).method_39415(innerBodyColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            bodyConsumer.method_22918(matrix, sw, -sh, depth).method_39415(innerBodyColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            bodyConsumer.method_22918(matrix, sw, sh, depth).method_39415(innerBodyColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            bodyConsumer.method_22918(matrix, -sw, sh, depth).method_39415(innerBodyColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-
-            // Colored theme outline
-            outlineConsumer.method_22918(matrix, -sw, -sh, depth).method_39415(outlineColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            outlineConsumer.method_22918(matrix, sw, -sh, depth).method_39415(outlineColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            outlineConsumer.method_22918(matrix, sw, sh, depth).method_39415(outlineColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-            outlineConsumer.method_22918(matrix, -sw, sh, depth).method_39415(outlineColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(0.0F, 0.0F, 1.0F);
-         }
-
-         // Cross-quad at 90 degrees to give full volumetric 3D cross depth
-         for (float lateral : new float[]{-0.02F, 0.02F}) {
-            outlineConsumer.method_22918(matrix, lateral, -sh, -sw * 0.4F).method_39415(outlineColor).method_22913(0.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
-            outlineConsumer.method_22918(matrix, lateral, -sh, sw * 0.4F).method_39415(outlineColor).method_22913(1.0F, 1.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
-            outlineConsumer.method_22918(matrix, lateral, sh, sw * 0.4F).method_39415(outlineColor).method_22913(1.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
-            outlineConsumer.method_22918(matrix, lateral, sh, -sw * 0.4F).method_39415(outlineColor).method_22913(0.0F, 0.0F).method_22922(class_4608.field_21444).method_60803(15728880).method_22914(1.0F, 0.0F, 0.0F);
-         }
-
-         matrices.method_22909();
-      }
+      renderSwordBillboards(immediate, matrices, camera, tx, ty, tz, radius * 0.85F, height, color, now, alphaPC);
    }
 
    public static void renderDiamondESP(
@@ -1888,16 +1890,81 @@ public class TargetEsp extends Module implements ModulePreview {
       float size,
       int styleIndex
    ) {
+      if (alphaPC <= 0.001F) {
+         return;
+      }
+
       double t = animSeconds(now, speed);
-      String[] textures = new String[]{"diamond_1.png", "diamond_2.png", "diamond_3.png", "diamond_4.png"};
-      class_2960 texture = visualTexture(textures[Math.floorMod(styleIndex, textures.length)]);
-      class_2960 glow = visualTexture("glow.png");
-      double py = ty + (double)height * 0.55 + Math.sin(t * 1.2) * 0.08;
-      float spin = (float)(t * 1.8);
-      float sx = size * (0.3F + 0.7F * Math.abs((float)Math.cos((double)spin)));
+      int style = Math.floorMod(styleIndex, 4);
       int alpha = (int)(235.0F * alphaPC);
-      drawBillboardTESP(immediate, matrices, camera, tx, py, tz, size * 1.7F, size * 1.7F, 0.0F, glow, color, (int)((float)alpha * 0.3F));
-      drawBillboardTESP(immediate, matrices, camera, tx, py, tz, sx, size, 0.0F, texture, color, alpha);
+      int lineColor = ColorUtil.replAlpha(color, alpha);
+      class_4588 fill = immediate.method_73477(RING_FILL_LAYER);
+      class_4588 line = immediate.method_73477(RING_LINE_LAYER);
+
+      if (style == 2) {
+         double py = ty + (double)height * 0.55;
+         matrices.method_22903();
+         matrices.method_22904(tx, py, tz);
+         matrices.method_22907(class_7833.field_40716.rotationDegrees((float)Math.toDegrees(t * 0.9)));
+         Matrix4f m = matrices.method_23760().method_23761();
+         float rr = size * 1.35F;
+         float b = Math.max(0.12F, size * 0.3F);
+         float[][] corners = new float[4][];
+
+         for (int k = 0; k < 4; k++) {
+            double a = Math.PI / 4.0 + (double)k * (Math.PI / 2.0);
+            corners[k] = new float[]{(float)(Math.cos(a) * (double)rr), 0.0F, (float)(Math.sin(a) * (double)rr)};
+         }
+
+         for (int k = 0; k < 4; k++) {
+            float[] c = corners[k];
+            float[] prev = corners[(k + 3) % 4];
+            float[] next = corners[(k + 1) % 4];
+            float dx1 = prev[0] - c[0];
+            float dz1 = prev[2] - c[2];
+            float dx2 = next[0] - c[0];
+            float dz2 = next[2] - c[2];
+            float l1 = (float)Math.sqrt(dx1 * dx1 + dz1 * dz1);
+            float l2 = (float)Math.sqrt(dx2 * dx2 + dz2 * dz2);
+            if (l1 > 1.0E-4F) {
+               nativeLine(line, m, c[0], c[1], c[2], c[0] - dx1 / l1 * b, c[1], c[2] - dz1 / l1 * b, lineColor);
+            }
+
+            if (l2 > 1.0E-4F) {
+               nativeLine(line, m, c[0], c[1], c[2], c[0] - dx2 / l2 * b, c[1], c[2] - dz2 / l2 * b, lineColor);
+            }
+         }
+
+         matrices.method_22909();
+      } else if (style == 3) {
+         matrices.method_22903();
+         matrices.method_22904(tx, ty + 0.06, tz);
+         matrices.method_22907(class_7833.field_40716.rotationDegrees(45.0F + (float)Math.toDegrees(t * 0.7)));
+         Matrix4f m = matrices.method_23760().method_23761();
+         float d = size * 1.15F;
+         int fillColor = ColorUtil.multAlpha(color, alphaPC * 0.3F);
+         fill.method_22918(m, -d, 0.0F, -d).method_39415(fillColor);
+         fill.method_22918(m, d, 0.0F, -d).method_39415(fillColor);
+         fill.method_22918(m, d, 0.0F, d).method_39415(fillColor);
+         fill.method_22918(m, -d, 0.0F, d).method_39415(fillColor);
+         nativeLine(line, m, -d, 0.0F, -d, d, 0.0F, -d, lineColor);
+         nativeLine(line, m, d, 0.0F, -d, d, 0.0F, d, lineColor);
+         nativeLine(line, m, d, 0.0F, d, -d, 0.0F, d, lineColor);
+         nativeLine(line, m, -d, 0.0F, d, -d, 0.0F, -d, lineColor);
+         matrices.method_22909();
+      } else {
+         double py = ty + (double)height * 0.55 + Math.sin(t * 1.2) * 0.08;
+         class_2960 glow = visualTexture("glow.png");
+         drawBillboardQuad(immediate, matrices, camera, tx, py, tz, size * 1.7F, size * 1.7F, glow, color, (int)((float)alpha * 0.3F));
+         matrices.method_22903();
+         matrices.method_22904(tx, py, tz);
+         matrices.method_22907(class_7833.field_40716.rotationDegrees((float)Math.toDegrees(t * 1.8)));
+         matrices.method_22907(class_7833.field_40714.rotationDegrees(10.0F));
+         Matrix4f m = matrices.method_23760().method_23761();
+         int fillColor = ColorUtil.multAlpha(color, style == 0 ? alphaPC * 0.4F : alphaPC * 0.15F);
+         drawOctahedron(fill, line, m, size * 0.8F, size * 0.5F, size * 0.8F, fillColor, lineColor);
+         matrices.method_22909();
+      }
    }
 
    public static void renderScanESP(

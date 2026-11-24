@@ -36,8 +36,8 @@ import ru.mentions.manager.event_impl.GlassHandsRenderEvent;
 import ru.mentions.manager.event_impl.HandAnimationEvent;
 import ru.mentions.manager.event_impl.RenderItemEvent;
 import ru.mentions.module.impl.render.GlassHands;
+import ru.mentions.module.impl.render.HandAura;
 import ru.mentions.module.impl.render.Hands;
-import ru.mentions.module.impl.render.Hands3D;
 import ru.mentions.module.impl.render.NoRender;
 import ru.mentions.module.impl.render.SwingAnimation;
 import ru.mentions.screen.HandsEditor;
@@ -57,100 +57,6 @@ public abstract class HeldItemRendererMixin {
 
    @Shadow
    public abstract void method_3233(class_1309 entity, class_1799 item, class_811 mode, class_4587 matrices, class_11659 queue, int light);
-
-   @Inject(
-      method = {"method_3228"},
-      at = {@At("HEAD")},
-      cancellable = true
-   )
-   private void hands3d$renderFirstPerson(
-      class_742 player,
-      float tickProgress,
-      float pitch,
-      class_1268 hand,
-      float swingProgress,
-      class_1799 item,
-      float equipProgress,
-      class_4587 matrices,
-      class_11659 queue,
-      int light,
-      CallbackInfo ci
-   ) {
-      if (DualWindowService.isCleanPass()) {
-         return;
-      }
-
-      Hands3D module = Hands3D.get();
-      if (module == null || !module.isEnabled()) {
-         return;
-      }
-
-      // порожня рука, використання предмета (лук, арбалет, спис, щит, підзорна труба)
-      // та особливі предмети лишаються на ванільному рендері
-      if (player.method_31550() || item.method_7960() || player.method_6115()) {
-         return;
-      }
-
-      if (!module.bothHands.getValue() && hand == class_1268.field_5810) {
-         return;
-      }
-
-      if (item.method_31574(class_1802.field_8399) || item.method_31574(class_1802.field_8102)) {
-         return;
-      }
-
-      class_1306 arm = hand == class_1268.field_5808 ? player.method_6068() : player.method_6068().method_5928();
-      int side = arm == class_1306.field_6183 ? 1 : -1;
-
-      if (module.showArm.getValue()) {
-         matrices.method_22903();
-         this.method_3219(matrices, queue, light, equipProgress, swingProgress, arm);
-         matrices.method_22909();
-      }
-
-      float s = module.scale.getValue();
-      float ox = module.offsetX.getValue() * (float)side;
-      float oy = module.offsetY.getValue();
-      float oz = module.offsetZ.getValue();
-      float rx = module.rotateX.getValue();
-      float ry = module.rotateY.getValue() * (float)side;
-      float rz = module.rotateZ.getValue() * (float)side;
-
-      matrices.method_22903();
-      this.method_3224(matrices, arm, equipProgress);
-      HandAnimationEvent animationEvent = new HandAnimationEvent(matrices, hand, swingProgress, equipProgress, arm);
-      animationEvent.hook();
-      if (!animationEvent.isCancelled() && module.vanillaSwing.getValue()) {
-         class_12122 swingType = item.method_75218().comp_4975();
-         if (swingType == class_12122.field_63400) {
-            class_12152.method_75391(swingProgress, matrices, side, arm);
-         } else if (swingType != class_12122.field_63398) {
-            this.method_65816(swingProgress, matrices, side, arm);
-         }
-      }
-
-      matrices.method_46416(ox, oy, oz);
-      if (rx != 0.0F) {
-         matrices.method_22907(class_7833.field_40714.rotationDegrees(rx));
-      }
-
-      if (ry != 0.0F) {
-         matrices.method_22907(class_7833.field_40716.rotationDegrees(ry));
-      }
-
-      if (rz != 0.0F) {
-         matrices.method_22907(class_7833.field_40718.rotationDegrees(rz));
-      }
-
-      if (s != 1.0F) {
-         matrices.method_22905(s, s, s);
-      }
-
-      class_811 renderMode = arm == class_1306.field_6183 ? class_811.field_4322 : class_811.field_4321;
-      this.method_3233(player, item, renderMode, matrices, queue, light);
-      matrices.method_22909();
-      ci.cancel();
-   }
 
    @WrapWithCondition(
       method = {"method_3222"},
@@ -322,6 +228,8 @@ public abstract class HeldItemRendererMixin {
                new GlassHandsRenderEvent(GlassHandsRenderEvent.Phase.POST, matrices, tickProgress).hook();
             }
          }
+
+         HandAura.renderHandsAura(matrices);
       }
    }
 

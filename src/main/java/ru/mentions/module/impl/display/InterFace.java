@@ -19,6 +19,7 @@ import ru.mentions.module.api.settings.impl.MultiBooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.module.impl.display.interfaceimpl.ArmorHud;
 import ru.mentions.module.impl.display.interfaceimpl.ArrayListHud;
+import ru.mentions.module.impl.display.interfaceimpl.HealthHud;
 import ru.mentions.module.impl.display.interfaceimpl.Information;
 import ru.mentions.module.impl.display.interfaceimpl.KeyBinds;
 import ru.mentions.module.impl.display.interfaceimpl.MusicHud;
@@ -28,6 +29,7 @@ import ru.mentions.module.impl.display.interfaceimpl.ScoreBoardHud;
 import ru.mentions.module.impl.display.interfaceimpl.TargetHud;
 import ru.mentions.module.impl.display.interfaceimpl.UseTrackerHud;
 import ru.mentions.module.impl.display.interfaceimpl.WaterMark;
+import ru.mentions.module.impl.misc.StreamBypass;
 import ru.mentions.module.impl.player.ClickHelper;
 import ru.mentions.utils.other.Instance;
 import ru.mentions.utils.potion.CustomBuffs;
@@ -51,6 +53,7 @@ public class InterFace extends Module {
       new BooleanSetting("Notifications", true),
       new BooleanSetting("Target Hud", true),
       new BooleanSetting("Armor HUD", true),
+      new BooleanSetting("Health HUD", true),
       new BooleanSetting("Item hud", true),
       new BooleanSetting("Use Tracker", true),
       new BooleanSetting("ScoreBoard", true)
@@ -169,6 +172,7 @@ public class InterFace extends Module {
    public DragSetting notifications = new DragSetting(this, "Notifications", new Vector2f(0.0F, 200.0F));
    public DragSetting targetHudDrag = new DragSetting(this, "Target Hud", new Vector2f(90.0F, 40.0F));
    public DragSetting armorHudDrag = new DragSetting(this, "Armor HUD", new Vector2f(300.0F, 300.0F));
+   public DragSetting healthHudDrag = new DragSetting(this, "Health HUD", new Vector2f(10.0F, 70.0F));
    public DragSetting itemHud = new DragSetting(this, "Item hud", new Vector2f(200.0F, 90.0F));
    public DragSetting useTracker = new DragSetting(this, "Use Tracker", new Vector2f(200.0F, 120.0F));
    public DragSetting scoreBoard = new DragSetting(this, "ScoreBoard", new Vector2f(10.0F, 150.0F));
@@ -181,6 +185,7 @@ public class InterFace extends Module {
    private final Notify notifyHud = new Notify();
    private final TargetHud targetHud = new TargetHud();
    private final ArmorHud armorHud = new ArmorHud();
+   private final HealthHud healthHud = new HealthHud();
    private final UseTrackerHud useTrackerHud = new UseTrackerHud();
    private final ScoreBoardHud scoreBoardHud = new ScoreBoardHud();
 
@@ -201,7 +206,7 @@ public class InterFace extends Module {
    }
 
    public boolean isDynamicIslandActive() {
-      return this.element.getValue("Water mark") && this.watermarkMode.is("dynamic island");
+      return !StreamBypass.isWatermarkHidden() && this.element.getValue("Water mark") && this.watermarkMode.is("dynamic island");
    }
 
    @Override
@@ -247,6 +252,11 @@ public class InterFace extends Module {
    @EventHandler
    public void onDisplayEvent(EventDisplay eventDisplay) {
       if (mc.field_1724 != null && mc.field_1687 != null && this.isEnabled()) {
+         if (StreamBypass.isHudHidden()) {
+            return;
+         }
+
+         boolean hideWatermark = StreamBypass.isWatermarkHidden();
          if (this.element.getValue("Potions")) {
             this.potions.onRender(this.potion, this, eventDisplay);
          }
@@ -259,7 +269,7 @@ public class InterFace extends Module {
             this.keyBinds.onRender(this.keyBind, this);
          }
 
-         if (this.element.getValue("Water mark")) {
+         if (!hideWatermark && this.element.getValue("Water mark")) {
             this.waterMarkElemnt.onRender(this.waterMark, this, this.musicHud);
          } else {
             this.waterMark.active = false;
@@ -286,6 +296,10 @@ public class InterFace extends Module {
 
          if (this.element.getValue("Armor HUD")) {
             this.armorHud.onRender(this.armorHudDrag, this, eventDisplay);
+         }
+
+         if (this.element.getValue("Health HUD")) {
+            this.healthHud.onRender(this.healthHudDrag, this);
          }
 
          if (this.element.getValue("Use Tracker")) {

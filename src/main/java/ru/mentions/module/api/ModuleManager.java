@@ -26,6 +26,10 @@ import ru.mentions.module.impl.combat.MaceHelper;
 import ru.mentions.module.impl.combat.NoFriendDamage;
 import ru.mentions.module.impl.combat.NoSlotChange;
 import ru.mentions.module.impl.combat.PotionHelper;
+import ru.mentions.module.impl.combat.ProjectileAim;
+import ru.mentions.module.impl.combat.ShiftTap;
+import ru.mentions.module.impl.combat.SpearSwap;
+import ru.mentions.module.impl.combat.StunSlam;
 import ru.mentions.module.impl.combat.TargetPearl;
 import ru.mentions.module.impl.combat.UseTracker;
 import ru.mentions.module.impl.display.Arrows;
@@ -40,6 +44,7 @@ import ru.mentions.module.impl.misc.AutoEZ;
 import ru.mentions.module.impl.misc.AutoParser;
 import ru.mentions.module.impl.misc.Optimization;
 import ru.mentions.module.impl.misc.SafeMode;
+import ru.mentions.module.impl.misc.StreamBypass;
 import ru.mentions.module.impl.movement.AirStuck;
 import ru.mentions.module.impl.movement.NoSlow;
 import ru.mentions.module.impl.player.InventoryMove;
@@ -89,7 +94,6 @@ import ru.mentions.module.impl.render.GlassHands;
 import ru.mentions.module.impl.render.Globals;
 import ru.mentions.module.impl.render.Grybochki;
 import ru.mentions.module.impl.render.Hands;
-import ru.mentions.module.impl.render.Hands3D;
 import ru.mentions.module.impl.render.HealthAlert;
 import ru.mentions.module.impl.render.ItemEsp;
 import ru.mentions.module.impl.render.ItemPhysics;
@@ -151,6 +155,28 @@ import ru.mentions.module.impl.utils.ReportHelper;
 import ru.mentions.module.impl.utils.SPJoiner;
 import ru.mentions.module.impl.utils.UnHook;
 import ru.mentions.module.impl.utils.WardenHelper;
+import ru.mentions.module.impl.movement.EdgeJump;
+import ru.mentions.module.impl.movement.TimerModule;
+import ru.mentions.module.impl.movement.NoPitchLimit;
+import ru.mentions.module.impl.movement.TrapdoorBypass;
+import ru.mentions.module.impl.combat.NoEntityTrace;
+import ru.mentions.module.impl.combat.AutoDodge;
+import ru.mentions.module.impl.combat.Backtrack;
+import ru.mentions.module.impl.combat.AutoCart;
+import ru.mentions.module.impl.combat.TotemPopNotifier;
+import ru.mentions.module.impl.player.OpenWalls;
+import ru.mentions.module.impl.player.AutoAuth;
+import ru.mentions.module.impl.misc.PotionCombiner;
+import ru.mentions.module.impl.misc.RPSpoofer;
+import ru.mentions.module.impl.misc.ProxyModule;
+import ru.mentions.module.impl.misc.HitSound;
+import ru.mentions.module.impl.misc.StaffAlert;
+import ru.mentions.module.impl.render.HandAura;
+import ru.mentions.module.impl.render.ChatAnimator;
+import ru.mentions.module.impl.render.HotbarAnimator;
+import ru.mentions.module.impl.render.MotionBlur;
+import ru.mentions.module.impl.render.BodyGlow;
+import ru.mentions.module.impl.render.HitBubble;
 
 @Environment(EnvType.CLIENT)
 public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, Module> {
@@ -170,6 +196,10 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new AntiBot(),
          new UseTracker(),
          new MaceHelper(),
+         new ProjectileAim(),
+         new StunSlam(),
+         new ShiftTap(),
+         new SpearSwap(),
          new Sprint(),
          new NoSlow(),
          new Spider(),
@@ -219,7 +249,6 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new KillEffect(),
          new AspectRatio(),
          new Hands(),
-         new Hands3D(),
          new Tracers(),
          new TntTimer(),
          new Structures(),
@@ -246,6 +275,7 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new AutoEZ(),
          new AutoParser(),
          new SafeMode(),
+         new StreamBypass(),
          new AlertHelper(),
          new Optimization(),
          new LockSlot(),
@@ -292,7 +322,29 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new ShowInvisibleSystem(),
          new CameraTweaksSystem(),
          new KineticLyrics(),
-         new Globals()
+         new Globals(),
+         new EdgeJump(),
+         new TimerModule(),
+         new NoPitchLimit(),
+         new TrapdoorBypass(),
+         new NoEntityTrace(),
+         new AutoDodge(),
+         new Backtrack(),
+         new AutoCart(),
+         new TotemPopNotifier(),
+         new OpenWalls(),
+         new AutoAuth(),
+         new PotionCombiner(),
+         new RPSpoofer(),
+         new ProxyModule(),
+         new HitSound(),
+         new StaffAlert(),
+         new HandAura(),
+         new ChatAnimator(),
+         new HotbarAnimator(),
+         new MotionBlur(),
+         new BodyGlow(),
+         new HitBubble()
       );
       this.values().stream().filter(Module::isAutoEnabled).forEach(module -> module.setEnabled(true, false));
       Client.eventHandler().subscribe(this);
