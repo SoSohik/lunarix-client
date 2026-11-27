@@ -24,6 +24,7 @@ import ru.mentions.module.impl.display.interfaceimpl.Information;
 import ru.mentions.module.impl.display.interfaceimpl.KeyBinds;
 import ru.mentions.module.impl.display.interfaceimpl.MusicHud;
 import ru.mentions.module.impl.display.interfaceimpl.Notify;
+import ru.mentions.module.impl.display.interfaceimpl.Cooldowns;
 import ru.mentions.module.impl.display.interfaceimpl.Potions;
 import ru.mentions.module.impl.display.interfaceimpl.ScoreBoardHud;
 import ru.mentions.module.impl.display.interfaceimpl.TargetHud;
@@ -48,6 +49,7 @@ public class InterFace extends Module {
       new BooleanSetting("Information", true),
       new BooleanSetting("Key Binds", true),
       new BooleanSetting("Potions", true),
+      new BooleanSetting("Cooldowns", true),
       new BooleanSetting("Music Player", true),
       new BooleanSetting("ArrayList", true),
       new BooleanSetting("Notifications", true),
@@ -167,6 +169,7 @@ public class InterFace extends Module {
    public DragSetting information = new DragSetting(this, "Information", new Vector2f(10.0F, 30.0F));
    public DragSetting keyBind = new DragSetting(this, "Key Binds", new Vector2f(10.0F, 50.0F));
    public DragSetting potion = new DragSetting(this, "Potions", new Vector2f(90.0F, 50.0F));
+   public DragSetting cooldownsDrag = new DragSetting(this, "Cooldowns", new Vector2f(90.0F, 120.0F));
    public DragSetting music = new DragSetting(this, "Music Player", new Vector2f(10.0F, 400.0F));
    public DragSetting arrayList = new DragSetting(this, "ArrayList", new Vector2f(90.0F, 40.0F));
    public DragSetting notifications = new DragSetting(this, "Notifications", new Vector2f(0.0F, 200.0F));
@@ -180,6 +183,7 @@ public class InterFace extends Module {
    private final Information informationElemnt = new Information();
    private final KeyBinds keyBinds = new KeyBinds();
    private final Potions potions = new Potions();
+   private final Cooldowns cooldowns = new Cooldowns();
    private final MusicHud musicHud = new MusicHud();
    private final ArrayListHud arrayListHud = new ArrayListHud();
    private final Notify notifyHud = new Notify();
@@ -206,7 +210,7 @@ public class InterFace extends Module {
    }
 
    public boolean isDynamicIslandActive() {
-      return !StreamBypass.isWatermarkHidden() && this.element.getValue("Water mark") && this.watermarkMode.is("dynamic island");
+      return !StreamBypass.isWatermarkHidden() && !(ru.mentions.window.DualWindowService.isCleanPass() && ru.mentions.module.impl.misc.ScreenMirror.shouldHideWatermark()) && this.element.getValue("Water mark") && this.watermarkMode.is("dynamic island");
    }
 
    @Override
@@ -252,13 +256,16 @@ public class InterFace extends Module {
    @EventHandler
    public void onDisplayEvent(EventDisplay eventDisplay) {
       if (mc.field_1724 != null && mc.field_1687 != null && this.isEnabled()) {
-         if (StreamBypass.isHudHidden()) {
+         if (StreamBypass.isHudHidden() || (ru.mentions.window.DualWindowService.isCleanPass() && ru.mentions.module.impl.misc.ScreenMirror.shouldHideHud())) {
             return;
          }
 
-         boolean hideWatermark = StreamBypass.isWatermarkHidden();
+         boolean hideWatermark = StreamBypass.isWatermarkHidden() || (ru.mentions.window.DualWindowService.isCleanPass() && ru.mentions.module.impl.misc.ScreenMirror.shouldHideWatermark());
          if (this.element.getValue("Potions")) {
             this.potions.onRender(this.potion, this, eventDisplay);
+         }
+         if (this.element.getValue("Cooldowns")) {
+            this.cooldowns.onRender(this.cooldownsDrag, this, eventDisplay);
          }
 
          if (this.element.getValue("Information")) {

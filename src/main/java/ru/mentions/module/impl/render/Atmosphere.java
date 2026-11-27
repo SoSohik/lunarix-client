@@ -36,10 +36,7 @@ public final class Atmosphere extends Module {
    @Override
    public boolean isEnabled() {
       WorldTweaks wt = WorldTweaks.get();
-      if (wt != null && wt.isEnabled()) {
-         return wt.atmoGroup.getValue();
-      }
-      return super.isEnabled();
+      return super.isEnabled() || (wt != null && wt.isEnabled() && wt.atmoGroup.getValue());
    }
 
    public int getResolvedFogColor() {

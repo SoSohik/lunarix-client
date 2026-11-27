@@ -18,6 +18,7 @@ import ru.mentions.manager.event_impl.EventDisplay;
 import ru.mentions.module.impl.display.InterFace;
 import ru.mentions.module.impl.render.CrossHair;
 import ru.mentions.module.impl.render.NoRender;
+import ru.mentions.module.impl.misc.ScreenMirror;
 import ru.mentions.utils.render.Render2D;
 import ru.mentions.utils.render.ScreenBlur;
 import ru.mentions.window.DualWindowService;
@@ -30,7 +31,7 @@ public abstract class InGameHudMixin {
       at = {@At("TAIL")}
    )
    public void onRender(class_332 context, class_9779 tickCounter, CallbackInfo ci) {
-      if (!DualWindowService.isCleanPass()) {
+      if (!DualWindowService.isCleanPass() || !ScreenMirror.shouldHideHud()) {
          class_310 mc = class_310.method_1551();
          if (mc.field_1687 != null) {
             ScreenBlur.frame();

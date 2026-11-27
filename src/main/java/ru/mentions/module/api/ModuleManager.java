@@ -124,7 +124,6 @@ import ru.mentions.module.impl.render.Tracers;
 import ru.mentions.module.impl.render.Trails;
 import ru.mentions.module.impl.render.Trajectories;
 import ru.mentions.module.impl.render.ViewModel;
-import ru.mentions.module.impl.render.Wings;
 import ru.mentions.module.impl.render.WorldCubes;
 import ru.mentions.module.impl.render.WorldTweaks;
 import ru.mentions.module.impl.render.lyrics.KineticLyrics;
@@ -169,14 +168,17 @@ import ru.mentions.module.impl.player.AutoAuth;
 import ru.mentions.module.impl.misc.PotionCombiner;
 import ru.mentions.module.impl.misc.RPSpoofer;
 import ru.mentions.module.impl.misc.ProxyModule;
-import ru.mentions.module.impl.misc.HitSound;
 import ru.mentions.module.impl.misc.StaffAlert;
-import ru.mentions.module.impl.render.HandAura;
 import ru.mentions.module.impl.render.ChatAnimator;
 import ru.mentions.module.impl.render.HotbarAnimator;
 import ru.mentions.module.impl.render.MotionBlur;
-import ru.mentions.module.impl.render.BodyGlow;
+import ru.mentions.module.impl.render.SpinBot;
 import ru.mentions.module.impl.render.HitBubble;
+import ru.mentions.module.impl.render.WetWorld;
+import ru.mentions.module.impl.render.Focus;
+import ru.mentions.module.impl.player.AutoPenisBuilder;
+import ru.mentions.module.impl.misc.DeathCoords;
+import ru.mentions.module.impl.misc.ScreenMirror;
 
 @Environment(EnvType.CLIENT)
 public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, Module> {
@@ -200,6 +202,30 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new StunSlam(),
          new ShiftTap(),
          new SpearSwap(),
+         new ru.mentions.module.impl.combat.UHCHelper(),
+         new ru.mentions.module.impl.combat.AutoGapple(),
+         new ru.mentions.module.impl.combat.AutoSoup(),
+         new ru.mentions.module.impl.combat.CriticalsPlus(),
+         new ru.mentions.module.impl.combat.TargetStrafe(),
+         new ru.mentions.module.impl.combat.AutoTrap(),
+         new ru.mentions.module.impl.combat.Surround(),
+         new ru.mentions.module.impl.combat.AutoPearlCatch(),
+         new ru.mentions.module.impl.movement.Strafe(),
+         new ru.mentions.module.impl.movement.AutoSprintJump(),
+         new ru.mentions.module.impl.movement.IceSpeed(),
+         new ru.mentions.module.impl.movement.AutoBridge(),
+         new ru.mentions.module.impl.movement.NoCobweb(),
+         new ru.mentions.module.impl.render.ReachIndicator(),
+         new ru.mentions.module.impl.render.ComboCounter(),
+         new ru.mentions.module.impl.render.Waypoints(),
+         new ru.mentions.module.impl.render.Minimap(),
+         new ru.mentions.module.impl.render.DamageIndicators(),
+         new ru.mentions.module.impl.render.ShulkerPreview(),
+         new ru.mentions.module.impl.render.HitColor(),
+         new ru.mentions.module.impl.misc.DiscordRPC(),
+         new ru.mentions.module.impl.misc.ConfigAutoBackup(),
+         new ru.mentions.module.impl.misc.Replay(),
+         new ru.mentions.module.impl.misc.ChatTranslate(),
          new Sprint(),
          new NoSlow(),
          new Spider(),
@@ -254,11 +280,13 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new Structures(),
          new PearlTracer(),
          new ItemEsp(),
-         new Wings(),
+         new SpinBot(),
          new PlayerChams(),
          new TargetEsp(),
          new ViewModel(),
          new ItemReplacer(),
+         new WetWorld(),
+         new Focus(),
          new InterFace(),
          new ReportHelper(),
          new AutoAccept(),
@@ -337,17 +365,18 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new PotionCombiner(),
          new RPSpoofer(),
          new ProxyModule(),
-         new HitSound(),
          new StaffAlert(),
-         new HandAura(),
          new ChatAnimator(),
          new HotbarAnimator(),
          new MotionBlur(),
-         new BodyGlow(),
-         new HitBubble()
+         new HitBubble(),
+         new AutoPenisBuilder(),
+         new DeathCoords(),
+         new ScreenMirror()
       );
       this.values().stream().filter(Module::isAutoEnabled).forEach(module -> module.setEnabled(true, false));
       Client.eventHandler().subscribe(this);
+      Client.eventHandler().subscribe(ru.mentions.utils.funtime.AutoEventsService.INSTANCE);
    }
 
    public void addSorted(Module... modules) {

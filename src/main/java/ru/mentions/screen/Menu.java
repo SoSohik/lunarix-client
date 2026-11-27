@@ -778,7 +778,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                cy += 20.0F * S;
             }
 
-            float bottomH = 120.0F * S;
+            float bottomH = 140.0F * S;
             float bottomStartY = yPanelMini + (h - 12.0F * S) - bottomH - 4.0F * S;
             RenderUtil.Render2D.rect(xPanelMini + 5.0F * S, bottomStartY - 6.0F * S, 20.0F * S, 0.5F * S, ColorUtil.getColor(255, 0.08F * globalAnim));
             float btnX = xPanelMini + 30.0F * S / 2.0F - 16.0F * S / 2.0F;
@@ -808,10 +808,23 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                globalAnim,
                draw
             );
-            boolean isConfigsActive = this.management.active() && this.management.selected(ManagementPanel.Tab.CONFIGS);
+            boolean isMacrosActive = this.management.active() && this.management.selected(ManagementPanel.Tab.MACROS);
             this.drawSidebarBtn(
                btnX,
                bottomStartY + 40.0F * S,
+               "L",
+               Lang.pick("Макроси", "Макросы", "Macros"),
+               isMacrosActive,
+               Category.MACROS.alphaS,
+               Category.MACROS.alphaS2,
+               S,
+               globalAnim,
+               draw
+            );
+            boolean isConfigsActive = this.management.active() && this.management.selected(ManagementPanel.Tab.CONFIGS);
+            this.drawSidebarBtn(
+               btnX,
+               bottomStartY + 60.0F * S,
                "F",
                Lang.pick("Конфіги", "Конфиги", "Configs"),
                isConfigsActive,
@@ -824,7 +837,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
             boolean isFriendsActive = this.management.active() && this.management.selected(ManagementPanel.Tab.FRIENDS);
             this.drawSidebarBtn(
                btnX,
-               bottomStartY + 60.0F * S,
+               bottomStartY + 80.0F * S,
                "D",
                Lang.pick("Друзі", "Друзья", "Friends"),
                isFriendsActive,
@@ -835,11 +848,11 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                draw
             );
             boolean isGpsActive = this.management.active() && this.management.selected(ManagementPanel.Tab.GPS);
-            this.drawSidebarBtn(btnX, bottomStartY + 80.0F * S, "C", "GPS", isGpsActive, this.animGpsActive, this.animGpsHover, S, globalAnim, draw);
+            this.drawSidebarBtn(btnX, bottomStartY + 100.0F * S, "C", "GPS", isGpsActive, this.animGpsActive, this.animGpsHover, S, globalAnim, draw);
             boolean isSettingsActive = !this.management.active() && this.active == Category.SETTINGS;
             this.drawSidebarBtn(
                btnX,
-               bottomStartY + 100.0F * S,
+               bottomStartY + 120.0F * S,
                "G",
                Lang.pick("Налаштування", "Настройки", "Settings"),
                isSettingsActive,
@@ -1001,7 +1014,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                float cardW = Math.max(140.0F * S, availableCardW / 2.0F);
                float cardGap = 8.0F * S;
                if (this.active == Category.THEMES && !this.searching()) {
-                  this.select = null;
+                  this.select = (ClientTheme.INSTANCE != null && ClientTheme.INSTANCE.themeType.is("Кастомная")) ? ClientTheme.INSTANCE : null;
                   yModule = this.renderThemesTab(catPanX, yModule, catPanW, h - 12.0F * S - 26.0F * S, globalAnim, dt, draw, regular);
                } else if (this.active == Category.SETTINGS && !this.searching()) {
                   this.renderSettingsTab(catPanX, yModule, catPanW, h - 12.0F * S - 26.0F * S, globalAnim, dt, draw, regular);
@@ -3025,7 +3038,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                      catIndex++;
                   }
 
-                  float bottomH = 120.0F * S;
+                  float bottomH = 140.0F * S;
                   float bottomStartY = yPanelMini + (h - 12.0F * S) - bottomH - 4.0F * S;
                   float btnX = xPanelMini + 30.0F * S / 2.0F - 16.0F * S / 2.0F;
                   if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
@@ -3047,20 +3060,25 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                      return true;
                   } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 40.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
                      this.clearSearch();
+                     this.selectManagement(ManagementPanel.Tab.MACROS);
+                     GuiSounds.category(2, 5);
+                     return true;
+                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 60.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
+                     this.clearSearch();
                      this.selectManagement(ManagementPanel.Tab.CONFIGS);
                      GuiSounds.category(0, 3);
                      return true;
-                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 60.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
+                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 80.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
                      this.clearSearch();
                      this.selectManagement(ManagementPanel.Tab.FRIENDS);
                      GuiSounds.category(1, 3);
                      return true;
-                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 80.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
+                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 100.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
                      this.clearSearch();
                      this.selectManagement(ManagementPanel.Tab.GPS);
                      GuiSounds.category(2, 3);
                      return true;
-                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 100.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
+                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 120.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
                      this.management.close();
                      this.clearSearch();
                      this.active = Category.SETTINGS;

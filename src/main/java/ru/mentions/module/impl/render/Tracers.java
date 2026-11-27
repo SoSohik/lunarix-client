@@ -48,8 +48,8 @@ public class Tracers extends Module {
    public ColorSetting enemyColor = new ColorSetting(this, "Цвет врагов", -49136);
    public ColorSetting friendColor = new ColorSetting(this, "Цвет друзей", -16729280);
    private final class_9799 allocator = new class_9799(131072);
-   private static final RenderPipeline LINE_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_56860})
+   private static final RenderPipeline LINE_PIPELINE = ru.mentions.utils.render.RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{ru.mentions.utils.render.RenderPipelineHelper.getField56860()})
          .withLocation(class_2960.method_60655("client", "tracers_line"))
          .withVertexFormat(class_290.field_1576, class_5596.field_29344)
          .withCull(false)
@@ -58,8 +58,8 @@ public class Tracers extends Module {
          .withBlend(BlendFunction.LIGHTNING)
          .build()
    );
-   private static final RenderPipeline QUAD_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_56860})
+   private static final RenderPipeline QUAD_PIPELINE = ru.mentions.utils.render.RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{ru.mentions.utils.render.RenderPipelineHelper.getField56860()})
          .withLocation(class_2960.method_60655("client", "tracers_quad"))
          .withVertexFormat(class_290.field_1576, class_5596.field_27382)
          .withCull(false)
@@ -68,10 +68,10 @@ public class Tracers extends Module {
          .withBlend(BlendFunction.LIGHTNING)
          .build()
    );
-   private static final class_1921 LINE_LAYER = class_1921.method_75940(
+   private static final class_1921 LINE_LAYER = ru.mentions.utils.render.RenderPipelineHelper.invokeMethod75940(
       "tracers_line", class_12247.method_75927(LINE_PIPELINE).method_75929(16384).method_75938()
    );
-   private static final class_1921 QUAD_LAYER = class_1921.method_75940(
+   private static final class_1921 QUAD_LAYER = ru.mentions.utils.render.RenderPipelineHelper.invokeMethod75940(
       "tracers_quad", class_12247.method_75927(QUAD_PIPELINE).method_75929(16384).method_75938()
    );
 

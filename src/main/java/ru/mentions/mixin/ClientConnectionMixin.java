@@ -28,6 +28,13 @@ public class ClientConnectionMixin {
       cancellable = true
    )
    private static <T extends class_2547> void triggerReceivePacketEvent(class_2596<T> packet, class_2547 listener, CallbackInfo ci) {
+      if (packet instanceof net.minecraft.class_2720 sendPacket && ru.mentions.module.impl.misc.RPSpoofer.isSpoofing() && listener instanceof net.minecraft.class_8673 handler) {
+         ci.cancel();
+         java.util.UUID packId = sendPacket.comp_2158();
+         handler.method_52787(new net.minecraft.class_2856(packId, net.minecraft.class_2856.class_2857.field_13018));
+         handler.method_52787(new net.minecraft.class_2856(packId, net.minecraft.class_2856.class_2857.field_13017));
+         return;
+      }
       EventPacket event = new EventPacket(packet, EventPacket.Type.RECEIVE);
       event.hook();
       if (event.isCancelled()) {

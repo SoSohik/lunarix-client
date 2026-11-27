@@ -356,7 +356,7 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
 
    @Override
    public void renderOverlay(class_332 context, class_9779 tickCounter) {
-      if (!DualWindowService.isCleanPass()) {
+      if (!DualWindowService.isCleanPass() || !ru.mentions.module.impl.misc.ScreenMirror.shouldHideClickGui()) {
          this.scaleFix = this.computeScaleFix();
          int sw = this.screenW();
          int sh = this.screenH();
@@ -468,12 +468,12 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
       }
 
       for (ManagementPanel.Tab tab : ManagementPanel.Tab.values()) {
-         if (tab != ManagementPanel.Tab.THEMES) {
+         if (tab != ManagementPanel.Tab.THEMES && tab != ManagementPanel.Tab.MACROS) {
             total += text.getWidth(tab.label, 7.0F * unit) + 20.0F * unit;
          }
       }
 
-      total += 5.0F * unit * (float)(cats.length + ManagementPanel.Tab.values().length - 2);
+      total += 5.0F * unit * (float)(cats.length + ManagementPanel.Tab.values().length - 3);
       float fit = Math.min(1.0F, ((float)this.screenW() - 16.0F * unit) / total);
       unit *= fit;
       total *= fit;
@@ -482,7 +482,9 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
       float th = 18.0F * unit;
 
       for (Category c : cats) {
-         boolean isActive = c == Category.THEMES ? this.management.selected(ManagementPanel.Tab.THEMES) : !this.management.active() && this.active == c;
+         boolean isActive = c == Category.THEMES
+            ? this.management.selected(ManagementPanel.Tab.THEMES)
+            : (c == Category.MACROS ? this.management.selected(ManagementPanel.Tab.MACROS) : !this.management.active() && this.active == c);
          float tw = 16.0F * unit + text.getWidth(c.getDisplayName(), 7.0F * unit) + 12.0F * unit;
          ru.mentions.utils.animation.satoshi.Animation hoverAnim = this.chipAnim("tab:" + c.getName());
          boolean hovered = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, tx, ty, tw, th);
@@ -519,9 +521,9 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
       }
 
       for (ManagementPanel.Tab tabx : ManagementPanel.Tab.values()) {
-         if (tabx != ManagementPanel.Tab.THEMES) {
+         if (tabx != ManagementPanel.Tab.THEMES && tabx != ManagementPanel.Tab.MACROS) {
             float tw = text.getWidth(tabx.getDisplayName(), 7.0F * unit) + 20.0F * unit;
-            this.management.drawNavigation(tabx, tx, ty, tw, th, unit, g, (float)this.lastMouseX, (float)this.lastMouseY, () -> this.selectManagement(tab));
+            this.management.drawNavigation(tabx, tx, ty, tw, th, unit, g, (float)this.lastMouseX, (float)this.lastMouseY, () -> this.selectManagement(tabx));
             tx += tw + 5.0F * unit;
          }
       }
@@ -550,6 +552,8 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
          this.selectManagement(ManagementPanel.Tab.THEMES);
       } else if (c == Category.SETTINGS) {
          this.selectManagement(ManagementPanel.Tab.CONFIGS);
+      } else if (c == Category.MACROS) {
+         this.selectManagement(ManagementPanel.Tab.MACROS);
       } else {
          boolean wasManagement = this.management.active();
          this.management.close();
@@ -1206,17 +1210,17 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
                         15.0F * unit,
                         0,
                         () -> {
-                           if (!val.equals(s.getValue())) {
+                           if (!valx.equals(s.getValue())) {
                               GuiSounds.chip(capturedIndex, s.values.size());
                               if ("Тип уведомления".equals(s.getName())
                                  || "typeNotify".equals(s.getName())
                                  || s.getName().toLowerCase().contains("звук")
                                  || s.getName().toLowerCase().contains("sound")) {
-                                 NotificationSound.playPreview(val);
+                                 NotificationSound.playPreview(valx);
                               }
                            }
 
-                           s.set(val);
+                           s.set(valx);
                            s.opened = false;
                         }
                      );
@@ -1276,8 +1280,8 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
                   regular.draw(bx.getDisplayName(), x + 15.0F * unit, oy2x + 4.5F * unit, 6.5F * unit, ColorUtil.getColor(255, g * (0.45F + 0.45F * pax)));
                   if (visible) {
                      this.hit(x, oy2x, w, 15.0F * unit, 0, () -> {
-                        b.set(!b.getValue());
-                        GuiSounds.chipMulti(b.getValue());
+                        bx.set(!bx.getValue());
+                        GuiSounds.chipMulti(bx.getValue());
                      });
                   }
 

@@ -44,10 +44,19 @@ public class ClientTheme extends Module {
       new ClientTheme.GradientPreset("Deep Ocean", "Глубокий океан", 2003199, 4915330, Theme.BLUE),
       new ClientTheme.GradientPreset("Sakura Dream", "Мечта сакуры", 16740536, 12813055, Theme.SAKURA),
       new ClientTheme.GradientPreset("Cosmic", "Космос", 7101671, 15221651, Theme.MIDNIGHT),
-      new ClientTheme.GradientPreset("Fire & Ice", "Огонь и лёд", 16739125, 53971, Theme.GOLD)
+      new ClientTheme.GradientPreset("Fire & Ice", "Огонь и лёд", 16739125, 53971, Theme.GOLD),
+      new ClientTheme.GradientPreset("Midnight Ocean", "Ночной океан", 1579060, 26367, Theme.BLUE),
+      new ClientTheme.GradientPreset("Acid Lime", "Кислотный лайм", 65407, 13434624, Theme.TOXIS),
+      new ClientTheme.GradientPreset("Royal Gold", "Королевское золото", 16766720, 13382400, Theme.GOLD),
+      new ClientTheme.GradientPreset("Crimson Pulse", "Алый пульс", 16711765, 9109504, Theme.AKAR),
+      new ClientTheme.GradientPreset("Arctic Frost", "Арктический лёд", 8900331, 14548991, Theme.Turquoise),
+      new ClientTheme.GradientPreset("Plasma Violet", "Плазменный фиолет", 11141375, 16724991, Theme.VIOLKA),
+      new ClientTheme.GradientPreset("Solar Flare", "Солнечная вспышка", 16747520, 16729344, Theme.SUNSET),
+      new ClientTheme.GradientPreset("Mint Breeze", "Мятный бриз", 4915130, 2003199, Theme.EMERALD)
    );
    public ModeSetting gradientTheme = new ModeSetting(
-         this, "Градиентная", "Neon", "Sunset Glow", "Aurora", "Cyberpunk", "Blood Moon", "Emerald Ice", "Deep Ocean", "Sakura Dream", "Cosmic", "Fire & Ice"
+         this, "Градиентная", "Neon", "Sunset Glow", "Aurora", "Cyberpunk", "Blood Moon", "Emerald Ice", "Deep Ocean", "Sakura Dream", "Cosmic", "Fire & Ice",
+         "Midnight Ocean", "Acid Lime", "Royal Gold", "Crimson Pulse", "Arctic Frost", "Plasma Violet", "Solar Flare", "Mint Breeze"
       )
       .setVisible(() -> this.themeType.is("Градиентные"));
    public ModeSetting customMode = new ModeSetting(this, "Режим кастома", "Монотонный", "Градиент").setVisible(() -> this.themeType.is("Кастомная"));

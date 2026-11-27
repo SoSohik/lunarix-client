@@ -70,7 +70,7 @@ public class MotionBlurPipeline {
          dummyData.flip();
          this.dummyVertexBuffer = RenderSystem.getDevice().createBuffer(() -> "client:motion_blur_dummy_vertex", 32, dummyData);
          MemoryUtil.memFree(dummyData);
-         this.uniformBuffer = RenderSystem.getDevice().createBuffer(() -> "client:motion_blur_uniform", 64, 16L);
+         this.uniformBuffer = RenderSystem.getDevice().createBuffer(() -> "client:motion_blur_uniform", com.mojang.blaze3d.buffers.GpuBuffer.USAGE_UNIFORM | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST, 16L);
          this.initialized = true;
       }
    }
@@ -97,7 +97,7 @@ public class MotionBlurPipeline {
             this.historyTexture = null;
          }
 
-         this.sceneTexture = RenderSystem.getDevice().createTexture(() -> "client:motion_blur_scene", 5, TextureFormat.RGBA8, width, height, 1, 1);
+         this.sceneTexture = RenderSystem.getDevice().createTexture(() -> "client:motion_blur_scene", 7, TextureFormat.RGBA8, width, height, 1, 1);
          this.sceneTextureView = RenderSystem.getDevice().createTextureView(this.sceneTexture);
          this.historyTexture = RenderSystem.getDevice().createTexture(() -> "client:motion_blur_history", 5, TextureFormat.RGBA8, width, height, 1, 1);
          this.historyTextureView = RenderSystem.getDevice().createTextureView(this.historyTexture);

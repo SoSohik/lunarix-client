@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import ru.mentions.command.CommandManager;
 import ru.mentions.config.ConfigManager;
+import ru.mentions.config.MacroManager;
 import ru.mentions.friend.FriendManager;
 import ru.mentions.inventorypreset.InventoryPresetManager;
 import ru.mentions.lang.Lang;
@@ -35,6 +36,7 @@ public class Client implements ClientModInitializer {
    private ComponentManager componentManager;
    private CommandManager commandManager;
    private ConfigManager configManager;
+   private MacroManager macroManager;
    private FriendManager friendManager;
    private InventoryPresetManager inventoryPresetManager;
    private final RPC rpc = new RPC();
@@ -57,6 +59,8 @@ public class Client implements ClientModInitializer {
       this.rpc.startRpc();
       this.configManager = new ConfigManager();
       this.configManager.setup();
+      this.macroManager = new MacroManager();
+      this.macroManager.init();
       this.friendManager = new FriendManager();
       this.friendManager.init();
       this.inventoryPresetManager = new InventoryPresetManager();
@@ -94,6 +98,10 @@ public class Client implements ClientModInitializer {
    @Generated
    public ModuleManager moduleManager() {
       return this.moduleManager;
+   }
+
+   public MacroManager macroManager() {
+      return this.macroManager;
    }
 
    @Generated

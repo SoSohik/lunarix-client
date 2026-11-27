@@ -39,7 +39,7 @@ public class CrossHair extends Module {
    }).setVisible(() -> this.isDrawing() && !this.isEditorOpen());
    public ModeSetting type = new ModeSetting(this, "Режим", "Кастомный", "Точка", "Кружочек");
    public final PixelGridSetting grid = new PixelGridSetting(this, "Рисунок", 21);
-   public final SliderSetting pixelSize = new SliderSetting(this, "Размер пикселя", 1.0F, 0.5F, 4.0F, 0.5F).setVisible(this::isEditorSettingVisible);
+   public final SliderSetting pixelSize = new SliderSetting(this, "Размер пикселя", 1.0F, 0.2F, 4.0F, 0.1F).setVisible(this::isEditorSettingVisible);
    public final BooleanSetting pixelOutline = new BooleanSetting(this, "Обводка рисунка", true).setVisible(this::isEditorSettingVisible);
    public final ModeSetting pixelColorMode = new ModeSetting(this, "Цвет рисунка", "Тема", "Свой", "Градиент").setVisible(this::isEditorSettingVisible);
    public final ColorSetting pixelTint = new ColorSetting(this, "Свой цвет", -1)

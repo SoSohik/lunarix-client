@@ -595,8 +595,8 @@ public class KillEffect extends Module implements ModulePreview {
          Quaternionf rot = new Quaternionf(ax / alen, ay / alen, az / alen, angle);
 
          float shrink = (float)Math.pow(Math.max(0.0F, 1.0F - lt), 0.8);
-         float half = (0.012F + hash01(beam.start, i, 13) * 0.032F) * shrink;
-         if (half < 0.003F) {
+         float half = (0.006F + hash01(beam.start, i, 13) * 0.016F) * shrink;
+         if (half < 0.0015F) {
             continue;
          }
 

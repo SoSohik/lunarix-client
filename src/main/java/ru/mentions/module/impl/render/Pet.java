@@ -327,6 +327,13 @@ public class Pet extends Module {
       if (this.inCombat && (now - this.lastHitTime) > (long)(PVP_WINDOW * 1000.0F)) {
          this.inCombat = false;
          this.combatHits = 0;
+         this.popcornModeActive = false;
+         this.popcornTimeRemaining = 0.0F;
+         this.popcornTargetPos = null;
+         this.sofaSeated = false;
+         if ("popcorn_chill".equals(this.currentAnim)) {
+            this.setLoopAnimation("idle");
+         }
       }
 
       if (this.popcornModeActive) {

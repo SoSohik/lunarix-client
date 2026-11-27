@@ -80,11 +80,6 @@ public class MainMenuScreen extends class_437 implements IMinecraft {
    private float timeBadgeY;
    private float timeBadgeW;
    private float timeBadgeH;
-   private final Animation changelogHover = new Animation();
-   private float changelogBtnX;
-   private float changelogBtnY;
-   private float changelogBtnW;
-   private float changelogBtnH;
    private final List<MainMenuScreen.MenuParticle> particles = new ArrayList<>();
 
    public MainMenuScreen.TimeOfDay getTimeOfDay() {
@@ -307,7 +302,6 @@ public class MainMenuScreen extends class_437 implements IMinecraft {
 
          this.drawMenuButtons(screenWidth, screenHeight, alphaVal, tod);
          this.drawTimePill(screenWidth, screenHeight, alphaVal, tod);
-         this.drawChangelogButton(screenWidth, screenHeight, alphaVal, tod);
          this.drawEdgeArrows(screenWidth, screenHeight, alphaVal);
          IconSplashEffect.updateAndRender(alphaVal);
          Render2D.endOverlay();
@@ -375,33 +369,6 @@ public class MainMenuScreen extends class_437 implements IMinecraft {
       float x = ((float)screenW - w) / 2.0F + offX + slideOff;
       float y = ((float)screenH - h) / 2.0F + offY;
       return new float[]{x, y, w, h};
-   }
-
-   private void drawChangelogButton(int screenWidth, int screenHeight, float alphaVal, MainMenuScreen.TimeOfDay tod) {
-      this.changelogBtnW = 120.0F;
-      this.changelogBtnH = 24.0F;
-      this.changelogBtnX = 14.0F;
-      this.changelogBtnY = (float)screenHeight - this.changelogBtnH - 14.0F;
-
-      boolean hovered = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, this.changelogBtnX, this.changelogBtnY, this.changelogBtnW, this.changelogBtnH);
-      this.changelogHover.update();
-      this.changelogHover.run(hovered ? 1.0 : 0.0, 0.2, Easings.QUAD_OUT);
-      float h = this.changelogHover.get();
-
-      int bgCol = ColorUtil.getColor(14, 16, 24, alphaVal * (0.65F + h * 0.25F));
-      int borderCol = ColorUtil.getColor(255, 255, 255, alphaVal * (0.08F + h * 0.22F));
-      Draw.rect(this.changelogBtnX, this.changelogBtnY, this.changelogBtnW, this.changelogBtnH, bgCol, 7.0F);
-      Draw.outline(this.changelogBtnX, this.changelogBtnY, this.changelogBtnW, this.changelogBtnH, 1.0F, borderCol, 7.0F);
-
-      if (h > 0.05F) {
-         Draw.glow(this.changelogBtnX, this.changelogBtnY, this.changelogBtnW, this.changelogBtnH, ColorUtil.client(), 7.0F, 8.0F, alphaVal * h * 0.28F);
-      }
-
-      // Иконка и текст
-      int textCol = ColorUtil.getColor(255, 255, 255, alphaVal * (0.75F + h * 0.25F));
-      Fonts.sf_bold.draw("★", this.changelogBtnX + 8.0F, this.changelogBtnY + 8.0F, 9.0F, ColorUtil.replAlpha(ColorUtil.client(), alphaVal));
-      Fonts.sf_bold.draw("CHANGELOG", this.changelogBtnX + 22.0F, this.changelogBtnY + 8.0F, 8.5F, textCol);
-      Fonts.sf_regular.draw("v2.0", this.changelogBtnX + 88.0F, this.changelogBtnY + 8.0F, 8.0F, ColorUtil.getColor(140, 145, 160, alphaVal));
    }
 
    private void drawEdgeArrows(int screenW, int screenH, float alphaVal) {
@@ -507,12 +474,6 @@ public class MainMenuScreen extends class_437 implements IMinecraft {
 
          if (this.isTimeBadgeHovered(mouseX, mouseY)) {
             this.cycleTimeOfDay();
-            return true;
-         }
-
-         if (MathUtil.isHovered(mouseX, mouseY, this.changelogBtnX, this.changelogBtnY, this.changelogBtnW, this.changelogBtnH)) {
-            GuiSounds.click();
-            mc.method_1507(new ChangelogScreen(this));
             return true;
          }
 

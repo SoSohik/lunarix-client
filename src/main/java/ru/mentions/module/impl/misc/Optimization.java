@@ -64,6 +64,10 @@ public final class Optimization extends Module {
       .setVisible(() -> this.minecraftOptimization.getValue() && this.frameSync.getValue());
    public final BooleanSetting forceVsync = new BooleanSetting(this, "FrameSync: включить VSync", false)
       .setVisible(() -> this.minecraftOptimization.getValue() && this.frameSync.getValue());
+   public final BooleanSetting dynamicFps = new BooleanSetting(this, "Dynamic FPS (в фоне)", true);
+   public final SliderSetting unfocusedFps = new SliderSetting(this, "FPS в фоне (Alt-Tab)", 15.0F, 5.0F, 60.0F, 5.0F)
+      .setVisible(() -> this.dynamicFps.getValue());
+   public final BooleanSetting memoryCleanup = new BooleanSetting(this, "Очистка памяти при выходе", true);
    public static final String SOUND_OFF = "Выключено";
    public static final String SOUND_REDUCE = "Приглушение";
    public static final String SOUND_MUTE = "Отключение";
@@ -137,28 +141,35 @@ public final class Optimization extends Module {
    private void pollMinecraft(class_310 client) {
       if (!this.stopping
          && this.isEnabled()
-         && this.minecraftOptimization.getValue()
-         && client.field_1687 != null
-         && client.field_1724 != null
          && client.field_1690 != null) {
          if (this.minecraftCaps == null || this.minecraftCaps.options != client.field_1690) {
             this.restoreMinecraft();
             this.minecraftCaps = new Optimization.MinecraftCaps(client.field_1690);
          }
 
-         this.minecraftCaps.renderDistance.update(this.limitRenderDistance.getValue(), this.renderDistanceCap.getValue().intValue());
-         this.minecraftCaps.entityDistance.update(this.limitEntityDistance.getValue(), this.entityDistanceCap.getValue().doubleValue() / 100.0);
-         this.minecraftCaps
-            .particles
-            .update(this.limitParticles.getValue(), this.particleCap.getValue() >= 2.0F ? class_4066.field_18199 : class_4066.field_18198);
-         this.minecraftCaps.shadows.update(this.disableEntityShadows.getValue(), false);
-         this.minecraftCaps.clouds.update(this.limitClouds.getValue(), this.cloudCap.getValue() < 1.0F ? class_4063.field_18162 : class_4063.field_18163);
-         this.minecraftCaps.maxFps.update(this.frameSync.getValue(), this.fpsCap.getValue().intValue());
-         this.minecraftCaps.vsync.update(this.forceVsync.getValue() && this.frameSync.getValue(), true);
-         this.minecraftCaps.bobView.update(this.disableBobView.getValue(), false);
-         this.minecraftCaps.hurtCam.update(this.disableHurtCam.getValue(), 0.0);
-         this.minecraftCaps.vignette.update(this.disableVignette.getValue(), false);
-         this.minecraftCaps.attackIndicator.update(this.disableAttackIndicator.getValue(), class_4061.field_18151);
+         boolean unfocused = this.dynamicFps.getValue() && !client.method_1569();
+         int targetFps = unfocused
+            ? this.unfocusedFps.getValue().intValue()
+            : (this.minecraftOptimization.getValue() && this.frameSync.getValue() ? this.fpsCap.getValue().intValue() : Integer.MAX_VALUE);
+         boolean limitFps = unfocused || (this.minecraftOptimization.getValue() && this.frameSync.getValue());
+         this.minecraftCaps.maxFps.update(limitFps, targetFps);
+
+         if (this.minecraftOptimization.getValue() && client.field_1687 != null && client.field_1724 != null) {
+            this.minecraftCaps.renderDistance.update(this.limitRenderDistance.getValue(), this.renderDistanceCap.getValue().intValue());
+            this.minecraftCaps.entityDistance.update(this.limitEntityDistance.getValue(), this.entityDistanceCap.getValue().doubleValue() / 100.0);
+            this.minecraftCaps
+               .particles
+               .update(this.limitParticles.getValue(), this.particleCap.getValue() >= 2.0F ? class_4066.field_18199 : class_4066.field_18198);
+            this.minecraftCaps.shadows.update(this.disableEntityShadows.getValue(), false);
+            this.minecraftCaps.clouds.update(this.limitClouds.getValue(), this.cloudCap.getValue() < 1.0F ? class_4063.field_18162 : class_4063.field_18163);
+            this.minecraftCaps.vsync.update(this.forceVsync.getValue() && this.frameSync.getValue(), true);
+            this.minecraftCaps.bobView.update(this.disableBobView.getValue(), false);
+            this.minecraftCaps.hurtCam.update(this.disableHurtCam.getValue(), 0.0);
+            this.minecraftCaps.vignette.update(this.disableVignette.getValue(), false);
+            this.minecraftCaps.attackIndicator.update(this.disableAttackIndicator.getValue(), class_4061.field_18151);
+         } else {
+            this.minecraftCaps.restoreWorldCaps();
+         }
       } else {
          this.restoreMinecraft();
       }
@@ -276,12 +287,22 @@ public final class Optimization extends Module {
          return new RenderOptionOverride<>(option::method_41753, option::method_41748, reduce);
       }
 
-      private void restore() {
+      private void restoreWorldCaps() {
          this.renderDistance.restore();
          this.entityDistance.restore();
          this.particles.restore();
          this.shadows.restore();
          this.clouds.restore();
+         this.vsync.restore();
+         this.bobView.restore();
+         this.hurtCam.restore();
+         this.vignette.restore();
+         this.attackIndicator.restore();
+      }
+
+      private void restore() {
+         this.restoreWorldCaps();
+         this.maxFps.restore();
       }
    }
 }

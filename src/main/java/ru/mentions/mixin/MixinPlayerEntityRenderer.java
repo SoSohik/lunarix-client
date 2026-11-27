@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.mentions.module.impl.render.NameTag;
+import ru.mentions.module.impl.render.SpinBot;
 import ru.mentions.utils.render.ChinaHatFeatureRenderer;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +23,7 @@ public class MixinPlayerEntityRenderer {
       at = {@At("TAIL")}
    )
    private void onInit(class_5618 ctx, boolean slim, CallbackInfo ci) {
-      class_1007 renderer = (class_1007)this;
+      class_1007 renderer = (class_1007)(Object)this;
       ((LivingEntityRendererAccessor)renderer).mentions$addFeature(new ChinaHatFeatureRenderer(renderer));
    }
 
@@ -38,6 +39,13 @@ public class MixinPlayerEntityRenderer {
             state.field_53525 = null;
             state.field_53337 = null;
          }
+      }
+
+      net.minecraft.class_310 mc = net.minecraft.class_310.method_1551();
+      if (SpinBot.isSpinActive() && mc.field_1724 != null && player == mc.field_1724 && !mc.field_1690.method_31044().method_31034()) {
+         float spin = SpinBot.getSpinYaw();
+         state.field_53446 = spin;
+         state.field_53447 = 0.0F;
       }
    }
 }

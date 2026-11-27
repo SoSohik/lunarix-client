@@ -202,7 +202,14 @@ public final class DynamicIsland implements IMinecraft {
    private void drawHeader(float x, float y, float scale, String user, String stats) {
       float statsWidth = Fonts.sf_regular.getWidth(stats, 6.0F * scale);
       float statsX = x + this.width - 9.0F * scale - statsWidth;
-      Fonts.sf_bold.drawCentered("L", x + 12.0F * scale, y + 6.0F * scale, 8.0F * scale, ColorUtil.multAlpha(ColorUtil.getClientColor(1), this.alpha));
+      int accent = ColorUtil.multAlpha(ColorUtil.getClientColor(1), this.alpha);
+      float badgeSize = 13.0F * scale;
+      float badgeX = x + 6.5F * scale;
+      float badgeY = y + 4.5F * scale;
+      Draw.glow(badgeX, badgeY, badgeSize, badgeSize, ColorUtil.multAlpha(accent, 0.35F), 4.0F * scale, 6.0F, 1.0F);
+      RenderUtil.Render2D.rect(badgeX, badgeY, badgeSize, badgeSize, ColorUtil.multAlpha(accent, 0.16F), 4.0F * scale);
+      Draw.outline(badgeX, badgeY, badgeSize, badgeSize, 0.5F, ColorUtil.multAlpha(accent, 0.45F), 4.0F * scale);
+      Fonts.logo_m.drawCentered("M", badgeX + badgeSize / 2.0F, badgeY + 2.5F * scale, 8.0F * scale, accent);
       clipped(Fonts.sf_medium, user, x + 24.0F * scale, y + 7.0F * scale, statsX - x - 31.0F * scale, 6.5F * scale, ThemeColor.getHudColor(this.alpha));
       Fonts.sf_regular.draw(stats, statsX, y + 7.5F * scale, 6.0F * scale, ThemeColor.getHudColor(this.alpha * 0.75F));
    }

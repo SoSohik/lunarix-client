@@ -2,6 +2,8 @@ package ru.mentions.mixin;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1297;
+import net.minecraft.class_1657;
 import net.minecraft.class_310;
 import net.minecraft.class_638;
 import net.minecraft.class_746;

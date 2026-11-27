@@ -107,14 +107,22 @@ public class ArrayListHud implements element {
                if (!(mAnim <= 0.0F)) {
                   float xPosition = rightSide ? dragX + listW - 5.0F * S - (textWidth + 4.0F * S) - 2.0F * S : dragX + 7.0F * S + 2.0F * S;
                   float rowW = textWidth + 8.0F * S;
-                  RenderUtil.Blur.blur(
+                  RenderUtil.Render2D.rect(
                      xPosition - 2.0F * S,
                      yOffset - 1.0F * S,
                      rowW,
                      ROW_H,
-                     mAnim,
-                     ROW_RADIUS,
-                     ColorUtil.replAlpha(ColorUtil.background(), InterFace.getInstance().alphaHUD.getValue() * mAnim)
+                     ColorUtil.replAlpha(ColorUtil.background(), InterFace.getInstance().alphaHUD.getValue() * mAnim),
+                     ROW_RADIUS
+                  );
+                  ru.mentions.utils.render.Draw.outline(
+                     xPosition - 2.0F * S,
+                     yOffset - 1.0F * S,
+                     rowW,
+                     ROW_H,
+                     0.5F,
+                     ThemeColor.getOutlineColor(0.08F * mAnim),
+                     ROW_RADIUS
                   );
                   Fonts.sf_regular.draw(moduleName, xPosition + 1.5F * S, yOffset + 0.5F * S, TEXT_SIZE, ThemeColor.getTextColor(mAnim));
                   yOffset += (ROW_H + 0.5F * S) * mAnim;

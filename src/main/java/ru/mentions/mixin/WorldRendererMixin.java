@@ -70,7 +70,7 @@ public class WorldRendererMixin {
       boolean renderSky,
       CallbackInfo ci
    ) {
-      if (!DualWindowService.isCleanPass()) {
+      if (!DualWindowService.isCleanPass() || !ru.mentions.module.impl.misc.ScreenMirror.shouldHideVisuals()) {
          class_4587 stack = new class_4587();
          Matrix4f basePositionMatrix = new Matrix4f(positionMatrix);
          stack.method_34425(new Matrix4f(basePositionMatrix));

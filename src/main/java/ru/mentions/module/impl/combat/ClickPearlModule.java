@@ -92,10 +92,7 @@ public class ClickPearlModule extends Module {
    @Override
    protected void onEnable() {
       super.onEnable();
-      if (mc.field_1724 != null) {
-         this.toggleTriggered = true;
-         this.throwPearl();
-      }
+      this.toggleTriggered = false;
    }
 
    @Override
@@ -338,10 +335,7 @@ public class ClickPearlModule extends Module {
    }
 
    private void finishThrow() {
-      if (this.toggleTriggered) {
-         this.toggleTriggered = false;
-         this.setEnabled(false, false);
-      }
+      this.toggleTriggered = false;
    }
 
    private void reset() {

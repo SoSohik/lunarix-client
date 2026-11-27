@@ -184,6 +184,14 @@ public class AutoTotem extends Module {
             if (packet.method_11469(mc.field_1687) == mc.field_1724) {
                this.totemPopTicks = 20;
                this.swapBackTicks = 0;
+               this.totemSwapPending = false;
+               this.inventoryActionDelayTicks = 0;
+               mc.execute(() -> {
+                  if (this.isEnabled() && mc.field_1724 != null && this.needsTotem(mc.field_1724)) {
+                     class_1799 off = mc.field_1724.method_6079();
+                     this.equipTotem(off, off.method_7909() == class_1802.field_8288);
+                  }
+               });
             }
          }
       }
@@ -287,7 +295,7 @@ public class AutoTotem extends Module {
             this.clearTotemSwapPending();
             return;
          }
-         if (++this.totemSwapTicks >= 20) {
+         if (++this.totemSwapTicks >= 2) {
             this.clearTotemSwapPending();
          } else {
             return;
@@ -627,18 +635,44 @@ public class AutoTotem extends Module {
    private void swapToOffhand(int containerSlot) {
       if (mc.field_1724 == null || mc.field_1761 == null) return;
 
-      // Мікро-стоп руху рівно на 100 мс (тільки пересування вперед/назад/ліво/право/стрибок, миша та камера повністю вільні)
-      this.moveStopUntil = System.currentTimeMillis() + 100L;
+      // Якщо тотем у хотбарі (слоти 36..44) — миттєвий свап через F (без InventoryClick детекту!)
+      if (containerSlot >= 36 && containerSlot <= 44 && mc.field_1724.field_3944 != null) {
+         int hotbarSlot = containerSlot - 36;
+         int prevSlot = mc.field_1724.method_31548().method_67532();
+         if (hotbarSlot != prevSlot) {
+            mc.field_1724.field_3944.method_52787(new net.minecraft.class_2868(hotbarSlot));
+         }
+         mc.field_1724.field_3944.method_52787(
+            new net.minecraft.class_2846(
+               net.minecraft.class_2846.class_2847.field_12969,
+               class_2338.field_10980,
+               net.minecraft.class_2350.field_11033
+            )
+         );
+         if (hotbarSlot != prevSlot) {
+            mc.field_1724.field_3944.method_52787(new net.minecraft.class_2868(prevSlot));
+         }
+         this.inventoryActionDelayTicks = 1;
+         return;
+      }
+
+      // Для основного інвентаря: короткий стоп + STOP_SPRINTING + SWAP(40) + CloseHandledScreen
+      this.moveStopUntil = System.currentTimeMillis() + 65L;
+      if (mc.field_1724.method_5624() && mc.field_1724.field_3944 != null) {
+         mc.field_1724.field_3944.method_52787(
+            new net.minecraft.class_2848(mc.field_1724, net.minecraft.class_2848.class_2849.field_12985)
+         );
+      }
       mc.field_1724.method_5728(false);
       class_243 vel = mc.field_1724.method_18798();
       mc.field_1724.method_18800(vel.field_1352 * 0.1, Math.min(0.0, vel.field_1351), vel.field_1350 * 0.1);
 
-      int syncId = mc.field_1724.field_7498.field_7763;
+      int syncId = mc.field_1724.field_7512 != null ? mc.field_1724.field_7512.field_7763 : mc.field_1724.field_7498.field_7763;
       mc.field_1761.method_2906(syncId, containerSlot, 40, class_1713.field_7791, mc.field_1724);
-      if (syncId > 0 && mc.field_1724.field_3944 != null) {
+      if (mc.field_1724.field_3944 != null) {
          mc.field_1724.field_3944.method_52787(new class_2815(syncId));
       }
-      this.inventoryActionDelayTicks = 2; // ~100 мс
+      this.inventoryActionDelayTicks = 1;
    }
 
    private void rememberSwap(class_1799 stack) {

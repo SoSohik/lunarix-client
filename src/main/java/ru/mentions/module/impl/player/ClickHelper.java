@@ -773,11 +773,14 @@ public class ClickHelper extends Module {
 
          float prevPlayerPitch = mc.field_1724.method_36455();
          if (underFeet) {
-            mc.field_1724.method_36457(targetPitch);
-            mc.field_1724.field_3944.method_52787(new class_2831(yaw, targetPitch, mc.field_1724.method_24828(), false));
+            final float sendPitch = targetPitch;
+            mc.field_1724.method_36457(sendPitch);
+            mc.field_1724.field_3944.method_52787(new class_2831(yaw, sendPitch, mc.field_1724.method_24828(), false));
+            SwingAnimation.sendSequencedPacket(id -> new class_2886(hand, id, yaw, sendPitch));
+            mc.field_1724.method_6104(hand);
+         } else {
+            mc.field_1761.method_2919(mc.field_1724, hand);
          }
-
-         mc.field_1761.method_2919(mc.field_1724, hand);
          if (mc.field_1765 instanceof class_3965 blockHit && this.isBlockInteractItem()) {
             mc.field_1761.method_2896(mc.field_1724, hand, blockHit);
          }

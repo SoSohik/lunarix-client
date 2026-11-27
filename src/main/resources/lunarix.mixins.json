@@ -54,6 +54,7 @@
     "MixinHandledScreen",
     "MinecraftClientDisconnectMixin",
     "MinecraftClientResourcePackMixin",
+    "ServerResourcePackBypassMixin",
     "GameMenuScreenMixin",
     "RenderTickCounterDynamicMixin",
     "InventoryScreenMixin",
@@ -69,6 +70,8 @@
     "DisconnectedScreenAccessor",
     "ScreenRenderMixin",
     "ItemReplacerMixin",
+    "HotbarAnimatorMixin",
+    "ChatAnimatorMixin",
     "DualWindowRenderMixin",
     "DualWindowFocusInputMixin",
     "DualWindowInputUtilMixin",
@@ -78,7 +81,9 @@
     "DualWindowKeyboardInputAccessor",
     "DualWindowMouseInputAccessor",
     "DualWindowScrollInputAccessor",
-    "DualWindowToggleKeyInputAccessor"
+    "DualWindowToggleKeyInputAccessor",
+    "WetWorldCaptureMixin",
+    "WetWorldApplyMixin"
   ],
   "injectors": {
     "defaultRequire": 0

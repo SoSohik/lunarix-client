@@ -25,7 +25,7 @@ public class ChatAnimatorMixin {
          target = "Lnet/minecraft/class_338$class_12232;->method_75806(Lnet/minecraft/class_303$class_7590;)F"
       )}
    )
-   private float chatAnimator$fadeIn(Object rule, class_303.class_7590 line) {
+   private float chatAnimator$fadeIn(@org.spongepowered.asm.mixin.injection.Coerce Object rule, class_303.class_7590 line) {
       float alpha = chatAnimator$calculateAlpha(rule, line);
       if (!ChatAnimator.isAnimEnabled() || alpha <= 0.0F || line == null) {
          return alpha;

@@ -5,6 +5,10 @@
     "index": 0,
     "cases": [
       {
+        "when": "Radiance",
+        "model": { "type": "minecraft:model", "model": "client:item/radiance" }
+	  },
+      {
         "when": "Pheonix Grace",
         "model": { "type": "minecraft:model", "model": "minecraft:item/pheonixgrace" }
 	  },

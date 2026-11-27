@@ -7,6 +7,7 @@ import net.minecraft.class_638.class_5271;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import ru.mentions.module.impl.render.Atmosphere;
 import ru.mentions.module.impl.render.WorldTweaks;
 
 @Environment(EnvType.CLIENT)
@@ -22,6 +23,17 @@ public abstract class ClientWorldPropertiesMixin {
       at = {@At("RETURN")}
    )
    private long hookGetTime(long original) {
+      Atmosphere atmo = Atmosphere.get();
+      if (atmo != null && atmo.isEnabled() && !atmo.mode.is("Custom")) {
+         return switch (atmo.mode.getValue()) {
+            case "Dawn" -> 23000L;
+            case "Day" -> 6000L;
+            case "Sunset" -> 12500L;
+            case "Dusk" -> 13500L;
+            case "Night" -> 18000L;
+            default -> this.field_24439;
+         };
+      }
       WorldTweaks wt = WorldTweaks.get();
       if (wt != null && wt.isEnabled()) {
          Long atmoTime = wt.getAtmosphereTime();

@@ -39,7 +39,7 @@ public class StaffAlert extends Module {
 
       for (class_640 entry : new ArrayList<>(playerList)) {
          if (entry == null || entry.method_2966() == null) continue;
-         String rawName = entry.method_2966().getName();
+         String rawName = entry.method_2966().name();
          if (rawName == null || rawName.isEmpty()) continue;
          String name = rawName.toLowerCase(Locale.ROOT);
          for (String kw : staffKeywords) {

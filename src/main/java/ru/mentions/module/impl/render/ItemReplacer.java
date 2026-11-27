@@ -156,9 +156,9 @@ public class ItemReplacer extends Module {
    private static final int CACHE_LIMIT = 512;
    public final BooleanSetting selfOnly = new BooleanSetting(this, "Только у меня", true);
    public final BooleanSetting replaceSwords = new BooleanSetting(this, "Мечи", true);
-   public final ModeSetting swordModel = new ModeSetting(this, "Модель меча", WEAPONS);
+   public final ModeSetting swordModel = new ModeSetting(this, "Модель меча", WEAPONS).setVisible(() -> this.replaceSwords.getValue());
    public final BooleanSetting replaceMaces = new BooleanSetting(this, "Булавы", true);
-   public final ModeSetting maceModel = new ModeSetting(this, "Модель булавы", WEAPONS);
+   public final ModeSetting maceModel = new ModeSetting(this, "Модель булавы", WEAPONS).setVisible(() -> this.replaceMaces.getValue());
 
    public ItemReplacer() {
       INSTANCE = this;
@@ -197,14 +197,16 @@ public class ItemReplacer extends Module {
    public class_1799 replaceModel(class_1799 stack, class_11566 owner, class_811 displayContext) {
       if (!this.isEnabled() || stack == null || stack.method_7960()) {
          return stack;
-      } else if (!stack.method_31573(class_3489.field_42611)) {
+      }
+      boolean mace = isMaceStack(stack);
+      if (!mace && !stack.method_31573(class_3489.field_42611)) {
          return stack;
-      } else if (displayContext != null && !isHandContext(displayContext)) {
+      }
+      if (displayContext != null && !isHandContext(displayContext)) {
          // Заменяем только в руке (first/third person), в инвентаре, хотбаре и GUI — стандартная текстура
          return stack;
       }
 
-      boolean mace = isMaceStack(stack);
       if (mace ? !this.replaceMaces.getValue() : !this.replaceSwords.getValue()) {
          return stack;
       }

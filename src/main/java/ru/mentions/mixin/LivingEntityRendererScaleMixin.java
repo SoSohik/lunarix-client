@@ -17,11 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.mentions.Client;
 import ru.mentions.module.impl.pasted.ShowInvisibleSystem;
 import ru.mentions.module.impl.render.Poprygunchik;
+import ru.mentions.module.impl.render.SpinBot;
 import ru.mentions.window.DualWindowService;
 
 @Environment(EnvType.CLIENT)
 @Mixin({class_922.class})
 public class LivingEntityRendererScaleMixin {
+   @org.spongepowered.asm.mixin.Unique
+   private static class_10042 spinBot$localPlayerState;
+
    @Inject(
       method = {"method_4054"},
       at = {@At("HEAD")},
@@ -33,6 +37,9 @@ public class LivingEntityRendererScaleMixin {
          if (module != null) {
             module.applySquash(state, matrices);
          }
+         if (SpinBot.isSpinActive() && state == spinBot$localPlayerState) {
+            matrices.method_22907(net.minecraft.class_7833.field_40716.rotationDegrees(SpinBot.getSpinYaw()));
+         }
       }
    }
 
@@ -42,6 +49,12 @@ public class LivingEntityRendererScaleMixin {
       require = 0
    )
    private void showInvis$updateRenderState(class_1309 entity, class_10042 state, float tickDelta, CallbackInfo ci) {
+      net.minecraft.class_310 mc = net.minecraft.class_310.method_1551();
+      if (mc != null && entity == mc.field_1724 && !mc.field_1690.method_31044().method_31034()) {
+         spinBot$localPlayerState = state;
+      } else if (spinBot$localPlayerState == state) {
+         spinBot$localPlayerState = null;
+      }
       ShowInvisibleSystem sis = ShowInvisibleSystem.getInstance();
       if (sis != null && sis.isEnabled()) {
          if (sis.onlyPlayers.getValue() && !(entity instanceof class_1657)) {

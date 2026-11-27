@@ -75,10 +75,7 @@ public class TargetEsp extends Module implements ModulePreview {
       "Celestial",
       "Кристаллы",
       "Ромб",
-      "Sword",
       "Cylinder",
-      "Marker",
-      "Skull",
       "Aura",
       "Гроза",
       "Пентограма",
@@ -649,7 +646,7 @@ public class TargetEsp extends Module implements ModulePreview {
             class_243 cameraPos4 = mc.field_1773.method_19418().method_71156();
             long currentTimeMillis = System.currentTimeMillis();
             float rotate = (float)MathUtil.clamps(
-               0.0, 720.0, (Math.sin((double)currentTimeMillis / this.speed_2.getValue().doubleValue()) + 1.0) / 2.0 * 360.0 * 2.0
+               0.0, 720.0, (Math.sin((double)currentTimeMillis / (this.speed_2.getValue().doubleValue() * 50.0)) + 1.0) / 2.0 * 360.0 * 2.0
             );
             float size = this.size_2.getValue() - this.size_2.getValue() * 0.4F * this.alpha_2.get() + 0.8F - 0.8F * alphaPC;
             String imageName = "target.png";
@@ -1342,6 +1339,11 @@ public class TargetEsp extends Module implements ModulePreview {
       "textures/item/golden_sword.png"
    };
 
+   private static void addLine(class_4588 line, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, int color) {
+      line.method_22918(m, x1, y1, z1).method_39415(color);
+      line.method_22918(m, x2, y2, z2).method_39415(color);
+   }
+
    public static void renderSwordBillboards(
       class_4598 immediate,
       class_4587 matrices,
@@ -1366,17 +1368,57 @@ public class TargetEsp extends Module implements ModulePreview {
       int glowAlpha = (int)(70.0F * alphaPC);
       int texAlpha = (int)(255.0F * alphaPC);
 
+      class_4588 fill = immediate.method_73477(RING_FILL_LAYER);
+      class_4588 line = immediate.method_73477(RING_LINE_LAYER);
+      int glassFill = ColorUtil.replAlpha(color, (int)(55.0F * alphaPC));
+      int glassLine = ColorUtil.replAlpha(color, (int)(230.0F * alphaPC));
+
       for (int i = 0; i < count; i++) {
          double angle = orbit + (double)i * (Math.PI * 2.0 / (double)count);
          double px = tx + Math.cos(angle) * (double)radius * 1.15;
          double pz = tz + Math.sin(angle) * (double)radius * 1.15;
-         double py = centerY + Math.sin((double)time * 0.0022 + (double)i * 1.1) * 0.18;
-         float spin = (float)(time * 0.0016 + (double)i * 0.9);
-         float sx = Math.max(0.3F, height * 0.34F);
+         double py = centerY + Math.sin((double)time * 0.0022 + (double)i * 1.1) * 0.14;
+         float sx = Math.max(0.28F, height * 0.30F);
          float sy = sx * 1.9F;
-         drawBillboardQuad(immediate, matrices, camera, px, py, pz, sx * 1.9F, sy * 1.9F, glowTex, color, glowAlpha);
-         class_2960 swordTex = class_2960.method_60655("minecraft", SWORD_TEXTURES[i % SWORD_TEXTURES.length]);
-         drawBillboardTESP(immediate, matrices, camera, px, py, pz, sx, sy, spin, swordTex, -1, texAlpha);
+         drawBillboardQuad(immediate, matrices, camera, px, py, pz, sx * 1.8F, sy * 1.8F, glowTex, color, glowAlpha);
+
+         matrices.method_22903();
+         matrices.method_22904(px, py, pz);
+         matrices.method_22907(camera.method_23767());
+         Matrix4f m = matrices.method_23760().method_23761();
+
+         // Опущений лезом вниз меч у стилі скла (очертання + напівпрозора заливка)
+         float bw = sx * 0.16F; // half blade width
+         float bh = sy * 0.42F; // blade length down
+         float cw = sx * 0.45F; // crossguard half width
+         float cy = sy * 0.12F; // crossguard Y
+         float hy = sy * 0.36F; // hilt top Y
+
+         // Blade glass fill (triangle tip down + body)
+         fill.method_22918(m, -bw, cy, 0.0F).method_39415(glassFill);
+         fill.method_22918(m, bw, cy, 0.0F).method_39415(glassFill);
+         fill.method_22918(m, bw, -bh * 0.72F, 0.0F).method_39415(glassFill);
+         fill.method_22918(m, -bw, -bh * 0.72F, 0.0F).method_39415(glassFill);
+
+         fill.method_22918(m, -bw, -bh * 0.72F, 0.0F).method_39415(glassFill);
+         fill.method_22918(m, bw, -bh * 0.72F, 0.0F).method_39415(glassFill);
+         fill.method_22918(m, 0.0F, -bh, 0.0F).method_39415(glassFill);
+         fill.method_22918(m, 0.0F, -bh, 0.0F).method_39415(glassFill);
+
+         // Blade outline
+         addLine(line, m, -bw, cy, 0.0F, -bw, -bh * 0.72F, 0.0F, glassLine);
+         addLine(line, m, -bw, -bh * 0.72F, 0.0F, 0.0F, -bh, 0.0F, glassLine);
+         addLine(line, m, 0.0F, -bh, 0.0F, bw, -bh * 0.72F, 0.0F, glassLine);
+         addLine(line, m, bw, -bh * 0.72F, 0.0F, bw, cy, 0.0F, glassLine);
+         // Center fuller line
+         addLine(line, m, 0.0F, cy, 0.0F, 0.0F, -bh * 0.85F, 0.0F, glassLine);
+         // Crossguard
+         addLine(line, m, -cw, cy, 0.0F, cw, cy, 0.0F, glassLine);
+         // Hilt & pommel
+         addLine(line, m, 0.0F, cy, 0.0F, 0.0F, hy, 0.0F, glassLine);
+         addLine(line, m, -bw * 0.9F, hy, 0.0F, bw * 0.9F, hy, 0.0F, glassLine);
+
+         matrices.method_22909();
       }
    }
 

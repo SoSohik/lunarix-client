@@ -20,6 +20,7 @@ import ru.mentions.Client;
 import ru.mentions.command.Command;
 import ru.mentions.command.impl.WayCommand;
 import ru.mentions.config.ConfigManager;
+import ru.mentions.config.MacroManager;
 import ru.mentions.lang.Lang;
 import ru.mentions.module.impl.display.ClientTheme;
 import ru.mentions.module.impl.display.GpsHud;
@@ -45,6 +46,10 @@ public final class ManagementPanel implements IMinecraft {
    private final ManagementPanel.TextInput name = new ManagementPanel.TextInput(64);
    private final ManagementPanel.TextInput filter = new ManagementPanel.TextInput(64);
    private final ManagementPanel.TextInput tokenInput = new ManagementPanel.TextInput(128);
+   private final ManagementPanel.TextInput macroName = new ManagementPanel.TextInput(32);
+   private final ManagementPanel.TextInput macroCommand = new ManagementPanel.TextInput(128);
+   private int macroKey = -1;
+   private boolean bindingMacroKey = false;
    private boolean onlyMyServer = false;
    public int eventsSubTab = 0;
    private final List<String> configs = new ArrayList<>();
@@ -85,7 +90,7 @@ public final class ManagementPanel implements IMinecraft {
    }
 
    public boolean typing() {
-      return this.focused != null || this.hasConfirmation();
+      return this.focused != null || this.bindingMacroKey || this.hasConfirmation();
    }
 
    public boolean hasConfirmation() {
@@ -95,6 +100,7 @@ public final class ManagementPanel implements IMinecraft {
    public void clearFocus() {
       this.themeSettings.releaseDrag();
       this.focused = null;
+      this.bindingMacroKey = false;
       this.pendingName = null;
       this.hits.clear();
    }
@@ -130,8 +136,7 @@ public final class ManagementPanel implements IMinecraft {
       }
 
       if (this.tab == ManagementPanel.Tab.EVENTS) {
-         this.tokenInput.value = FunTimeEventsService.getClientToken();
-         FunTimeEventsService.refresh(null);
+         ru.mentions.utils.funtime.AutoEventsService.requestRefresh();
       }
    }
 
@@ -191,7 +196,7 @@ public final class ManagementPanel implements IMinecraft {
       RenderUtil.Render2D.rect(this.x, this.y, this.width * this.unit, 20.0F * this.unit, ColorUtil.getColor(0, 0.15F * this.alpha), 6.0F * this.unit);
       String catIcon = this.tab == ManagementPanel.Tab.THEMES
          ? "E"
-         : (this.tab == ManagementPanel.Tab.CONFIGS ? "F" : (this.tab == ManagementPanel.Tab.GPS ? "C" : (this.tab == ManagementPanel.Tab.EVENTS ? "P" : "D")));
+         : (this.tab == ManagementPanel.Tab.CONFIGS ? "F" : (this.tab == ManagementPanel.Tab.GPS ? "C" : (this.tab == ManagementPanel.Tab.EVENTS || this.tab == ManagementPanel.Tab.MACROS ? "P" : "D")));
       Fonts.mentions_2
          .draw(catIcon, this.x + 8.0F * this.unit, this.y + 6.0F * this.unit, 7.0F * this.unit, ColorUtil.replAlpha(ColorUtil.client(), this.alpha));
       String catTitle = this.tab == ManagementPanel.Tab.THEMES
@@ -205,7 +210,11 @@ public final class ManagementPanel implements IMinecraft {
                      : (
                         this.tab == ManagementPanel.Tab.EVENTS
                            ? Lang.pick("Івенти FunTime (Live)", "Ивенты FunTime (API)", "FunTime Events")
-                           : Lang.pick("Список друзів", "Список друзей", "Friends List")
+                           : (
+                              this.tab == ManagementPanel.Tab.MACROS
+                                 ? Lang.pick("Макроси", "Макросы", "Macros")
+                                 : Lang.pick("Список друзів", "Список друзей", "Friends List")
+                           )
                      )
                )
          );
@@ -222,12 +231,12 @@ public final class ManagementPanel implements IMinecraft {
          this.button(Lang.pick("Оновити", "Обновить", "Refresh"), this.width - 56.0F, 2.0F, 48.0F, true, this::refreshGps, 6.5F, false);
       } else if (this.tab == ManagementPanel.Tab.EVENTS) {
          this.button(
-            FunTimeEventsService.isLoading() ? Lang.pick("Оновлення...", "Загрузка...", "Loading...") : Lang.pick("Оновити", "Обновить", "Refresh"),
-            this.width - 66.0F,
+            Lang.pick("Оновити (/event)", "Обновить (/event)", "Refresh (/event)"),
+            this.width - 82.0F,
             2.0F,
-            58.0F,
+            74.0F,
             true,
-            () -> FunTimeEventsService.refresh(status -> this.message(status, false)),
+            ru.mentions.utils.funtime.AutoEventsService::requestRefresh,
             6.5F,
             false
          );
@@ -280,6 +289,10 @@ public final class ManagementPanel implements IMinecraft {
                this.drawEvents();
             }
 
+            if (this.tab == ManagementPanel.Tab.MACROS) {
+               this.drawMacros();
+            }
+
             if (this.tab == ManagementPanel.Tab.FRIENDS) {
                Object current = mc.field_1724 == null ? null : mc.field_1724.field_3944;
                if (current != this.connection || System.currentTimeMillis() >= this.nextPlayersRefresh) {
@@ -297,6 +310,154 @@ public final class ManagementPanel implements IMinecraft {
             Scissor.disable();
          }
       }
+   }
+
+   private void drawMacros() {
+      MacroManager manager = Client.get().macroManager();
+      float nameW = Math.max(85.0F, (this.width - 140.0F) * 0.38F);
+      float keyW = 54.0F;
+      float cmdW = this.width - 16.0F - nameW - keyW - 8.0F;
+
+      this.input(this.macroName, Lang.pick("Назва...", "Название...", "Name..."), 8.0F, 34.0F, nameW);
+      String keyLabel = this.bindingMacroKey ? "..." : MacroManager.keyName(this.macroKey);
+      this.button(keyLabel, 8.0F + nameW + 4.0F, 34.0F, keyW, true, () -> {
+         this.bindingMacroKey = !this.bindingMacroKey;
+         this.focused = null;
+      }, 6.5F, this.bindingMacroKey);
+      this.input(this.macroCommand, Lang.pick("Команда або текст...", "Команда или текст...", "Command or text..."), 8.0F + nameW + 4.0F + keyW + 4.0F, 34.0F, cmdW);
+
+      float btnW = 68.0F;
+      this.button(Lang.pick("Зберегти", "Сохранить", "Save"), 8.0F, 56.0F, btnW, true, this::saveMacro, 7.0F, true);
+      List<MacroManager.Macro> macros = manager != null ? manager.getMacros() : List.of();
+      this.button(Lang.pick("Очистити", "Очистить", "Clear"), 12.0F + btnW, 56.0F, btnW, !macros.isEmpty(), () -> {
+         if (manager != null) {
+            manager.clear();
+            this.message(Lang.pick("Макроси очищено.", "Макросы очищены.", "Cleared macros."), false);
+         }
+      }, 7.0F, false);
+
+      this.text(
+         Lang.pick("Збережені макроси (", "Сохранённые макросы (", "Saved macros (") + macros.size() + ")",
+         8.0F,
+         80.0F,
+         7.0F,
+         -10128756
+      );
+
+      float listX = 8.0F;
+      float listY = 93.0F;
+      float listW = this.width - 16.0F;
+      float listH = Math.max(40.0F, this.height - listY - 18.0F);
+      this.rect(listX, listY, listW, listH, -15987181, 5.0F);
+      this.outline(listX, listY, listW, listH, -14670548, 5.0F);
+      this.scrollRegions.add(new ManagementPanel.Hit(listX, listY, listW, listH, () -> {}));
+
+      float rowH = 26.0F;
+      this.maxScroll[0] = Math.max(0.0F, (float)macros.size() * rowH - listH + 8.0F);
+      this.scroll[0] = MathUtil.clamp(this.scroll[0], 0.0F, this.maxScroll[0]);
+
+      Scissor.enable(this.x + listX * this.unit, this.y + listY * this.unit, listW * this.unit, listH * this.unit, 2.0F);
+      try {
+         if (macros.isEmpty()) {
+            this.text(
+               Lang.pick("Макросів ще немає", "Макросов пока нет", "No macros yet"),
+               listX + 8.0F,
+               listY + 10.0F,
+               7.0F,
+               -8748138
+            );
+         }
+
+         for (int i = 0; i < macros.size(); i++) {
+            MacroManager.Macro macro = macros.get(i);
+            float rowY = listY + 4.0F + (float)i * rowH - this.scroll[0];
+            if (rowY + rowH < listY || rowY > listY + listH) {
+               continue;
+            }
+            boolean hover = MathUtil.isHovered(this.mouseX, this.mouseY, listX + 4.0F, rowY, listW - 8.0F, rowH - 3.0F);
+            this.rect(listX + 4.0F, rowY, listW - 8.0F, rowH - 3.0F, hover ? -15197664 : -15592420, 4.0F);
+            this.outline(listX + 4.0F, rowY, listW - 8.0F, rowH - 3.0F, hover ? ColorUtil.replAlpha(ColorUtil.client(), 0.4F * this.alpha) : -14407112, 4.0F);
+
+            String badge = "[" + MacroManager.keyName(macro.keyCode()) + "]";
+            this.text(macro.name(), listX + 10.0F, rowY + 4.0F, 7.0F, -920843);
+            float nameWidth = Fonts.sf_medium.getWidth(macro.name(), 7.0F);
+            this.text(badge, listX + 15.0F + nameWidth, rowY + 4.5F, 6.5F, ColorUtil.client());
+            this.text(macro.text(), listX + 10.0F, rowY + 13.5F, 6.0F, -8748138);
+
+            float delW = 36.0F;
+            float editW = 36.0F;
+            float delX = listX + listW - 8.0F - delW;
+            float editX = delX - 4.0F - editW;
+            float clippedY = Math.max(listY, rowY + 3.0F);
+            float clippedH = Math.min(listY + listH, rowY + 20.0F) - clippedY;
+            if (clippedH > 0.0F) {
+               this.button(Lang.pick("Змін.", "Изм.", "Edit"), editX, rowY + 3.0F, editW, true, () -> {
+                  this.macroName.set(macro.name());
+                  this.macroKey = macro.keyCode();
+                  this.macroCommand.set(macro.text());
+                  this.bindingMacroKey = false;
+               }, 6.0F, false);
+               this.hits.remove(this.hits.size() - 1);
+               this.hits.add(new ManagementPanel.Hit(editX, clippedY, editW, clippedH, () -> {
+                  this.macroName.set(macro.name());
+                  this.macroKey = macro.keyCode();
+                  this.macroCommand.set(macro.text());
+                  this.bindingMacroKey = false;
+               }));
+
+               this.button(Lang.pick("Вид.", "Удал.", "Del"), delX, rowY + 3.0F, delW, true, () -> {
+                  if (manager != null) {
+                     manager.removeMacro(macro.name());
+                     this.message(Lang.pick("Видалено: ", "Удалён: ", "Removed: ") + macro.name(), false);
+                  }
+               }, 6.0F, false);
+               this.hits.remove(this.hits.size() - 1);
+               this.hits.add(new ManagementPanel.Hit(delX, clippedY, delW, clippedH, () -> {
+                  if (manager != null) {
+                     manager.removeMacro(macro.name());
+                     this.message(Lang.pick("Видалено: ", "Удалён: ", "Removed: ") + macro.name(), false);
+                  }
+               }));
+            }
+         }
+      } finally {
+         Scissor.disable();
+      }
+
+      if (this.maxScroll[0] > 0.0F) {
+         float thumb = Math.max(12.0F, listH * listH / ((float)macros.size() * rowH));
+         float offset = (listH - thumb) * this.scroll[0] / this.maxScroll[0];
+         this.rect(listX + listW - 3.0F, listY + offset, 2.0F, thumb, -10128756, 1.0F);
+      }
+   }
+
+   private void saveMacro() {
+      MacroManager manager = Client.get().macroManager();
+      if (manager == null) {
+         this.message("MacroManager unavailable.", true);
+         return;
+      }
+      String nameVal = this.macroName.value.trim();
+      String cmdVal = this.macroCommand.value.trim();
+      if (nameVal.isEmpty()) {
+         this.message(Lang.pick("Введіть назву макроса.", "Введите название макроса.", "Enter macro name."), true);
+         return;
+      }
+      if (this.macroKey <= 0) {
+         this.message(Lang.pick("Оберіть клавішу макроса.", "Выберите клавишу макроса.", "Select macro key."), true);
+         return;
+      }
+      if (cmdVal.isEmpty()) {
+         this.message(Lang.pick("Введіть команду або текст.", "Введите команду или текст.", "Enter command or text."), true);
+         return;
+      }
+      manager.addMacro(nameVal, this.macroKey, cmdVal);
+      this.macroName.set("");
+      this.macroCommand.set("");
+      this.macroKey = -1;
+      this.bindingMacroKey = false;
+      this.focused = null;
+      this.message(Lang.pick("Збережено макрос: ", "Сохранён макрос: ", "Saved macro: ") + nameVal, false);
    }
 
    private void drawConfigs() {
@@ -420,93 +581,59 @@ public final class ManagementPanel implements IMinecraft {
    }
 
    private void drawEvents() {
-      this.input(
-         this.tokenInput,
-         Lang.pick("FunTime токен (ft_...) або залиште пустим для демо", "FunTime client-token (ft_...)", "FunTime client-token"),
+      String srv = ru.mentions.utils.funtime.AutoEventsService.detectServerName();
+      this.text(
+         Lang.pick("Сервер: ", "Сервер: ", "Server: ") + srv + "  (" + ru.mentions.utils.funtime.AutoEventsService.getLastStatus() + ")",
          8.0F,
-         34.0F,
-         this.width - 96.0F
+         36.0F,
+         6.5F,
+         -2038288
       );
-      this.button(Lang.pick("Зберегти", "Сохранить", "Save"), this.width - 84.0F, 34.0F, 76.0F, true, () -> {
-         FunTimeEventsService.setClientToken(this.tokenInput.value);
-         this.message(Lang.pick("Токен збережено! Оновлюю івенти...", "Токен сохранён! Обновляю ивенты...", "Token saved! Refreshing..."), false);
-      }, 6.5F, true);
-      float subTabW = 72.0F;
-      this.button(Lang.pick("Івенти", "Ивенты", "Events"), 8.0F, 56.0F, subTabW, true, () -> {
-         this.eventsSubTab = 0;
-         this.scroll[1] = 0.0F;
-      }, 6.5F, this.eventsSubTab == 0);
-      this.button(Lang.pick("Авто-шахти", "Авто-шахты", "Auto-Mines"), 12.0F + subTabW, 56.0F, subTabW, true, () -> {
-         this.eventsSubTab = 1;
-         this.scroll[1] = 0.0F;
-      }, 6.5F, this.eventsSubTab == 1);
-      float searchX = 16.0F + subTabW * 2.0F;
-      float searchW = this.width - searchX - 92.0F;
-      this.input(this.filter, Lang.pick("Пошук по анархії чи назві...", "Поиск по анархии или названию...", "Search..."), searchX, 56.0F, searchW);
-      this.button(
-         this.onlyMyServer ? Lang.pick("Моя: УВІМК", "Моя: ВКЛ", "My: ON") : Lang.pick("Усі сервери", "Все сервера", "All servers"),
-         this.width - 84.0F,
-         56.0F,
-         76.0F,
-         true,
-         () -> this.onlyMyServer = !this.onlyMyServer,
-         6.0F,
-         false
-      );
-      int curAnarchy = ServerUtil.getAnarchy();
+      this.input(this.filter, Lang.pick("Пошук івенту...", "Поиск ивента...", "Search event..."), 8.0F, 52.0F, this.width - 16.0F);
       String q = this.filter.value.trim().toLowerCase(Locale.ROOT);
-      String modeBadge = FunTimeEventsService.isDemoMode() ? " " + Lang.pick("[ДЕМО-РЕЖИМ]", "[ДЕМО-РЕЖИМ]", "[DEMO]") : " [API]";
-      if (this.eventsSubTab == 0) {
-         List<FunTimeEventsService.FunTimeEvent> allEvents = FunTimeEventsService.getEvents();
-         List<FunTimeEventsService.FunTimeEvent> filtered = new ArrayList<>();
-
-         for (FunTimeEventsService.FunTimeEvent ev : allEvents) {
-            if (!this.onlyMyServer || curAnarchy <= 0 || ev.getServerNumber() == curAnarchy) {
-               if (!q.isEmpty()) {
-                  String searchHaystack = (ev.server() + " " + ev.name() + " " + ev.getDisplayName() + " " + ev.type() + " " + ev.loot())
-                     .toLowerCase(Locale.ROOT);
-                  if (!searchHaystack.contains(q)) {
-                     continue;
-                  }
-               }
-
-               filtered.add(ev);
-            }
+      List<ru.mentions.utils.funtime.AutoEventsService.DetectedEvent> all = ru.mentions.utils.funtime.AutoEventsService.getEvents();
+      List<ru.mentions.utils.funtime.AutoEventsService.DetectedEvent> filtered = new ArrayList<>();
+      for (ru.mentions.utils.funtime.AutoEventsService.DetectedEvent ev : all) {
+         if (q.isEmpty() || (ev.name + " " + ev.server + " " + ev.status).toLowerCase(Locale.ROOT).contains(q)) {
+            filtered.add(ev);
          }
-
+      }
+      this.text(Lang.pick("Авто-івенти (", "Авто-ивенты (", "Auto-Events (") + filtered.size() + ")", 8.0F, 74.0F, 6.5F, -2038288);
+      float x = 8.0F;
+      float y = 88.0F;
+      float w = this.width - 16.0F;
+      float h = Math.max(1.0F, this.height - 124.0F);
+      float rowHeight = 30.0F;
+      this.rect(x, y, w, h, -15855594, 5.0F);
+      this.outline(x, y, w, h, -14539212, 5.0F);
+      this.maxScroll[1] = Math.max(0.0F, (float)filtered.size() * rowHeight - h);
+      this.scroll[1] = MathUtil.clamp(this.scroll[1], 0.0F, this.maxScroll[1]);
+      if (filtered.isEmpty()) {
          this.text(
-            Lang.pick("Івенти (", "Ивенты (", "Events (") + filtered.size() + ")" + modeBadge + "  " + FunTimeEventsService.getLastStatus(),
-            8.0F,
-            80.0F,
-            6.5F,
-            -2038288
+            Lang.pick("Очікую повідомлення про івенти в чаті або натисніть Оновити (/event)", "Ожидаю сообщения об ивентах в чате или нажмите Обновить (/event)", "Waiting for server event chat messages..."),
+            x + 8.0F,
+            y + 10.0F,
+            6.0F,
+            -8355712
          );
-         this.eventsList(filtered, 8.0F, 94.0F, this.width - 16.0F, this.height - 130.0F);
-      } else {
-         List<FunTimeEventsService.FunTimeMine> allMines = FunTimeEventsService.getMines();
-         List<FunTimeEventsService.FunTimeMine> filtered = new ArrayList<>();
-
-         for (FunTimeEventsService.FunTimeMine m : allMines) {
-            if (!this.onlyMyServer || curAnarchy <= 0 || m.getServerNumber() == curAnarchy) {
-               if (!q.isEmpty()) {
-                  String searchHaystack = (m.server() + " " + m.name() + " " + m.rarity() + " " + m.getRarityLocalized()).toLowerCase(Locale.ROOT);
-                  if (!searchHaystack.contains(q)) {
-                     continue;
-                  }
-               }
-
-               filtered.add(m);
+         return;
+      }
+      Scissor.enable(this.x + (x + 2.0F) * this.unit, this.y + (y + 2.0F) * this.unit, (w - 4.0F) * this.unit, (h - 4.0F) * this.unit, 2.0F);
+      try {
+         float ry = y + 4.0F - this.scroll[1];
+         for (ru.mentions.utils.funtime.AutoEventsService.DetectedEvent ev : filtered) {
+            if (ry + rowHeight >= y && ry <= y + h) {
+               this.rect(x + 4.0F, ry, w - 8.0F, rowHeight - 4.0F, -15132390, 4.0F);
+               this.text(ev.name + "  [" + ev.status + "]", x + 10.0F, ry + 5.0F, 6.5F, -1);
+               String sub = ev.hasCoords
+                  ? String.format("Координати: %d %d %d  |  %s", ev.x, ev.y, ev.z, ev.remainingText())
+                  : "Таймер: " + ev.remainingText();
+               this.text(sub, x + 10.0F, ry + 15.0F, 5.5F, -5592406);
             }
+            ry += rowHeight;
          }
-
-         this.text(
-            Lang.pick("Авто-шахти (", "Авто-шахты (", "Auto-Mines (") + filtered.size() + ")" + modeBadge + "  " + FunTimeEventsService.getLastStatus(),
-            8.0F,
-            80.0F,
-            6.5F,
-            -2038288
-         );
-         this.minesList(filtered, 8.0F, 94.0F, this.width - 16.0F, this.height - 130.0F);
+      } finally {
+         Scissor.disable();
       }
    }
 
@@ -1399,8 +1526,8 @@ public final class ManagementPanel implements IMinecraft {
       Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
       if (this.connection != null) {
          for (class_640 entry : mc.field_1724.field_3944.method_2880()) {
-            if (entry.method_2966() != null && entry.method_2966().getName() != null && !entry.method_2966().getName().isBlank()) {
-               names.add(entry.method_2966().getName());
+            if (entry.method_2966() != null && entry.method_2966().name() != null && !entry.method_2966().name().isBlank()) {
+               names.add(entry.method_2966().name());
             }
          }
       }
@@ -1493,6 +1620,9 @@ public final class ManagementPanel implements IMinecraft {
          this.pendingName = null;
          this.hits.clear();
          return true;
+      } else if (this.bindingMacroKey) {
+         this.bindingMacroKey = false;
+         return true;
       } else if (this.focused != null) {
          this.focused = null;
          return true;
@@ -1506,7 +1636,11 @@ public final class ManagementPanel implements IMinecraft {
          return false;
       } else {
          int key = input.comp_4795();
-         if (key == 256) {
+         if (this.bindingMacroKey) {
+            this.macroKey = key == 256 || key == 261 ? -1 : key;
+            this.bindingMacroKey = false;
+            return true;
+         } else if (key == 256) {
             return this.escape();
          } else if (this.hasConfirmation()) {
             return true;
@@ -1515,6 +1649,8 @@ public final class ManagementPanel implements IMinecraft {
          } else if (key == 258) {
             if (this.tab == ManagementPanel.Tab.EVENTS) {
                this.focused = this.focused != this.tokenInput ? this.tokenInput : this.filter;
+            } else if (this.tab == ManagementPanel.Tab.MACROS) {
+               this.focused = this.focused != this.macroName ? this.macroName : this.macroCommand;
             } else {
                this.focused = this.tab == ManagementPanel.Tab.CONFIGS && this.focused != this.name ? this.name : this.filter;
             }
@@ -1530,6 +1666,8 @@ public final class ManagementPanel implements IMinecraft {
                }
             } else if (this.focused == this.name) {
                this.createConfig();
+            } else if (this.focused == this.macroCommand) {
+               this.saveMacro();
             } else if (this.focused == this.tokenInput) {
                FunTimeEventsService.setClientToken(this.tokenInput.value);
                this.message("Токен сохранён!", false);
@@ -1610,7 +1748,8 @@ public final class ManagementPanel implements IMinecraft {
       THEMES("Themes", "Теми", "Темы"),
       FRIENDS("Friends", "Друзі", "Друзья"),
       GPS("GPS", "GPS", "GPS"),
-      EVENTS("Events", "Івенти", "Ивенты");
+      EVENTS("Events", "Івенти", "Ивенты"),
+      MACROS("Macros", "Макроси", "Макросы");
 
       public final String label;
       public final String labelUa;

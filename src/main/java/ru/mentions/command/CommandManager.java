@@ -14,6 +14,7 @@ import ru.mentions.command.impl.CfgCommand;
 import ru.mentions.command.impl.FriendCommand;
 import ru.mentions.command.impl.GlobalsCommand;
 import ru.mentions.command.impl.GpsCommand;
+import ru.mentions.command.impl.MacroCommand;
 import ru.mentions.command.impl.PrefixCommand;
 import ru.mentions.command.impl.SpecCommand;
 import ru.mentions.command.impl.WayCommand;
@@ -34,6 +35,7 @@ public class CommandManager {
       this.register(new GpsCommand());
       this.register(new WayCommand());
       this.register(new SpecCommand());
+      this.register(new MacroCommand());
       this.register(new DiagCommand());
       GlobalsCommand globalsCmd = new GlobalsCommand();
       this.register(globalsCmd);

@@ -14,6 +14,7 @@ import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ru.mentions.module.impl.misc.ScreenMirror;
 
 public final class DualWindowService {
    private static final Logger LOG = LoggerFactory.getLogger("DualWindow");
@@ -81,7 +82,17 @@ public final class DualWindowService {
             }
 
             if (secondary != 0L) {
-               DualWindowInput.tick();
+               if (ScreenMirror.shouldHideOnAltTab() && original != 0L) {
+                  boolean origIconified = GLFW.glfwGetWindowAttrib(original, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE;
+                  boolean origFocused = GLFW.glfwGetWindowAttrib(original, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
+                  boolean secVisible = GLFW.glfwGetWindowAttrib(secondary, GLFW.GLFW_VISIBLE) == GLFW.GLFW_TRUE;
+                  if ((origIconified || !origFocused) && secVisible) {
+                     GLFW.glfwHideWindow(secondary);
+                  } else if (!origIconified && origFocused && !secVisible) {
+                     GLFW.glfwShowWindow(secondary);
+                     GLFW.glfwFocusWindow(original);
+                  }
+               }
             }
          } catch (Throwable var1) {
             fail(var1);
@@ -102,9 +113,11 @@ public final class DualWindowService {
             GLFW.glfwWindowHint(139267, 3);
             GLFW.glfwWindowHint(139272, 204801);
             GLFW.glfwWindowHint(131073, 0);
+            GLFW.glfwWindowHint(GLFW.GLFW_FOCUS_ON_SHOW, GLFW.GLFW_FALSE);
+            GLFW.glfwWindowHint(GLFW.GLFW_AUTO_ICONIFY, GLFW.GLFW_FALSE);
             class_276 main = class_310.method_1551().method_1522();
             secondary = GLFW.glfwCreateWindow(
-               Math.max(320, main.field_1482), Math.max(240, main.field_1481), "Lunarix — experimental client view", 0L, original
+               Math.max(320, main.field_1482), Math.max(240, main.field_1481), "Lunarix Screen Mirror", 0L, original
             );
             if (secondary == 0L) {
                throw new IllegalStateException("GLFW could not create the shared window");
@@ -120,8 +133,8 @@ public final class DualWindowService {
             GL.setCapabilities(caps);
          }
 
-         DualWindowInput.install(original, secondary);
          GLFW.glfwShowWindow(secondary);
+         GLFW.glfwFocusWindow(original);
          lastError = null;
          lastClean = 0L;
       }
@@ -134,16 +147,29 @@ public final class DualWindowService {
          class_276 main = client.method_1522();
 
          try {
-            presentSecondary(main);
+            if (GLFW.glfwGetWindowAttrib(secondary, GLFW.GLFW_VISIBLE) == GLFW.GLFW_FALSE
+               || GLFW.glfwGetWindowAttrib(secondary, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE
+               || (original != 0L && GLFW.glfwGetWindowAttrib(original, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE)) {
+               return;
+            }
+
             long now = System.nanoTime();
-            boolean resized = clean == null || clean.field_1482 != main.field_1482 || clean.field_1481 != main.field_1481;
-            if (resized || now - lastClean >= 66666667L) {
+            long intervalNs = 1_000_000_000L / (long)ScreenMirror.getMaxFps();
+            float scale = ScreenMirror.getResolutionScale();
+            int targetW = Math.max(320, Math.round((float)main.field_1482 * scale));
+            int targetH = Math.max(240, Math.round((float)main.field_1481 * scale));
+            boolean resized = clean == null || clean.field_1482 != targetW || clean.field_1481 != targetH;
+            if (!resized && lastClean != 0L && now - lastClean < intervalNs) {
+               return;
+            }
+
+            if (ScreenMirror.shouldRunCleanPass()) {
                if (resized) {
                   if (clean != null) {
                      clean.method_1238();
                   }
 
-                  clean = new class_6367("Dual window clean", main.field_1482, main.field_1481, true);
+                  clean = new class_6367("Dual window clean", targetW, targetH, true);
                }
 
                DualWindowService.FramebufferBridge bridge = (DualWindowService.FramebufferBridge)client;
@@ -162,6 +188,11 @@ public final class DualWindowService {
                   GL33C.glBindFramebuffer(36008, readFbo);
                   GL33C.glBindFramebuffer(36009, drawFbo);
                }
+
+               presentSecondary(clean);
+            } else {
+               lastClean = now;
+               presentSecondary(main);
             }
          } catch (Throwable var17) {
             fail(var17);
@@ -178,7 +209,7 @@ public final class DualWindowService {
    }
 
    public static class_276 presentationFramebuffer(class_276 fallback) {
-      return secondary != 0L && clean != null && lastClean != 0L ? clean : fallback;
+      return fallback;
    }
 
    private static void presentSecondary(class_276 source) {

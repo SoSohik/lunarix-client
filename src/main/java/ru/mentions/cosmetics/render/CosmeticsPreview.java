@@ -92,7 +92,7 @@ public final class CosmeticsPreview {
                   class_276 framebuffer = class_310.method_1551().method_1522();
                   if (framebuffer != null && framebuffer.method_30278() != null) {
                      CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-                     encoder.clearDepthTexture(framebuffer.method_30278(), 0.0);
+                     encoder.clearDepthTexture(framebuffer.method_30278(), 1.0);
                   }
 
                   class_11219 scissor = RenderSystem.getScissorStateForRenderTypeDraws();

@@ -41,19 +41,22 @@ public class Actions extends Module {
    public BindSetting pointBind = new BindSetting(this, "Бинд точки", 71); // 'G' key
    public BooleanSetting showDistance = new BooleanSetting(this, "Показывать дистанцию", true);
    public SliderSetting syncInterval = new SliderSetting(this, "Интервал обновления (сек)", 3.0F, 1.0F, 10.0F, 1.0F);
+   public SliderSetting displayDuration = new SliderSetting(this, "Время показа (сек)", 30.0F, 5.0F, 120.0F, 5.0F);
 
    public static class ActionPoint {
       public String user;
       public String server;
       public double x, y, z;
+      public float hp;
       public long timestamp;
 
-      public ActionPoint(String user, String server, double x, double y, double z, long timestamp) {
+      public ActionPoint(String user, String server, double x, double y, double z, float hp, long timestamp) {
          this.user = user;
          this.server = server;
          this.x = x;
          this.y = y;
          this.z = z;
+         this.hp = hp;
          this.timestamp = timestamp;
       }
    }
@@ -90,15 +93,16 @@ public class Actions extends Module {
          double x = mc.field_1724.method_23317();
          double y = mc.field_1724.method_23318();
          double z = mc.field_1724.method_23321();
+         float hp = mc.field_1724.method_6032() + mc.field_1724.method_6067();
          String user = mc.field_1724.method_7334().name();
          String server = this.getCurrentServer();
-         
-         this.points.put(user, new ActionPoint(user, server, x, y, z, System.currentTimeMillis()));
-         Executors.newSingleThreadExecutor().submit(() -> this.sendPoint(user, server, x, y, z));
+
+         this.points.put(user, new ActionPoint(user, server, x, y, z, hp, System.currentTimeMillis()));
+         Executors.newSingleThreadExecutor().submit(() -> this.sendPoint(user, server, x, y, z, hp));
       }
    }
 
-   private void sendPoint(String user, String server, double x, double y, double z) {
+   private void sendPoint(String user, String server, double x, double y, double z, float hp) {
       try {
          URL url = URI.create(SUPABASE_URL).toURL();
          HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -115,6 +119,7 @@ public class Actions extends Module {
          obj.addProperty("pos_x", x);
          obj.addProperty("pos_y", y);
          obj.addProperty("pos_z", z);
+         obj.addProperty("hp", hp);
          obj.addProperty("timestamp", System.currentTimeMillis());
 
          byte[] out = obj.toString().getBytes(StandardCharsets.UTF_8);
@@ -146,9 +151,11 @@ public class Actions extends Module {
                   double px = o.get("pos_x").getAsDouble();
                   double py = o.get("pos_y").getAsDouble();
                   double pz = o.get("pos_z").getAsDouble();
+                  float php = o.has("hp") ? o.get("hp").getAsFloat() : 20.0F;
                   long t = o.has("timestamp") ? o.get("timestamp").getAsLong() : now;
-                  if (now - t < 120000L) { // active within 2 minutes
-                     this.points.put(u, new ActionPoint(u, s, px, py, pz, t));
+                  long maxAge = (long)(this.displayDuration.getValue() * 1000.0F);
+                  if (now - t < maxAge) {
+                     this.points.put(u, new ActionPoint(u, s, px, py, pz, php, t));
                   }
                }
             }
@@ -159,24 +166,42 @@ public class Actions extends Module {
    @EventHandler
    public void onDisplay(EventDisplay event) {
       if (mc.field_1724 == null || this.points.isEmpty()) return;
-      
+
       class_332 ctx = event.getDrawContext();
       class_327 textRenderer = mc.field_1772;
       String currentServer = this.getCurrentServer();
-      
-      int yOffset = 70;
+      long now = System.currentTimeMillis();
+      long maxAge = (long)(this.displayDuration.getValue() * 1000.0F);
+      this.points.values().removeIf(p -> now - p.timestamp > maxAge);
+
       for (ActionPoint p : this.points.values()) {
          if (!p.server.equals(currentServer)) continue;
-         
+
+         net.minecraft.class_243 screen = ru.mentions.utils.other.Projection.worldSpaceToScreenSpace(
+            new net.minecraft.class_243(p.x, p.y + 2.0, p.z)
+         );
+         if (screen == null || screen.field_1350 <= 0.0 || screen.field_1350 >= 1.0) continue;
+
          double dist = mc.field_1724.method_5649(p.x, p.y, p.z);
          double distanceMeters = Math.sqrt(dist);
-         String text = "Point: " + p.user;
+         String hpColor = p.hp > 14.0F ? "§a" : (p.hp > 7.0F ? "§e" : "§c");
+         String text = p.user + " " + hpColor + String.format("%.1f❤", p.hp);
          if (this.showDistance.getValue()) {
-            text += " (" + String.format("%.1fm", distanceMeters) + ")";
+            text += " §7(" + String.format("%.1fm", distanceMeters) + ")";
          }
-         
-         ctx.method_51433(textRenderer, text, 10, yOffset, 0xFF55FFFF, true);
-         yOffset += 12;
+
+         int textW = textRenderer.method_1727(text);
+         int padX = 6;
+         int boxW = textW + padX * 2;
+         int boxH = 16;
+         float bx = (float)screen.field_1352 - boxW / 2.0F;
+         float by = (float)screen.field_1351 - boxH / 2.0F;
+
+         int themeCol = ru.mentions.utils.colors.ColorUtil.fade(0);
+         ru.mentions.utils.render.Draw.glow(bx - 2.0F, by - 2.0F, boxW + 4.0F, boxH + 4.0F, themeCol, 5.0F, 6.0F, 0.35F);
+         ru.mentions.utils.render.Draw.rect(bx, by, boxW, boxH, 0xCC12141C, 4.0F);
+         ru.mentions.utils.render.Draw.rect(bx, by, 2.5F, boxH, themeCol, 2.0F);
+         ctx.method_51433(textRenderer, text, (int)(bx + padX), (int)(by + 4), 0xFFFFFFFF, true);
       }
    }
 }

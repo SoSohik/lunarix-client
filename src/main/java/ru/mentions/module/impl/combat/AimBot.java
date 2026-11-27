@@ -578,19 +578,8 @@ public class AimBot extends Module {
                                     return;
                                  }
 
-                                 // Гравець вважається у повітрі, якщо isOnGround == false або є реальна відстань до блоку
-                                 boolean isAirborne = !onGround || distToGround > 0.005;
-
-                                 // Гравець строго падає (критичний стан у Minecraft вимагає fallDistance > 0 або рух вниз velY < 0 при не на землі)
-                                 boolean isFalling = isAirborne && (fallDist > 0.0 || velY < 0.0);
-
-                                 // Дуже близько до землі під час падіння (перед самим приземленням)
-                                 boolean closeToGround = isAirborne && distToGround <= 0.45 && velY < 0.0;
-
                                  float cd = mc.field_1724.method_7261(0.0F);
-                                 float baseThreshold = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.92F;
-                                 // Якщо ми падаємо і дуже близько до землі — б'ємо при cd >= 0.88F, щоб встигнути дати кріт до торкання землі
-                                 float threshold = closeToGround ? Math.min(baseThreshold, 0.88F) : baseThreshold;
+                                 float threshold = this.customCooldown.getValue() ? this.customCooldownPercent.getValue() / 100.0F : 0.92F;
                                  if (cd < threshold) {
                                     return;
                                  }
@@ -601,27 +590,22 @@ public class AimBot extends Module {
                                     || mc.field_1724.method_5771()
                                     || mc.field_1724.method_5869()
                                     || mc.field_1724.method_5799();
+                                 boolean isCritState = !onGround
+                                    && (velY < -0.05 || fallDist > 0.0 || AttackUtil.isPlayerInCriticalState());
 
                                  if (!restricted) {
                                     if (this.hitConditions.is("Только криты")) {
-                                       // System DLC exact tick and fall criteria
-                                       boolean inLava = mc.field_1724.method_5869();
-                                       boolean riding = mc.field_1724.method_5799();
-                                       boolean inWater = mc.field_1724.method_5771();
-                                       boolean isFallingSystem = !onGround && !inLava && !riding && !inWater
-                                          && !this.fallStateFlag
-                                          && (velY < -0.05 || fallDist > 0.0);
-                                       if (!isFallingSystem) {
+                                       if (!isCritState) {
                                           return;
                                        }
                                     } else if (this.hitConditions.is("Умные криты")) {
-                                       boolean isCritState = isFalling && !onGround;
-                                       if (holdingJump || isAirborne) {
-                                          // Затиснутий пробіл або гравець підкинутий ударом (у повітрі) —
-                                          // суворо чекаємо кріта (фази падіння), не б'ємо під час підйому або на землі!
-                                          if (!isCritState) {
+                                       if (holdingJump) {
+                                          boolean critWindow = !onGround && (velY < -0.03 || fallDist > 0.0);
+                                          if (!critWindow) {
                                              return;
                                           }
+                                       } else if (!onGround && !isCritState) {
+                                          return;
                                        }
                                     }
                                  }

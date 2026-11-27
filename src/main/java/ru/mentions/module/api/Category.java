@@ -15,6 +15,7 @@ public enum Category {
    OTHER("Misc", "L"),
    RENDER("Render", "Q"),
    PASTED("Pasted", "P"),
+   MACROS("Macros", "L"),
    THEMES("Themes", "E"),
    SETTINGS("Settings", "G");
 
@@ -43,6 +44,8 @@ public enum Category {
             return Lang.pick("Рендер", "Рендер", "Render");
          case PASTED:
             return "Pasted";
+         case MACROS:
+            return Lang.pick("Макроси", "Макросы", "Macros");
          case THEMES:
             return Lang.pick("Теми", "Темы", "Themes");
          case SETTINGS:
