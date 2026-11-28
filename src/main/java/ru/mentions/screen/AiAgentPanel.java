@@ -44,13 +44,24 @@ import net.minecraft.class_3675;
 import net.minecraft.class_3675.class_306;
 import net.minecraft.class_3675.class_307;
 import net.minecraft.class_640;
+import org.joml.Vector2f;
 import ru.mentions.Client;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.settings.Setting;
+import ru.mentions.module.api.settings.impl.BindSetting;
+import ru.mentions.module.api.settings.impl.BlockListSetting;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
+import ru.mentions.module.api.settings.impl.BooleanSettingHud;
+import ru.mentions.module.api.settings.impl.ButtonSetting;
 import ru.mentions.module.api.settings.impl.ColorSetting;
+import ru.mentions.module.api.settings.impl.DelimiterSetting;
+import ru.mentions.module.api.settings.impl.DragSetting;
+import ru.mentions.module.api.settings.impl.GroupSetting;
+import ru.mentions.module.api.settings.impl.ListSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
+import ru.mentions.module.api.settings.impl.ModeSettingHud;
 import ru.mentions.module.api.settings.impl.MultiBooleanSetting;
+import ru.mentions.module.api.settings.impl.PixelGridSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.module.api.settings.impl.StringSetting;
 import ru.mentions.manager.Theme;
@@ -756,31 +767,9 @@ public final class AiAgentPanel {
          detailed.append(name).append("[").append(m.isEnabled() ? "ON" : "OFF").append("](");
          boolean first = true;
          for (Setting<?> s : settings) {
-            if (s instanceof BooleanSetting bs) {
-               if (!first) detailed.append(", ");
-               detailed.append(s.getName()).append("=").append(bs.getValue());
-               first = false;
-            } else if (s instanceof SliderSetting ss) {
-               if (!first) detailed.append(", ");
-               detailed.append(s.getName()).append("=").append(ss.displayValue()).append("[").append(ss.min).append("..").append(ss.max).append("]");
-               first = false;
-            } else if (s instanceof ModeSetting ms) {
-               if (!first) detailed.append(", ");
-               detailed.append(s.getName()).append("=").append(ms.getValue()).append("{").append(String.join("|", ms.values)).append("}");
-               first = false;
-            } else if (s instanceof ColorSetting cs) {
-               if (!first) detailed.append(", ");
-               detailed.append(s.getName()).append("=#").append(String.format("%06X", cs.getValue() & 0xFFFFFF));
-               first = false;
-            } else if (s instanceof StringSetting str) {
-               if (!first) detailed.append(", ");
-               detailed.append(s.getName()).append("=\"").append(str.getValue()).append("\"");
-               first = false;
-            } else if (s instanceof MultiBooleanSetting mb) {
-               if (!first) detailed.append(", ");
-               detailed.append(s.getName()).append("=[").append(mb.getNames()).append("]");
-               first = false;
-            }
+            if (!first) detailed.append(", ");
+            detailed.append(describeSetting(s));
+            first = false;
          }
          detailed.append(")\n");
          detailCount++;
@@ -901,14 +890,14 @@ public final class AiAgentPanel {
       "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English). НЕ используй эмодзи (шрифт игры их не отображает).\n"
       + "Ты видишь всю информацию о Minecraft (игрок, сервер, пинг, TPS, FPS, HP, броня, еда, координаты, мир, предметы, бинды, тема, конфиги, РП, модули).\n"
       + "СТРОГИЕ ПРАВИЛА:\n"
-      + "1. Используй ТОЛЬКО точные имена модулей из 'Все модули' и ТОЛЬКО точные имена настроек/режимов из 'Детали' или 'INSPECTED'. НИКОГДА не выдумывай названия настроек.\n"
+      + "1. Используй ТОЛЬКО точные имена модулей из 'Все модули' и ТОЛЬКО точные имена настроек/режимов из 'Детали' или 'INSPECTED'. НИКОГДА не выдумывай названия настроек. В 'Детали'/'INSPECTED' показаны ВСЕ настройки модуля: у каждой указано значение, тип и варианты {a|b|c}; пометка [hidden] значит, что настройка сейчас скрыта условием видимости (напр. зависит от режима) — её всё равно можно менять через SET.\n"
       + "2. Если нужного модуля нет в 'Детали' и тебе нужно узнать или изменить его настройки — выведи ТОЛЬКО тег [INSPECT:ИмяМодуля] (без текста), и ты сразу получишь все его точные настройки.\n"
       + "3. НИКОГДА не пиши что ты что-то включил/выключил/забиндил/изменил, если не вставил соответствующий тег действия в ответ. И НИКОГДА не пиши теги [...] как примеры в тексте — любой тег сразу выполняется в игре!\n"
       + "Теги действий (пиши вне <think>):\n"
       + "- [INSPECT:ИмяМодуля] (посмотреть все настройки модуля)\n"
       + "- [ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля] | [TOGGLE:ИмяМодуля]\n"
       + "- [BIND:ИмяМодуля=Клавиша] (напр. [BIND:KillAura=r] или [BIND:HitColor=none] чтобы снять бинд)\n"
-      + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (цвета как #RRGGBB, напр. [SET:WorldTweaks:Цвет тумана=#FF69B4], без кавычек)\n"
+      + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (цвета как #RRGGBB, напр. [SET:WorldTweaks:Цвет тумана=#FF69B4], без кавычек; списки блоков: add:<id>/del:<id>/clear; бинды настроек: клавиша или none; позиции: x,y)\n"
       + "- [RP_SET:ИмяРП] | [RP_ENABLE:ИмяРП] | [RP_DISABLE:ИмяРП]\n"
       + "- [THEME:ИмяТемы] | [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига] | [CHAT:команда_или_сообщение]";
 
@@ -1294,34 +1283,93 @@ public final class AiAgentPanel {
       if (settings != null) {
          boolean first = true;
          for (Setting<?> s : settings) {
-            if (s instanceof BooleanSetting bs) {
-               if (!first) sb.append(", ");
-               sb.append(s.getName()).append("=").append(bs.getValue());
-               first = false;
-            } else if (s instanceof SliderSetting ss) {
-               if (!first) sb.append(", ");
-               sb.append(s.getName()).append("=").append(ss.displayValue()).append("[").append(ss.min).append("..").append(ss.max).append("]");
-               first = false;
-            } else if (s instanceof ModeSetting ms) {
-               if (!first) sb.append(", ");
-               sb.append(s.getName()).append("=").append(ms.getValue()).append("{").append(String.join("|", ms.values)).append("}");
-               first = false;
-            } else if (s instanceof ColorSetting cs) {
-               if (!first) sb.append(", ");
-               sb.append(s.getName()).append("=#").append(String.format("%06X", cs.getValue() & 0xFFFFFF));
-               first = false;
-            } else if (s instanceof StringSetting str) {
-               if (!first) sb.append(", ");
-               sb.append(s.getName()).append("=\"").append(str.getValue()).append("\"");
-               first = false;
-            } else if (s instanceof MultiBooleanSetting mb) {
-               if (!first) sb.append(", ");
-               sb.append(s.getName()).append("=[").append(mb.getNames()).append("]");
-               first = false;
-            }
+            if (!first) sb.append(", ");
+            sb.append(describeSetting(s));
+            first = false;
          }
       }
       sb.append(")");
+      return sb.toString();
+   }
+
+   private static String describeSetting(Setting<?> s) {
+      StringBuilder sb = new StringBuilder(s.getName());
+      try {
+         if (s instanceof BooleanSetting bs) {
+            sb.append("=").append(bs.getValue());
+         } else if (s instanceof BooleanSettingHud bh) {
+            sb.append("=").append(bh.getValue());
+         } else if (s instanceof GroupSetting gs) {
+            sb.append("=").append(gs.getValue()).append(" [group]");
+         } else if (s instanceof SliderSetting ss) {
+            sb.append("=").append(ss.displayValue()).append("[").append(ss.min).append("..").append(ss.max).append("]");
+         } else if (s instanceof ModeSetting ms) {
+            sb.append("=").append(ms.getValue()).append("{").append(String.join("|", ms.values)).append("}");
+         } else if (s instanceof ModeSettingHud mh) {
+            sb.append("=").append(mh.getValue()).append("{").append(String.join("|", mh.values)).append("}");
+         } else if (s instanceof ListSetting<?> ls) {
+            sb.append("=").append(String.valueOf(ls.getValue()));
+            if (ls.values != null && !ls.values.isEmpty()) {
+               sb.append("{");
+               boolean firstOpt = true;
+               for (Object v : ls.values) {
+                  if (!firstOpt) sb.append("|");
+                  sb.append(String.valueOf(v));
+                  firstOpt = false;
+               }
+               sb.append("}");
+            }
+         } else if (s instanceof ColorSetting cs) {
+            sb.append("=#").append(String.format("%06X", cs.getValue() & 0xFFFFFF));
+         } else if (s instanceof StringSetting str) {
+            sb.append("=\"").append(str.getValue()).append("\"");
+         } else if (s instanceof BindSetting bind) {
+            Integer code = bind.getValue();
+            sb.append("=").append(code != null && code > 0 ? keyDisplayName(code) : "none").append(" [bind]");
+         } else if (s instanceof MultiBooleanSetting mb) {
+            sb.append("=[");
+            boolean firstOpt = true;
+            for (BooleanSetting opt : mb.getValues()) {
+               if (!firstOpt) sb.append(", ");
+               sb.append(opt.getName()).append(":").append(opt.getValue());
+               firstOpt = false;
+            }
+            sb.append("]");
+         } else if (s instanceof BlockListSetting bl) {
+            List<String> ids = bl.getValue();
+            int count = ids == null ? 0 : ids.size();
+            sb.append("=[").append(count).append(" id");
+            if (ids != null && !ids.isEmpty()) {
+               sb.append(": ");
+               int shown = 0;
+               for (String id : ids) {
+                  if (shown++ >= 8) {
+                     sb.append("…");
+                     break;
+                  }
+                  if (shown > 1) sb.append(", ");
+                  sb.append(BlockListSetting.shortName(id));
+               }
+            }
+            sb.append("]");
+         } else if (s instanceof DragSetting dg) {
+            Vector2f v = dg.getValue();
+            sb.append("=[").append(v == null ? "?" : String.format(Locale.ROOT, "%.0f,%.0f", v.x, v.y)).append("]");
+         } else if (s instanceof PixelGridSetting pg) {
+            sb.append("=[grid ").append(pg.size).append("x").append(pg.size).append("]");
+         } else if (s instanceof ButtonSetting) {
+            sb.append(" [button]");
+         } else if (s instanceof DelimiterSetting) {
+            sb.append(" [label]");
+         }
+      } catch (Throwable ignored) {
+      }
+      try {
+         if (!s.getVisible().get() || !s.isGuiVisible()) {
+            sb.append(" [hidden]");
+         }
+      } catch (Throwable ignored) {
+      }
       return sb.toString();
    }
 
@@ -1527,6 +1575,89 @@ public final class AiAgentPanel {
                      return m.getName() + "." + s.getName() + "[" + opt.getName() + "] = " + b;
                   }
                   return "Нет опции " + optName + " в " + m.getName() + "." + s.getName();
+               } else if (s instanceof BooleanSettingHud bh) {
+                  boolean b = parseBool(valStr, !bh.getValue());
+                  bh.set(b);
+                  return m.getName() + "." + s.getName() + " = " + b;
+               } else if (s instanceof GroupSetting gs) {
+                  boolean b = parseBool(valStr, !gs.getValue());
+                  gs.set(b);
+                  return m.getName() + "." + s.getName() + " = " + b;
+               } else if (s instanceof ModeSettingHud mh) {
+                  for (String opt : mh.values) {
+                     if (opt.equalsIgnoreCase(valStr) || ru.mentions.utils.RussianUi.text(opt).equalsIgnoreCase(valStr)) {
+                        mh.set(opt);
+                        return m.getName() + "." + s.getName() + " = " + opt;
+                     }
+                  }
+                  return "Нет режима " + valStr + " в " + m.getName();
+               } else if (s instanceof ListSetting<?> ls) {
+                  if (ls.values != null) {
+                     for (Object opt : ls.values) {
+                        if (String.valueOf(opt).equalsIgnoreCase(valStr)) {
+                           ls.setAsObject(opt);
+                           return m.getName() + "." + s.getName() + " = " + String.valueOf(opt);
+                        }
+                     }
+                  }
+                  return "Нет значения " + valStr + " в " + m.getName() + "." + s.getName();
+               } else if (s instanceof BindSetting bind) {
+                  String keyArg = valStr.toLowerCase(Locale.ROOT);
+                  if (keyArg.equals("none") || keyArg.equals("reset") || keyArg.equals("off") || keyArg.equals("-")) {
+                     bind.set(-1);
+                     return m.getName() + "." + s.getName() + " = none";
+                  }
+                  int code = parseKeyCode(keyArg);
+                  if (code <= 0) return "Неизвестная клавиша: " + keyArg;
+                  bind.set(code);
+                  return m.getName() + "." + s.getName() + " = " + keyDisplayName(code);
+               } else if (s instanceof BlockListSetting bl) {
+                  String v = valStr.trim();
+                  if (v.equalsIgnoreCase("clear") || v.equalsIgnoreCase("reset")) {
+                     bl.getValue().clear();
+                     return m.getName() + "." + s.getName() + " очищен";
+                  }
+                  String op = null;
+                  String rest = v;
+                  int sp = v.indexOf(':');
+                  if (sp > 0) {
+                     op = v.substring(0, sp).trim().toLowerCase(Locale.ROOT);
+                     rest = v.substring(sp + 1).trim();
+                  }
+                  if ("add".equals(op) || "del".equals(op) || "remove".equals(op) || op == null) {
+                     if (op == null && rest.contains(",")) {
+                        bl.getValue().clear();
+                        for (String id : rest.split(",")) {
+                           bl.addId(id.trim());
+                        }
+                        return m.getName() + "." + s.getName() + " = " + bl.getValue().size() + " id";
+                     }
+                     if ("del".equals(op) || "remove".equals(op)) {
+                        String nid = BlockListSetting.normalize(rest);
+                        if (nid != null) {
+                           bl.remove(nid);
+                        }
+                        return m.getName() + "." + s.getName() + " -= " + rest;
+                     }
+                     boolean added = bl.addId(rest);
+                     String nid = BlockListSetting.normalize(rest);
+                     return added
+                        ? m.getName() + "." + s.getName() + " += " + (nid != null ? BlockListSetting.shortName(nid) : rest)
+                        : m.getName() + "." + s.getName() + " уже содержит/неверный id: " + rest;
+                  }
+                  return "Формат: add:<id>, del:<id> или clear для " + m.getName() + "." + s.getName();
+               } else if (s instanceof DragSetting dg) {
+                  String[] xy = valStr.split("[,;\\s]+");
+                  if (xy.length >= 2) {
+                     try {
+                        float px = Float.parseFloat(xy[0].trim());
+                        float py = Float.parseFloat(xy[1].trim());
+                        dg.set(new Vector2f(px, py));
+                        return m.getName() + "." + s.getName() + " = " + px + "," + py;
+                     } catch (Exception ignored) {
+                     }
+                  }
+                  return "Формат: x,y для " + m.getName() + "." + s.getName();
                }
                return "Неподдерживаемая настройка: " + s.getName();
             }
