@@ -637,40 +637,53 @@ public final class AiAgentPanel {
       sb.append("Координаты: ").append(pos).append(" | Мир: ").append(dim).append(" | В руке: ").append(held).append("\n");
       sb.append("Тема клиента: ").append(Client.get().guiManager().getCurrentTheme().name()).append(" | Конфиги: ").append(configs.isEmpty() ? "нет" : String.join(", ", configs)).append("\n");
 
-      class_3283 rpMgr = mc.method_1520();
-      if (rpMgr != null) {
-         Set<String> enabledIds = new HashSet<>();
-         for (class_3288 ep : rpMgr.method_14444()) {
-            enabledIds.add(ep.method_14463());
-         }
-         List<String> rps = new ArrayList<>();
-         for (class_3288 prof : rpMgr.method_14441()) {
-            String id = prof.method_14463();
-            if ("vanilla".equals(id) || "fabric".equals(id)) continue;
-            String label = prof.method_14457().getString();
-            rps.add((enabledIds.contains(id) ? "[ON]" : "") + label + "(" + id + ")");
-         }
-         sb.append("Ресурспаки: ").append(rps.isEmpty() ? "нет" : String.join(", ", rps)).append("\n");
-      }
-
       String qLower = userQuestion == null ? "" : userQuestion.toLowerCase(Locale.ROOT);
       String qTranslit = translitRuToLat(qLower);
       List<String> terms = new ArrayList<>();
       for (String t : (qLower + " " + qTranslit).split("[^\\p{L}\\p{N}]+")) {
          if (t.length() >= 3) terms.add(t);
       }
+      boolean wantsRp = qLower.contains("рп") || qLower.contains("rp") || qLower.contains("пак") || qLower.contains("pack") || qLower.contains("ресурс");
+
+      class_3283 rpMgr = mc.method_1520();
+      if (rpMgr != null) {
+         Set<String> enabledIds = new HashSet<>();
+         for (class_3288 ep : rpMgr.method_14444()) {
+            enabledIds.add(ep.method_14463());
+         }
+         List<String> activeRps = new ArrayList<>();
+         List<String> availRps = new ArrayList<>();
+         for (class_3288 prof : rpMgr.method_14441()) {
+            String id = prof.method_14463();
+            if ("vanilla".equals(id) || "fabric".equals(id)) continue;
+            String label = prof.method_14457().getString();
+            if (enabledIds.contains(id)) {
+               activeRps.add(label);
+            } else if (wantsRp && availRps.size() < 25) {
+               availRps.add(label);
+            }
+         }
+         sb.append("Активные РП: ").append(activeRps.isEmpty() ? "нет" : String.join(", ", activeRps)).append("\n");
+         if (wantsRp && !availRps.isEmpty()) {
+            sb.append("Доступные РП: ").append(String.join(", ", availRps)).append("\n");
+         }
+      }
 
       StringBuilder detailed = new StringBuilder();
-      List<String> compactList = new ArrayList<>();
+      List<String> enabledMods = new ArrayList<>();
+      List<String> allModNames = new ArrayList<>();
       int detailCount = 0;
       for (Module m : Client.get().moduleManager().values()) {
          String name = m.getName();
-         compactList.add(m.isEnabled() ? name + "[ON]" : name);
+         allModNames.add(name);
+         if (m.isEnabled()) {
+            enabledMods.add(name);
+         }
 
          String nLow = name.toLowerCase(Locale.ROOT);
          String dLow = m.getDesc() == null ? "" : m.getDesc().toLowerCase(Locale.ROOT);
-         boolean matched = m.isEnabled();
-         if (!matched && !terms.isEmpty()) {
+         boolean matched = false;
+         if (!terms.isEmpty()) {
             for (String term : terms) {
                if (nLow.contains(term) || dLow.contains(term)) {
                   matched = true;
@@ -681,8 +694,8 @@ public final class AiAgentPanel {
          if (!matched) continue;
 
          List<Setting<?>> settings = m.getSettings();
-         if (settings == null || settings.isEmpty() || detailCount >= 22) continue;
-         detailed.append(name).append("(");
+         if (settings == null || settings.isEmpty() || detailCount >= 8) continue;
+         detailed.append(name).append("[").append(m.isEnabled() ? "ON" : "OFF").append("](");
          boolean first = true;
          for (Setting<?> s : settings) {
             if (s instanceof BooleanSetting bs) {
@@ -715,7 +728,10 @@ public final class AiAgentPanel {
          detailCount++;
       }
 
-      sb.append("Модули: ").append(String.join(", ", compactList)).append("\n");
+      sb.append("Вкл модули: ").append(enabledMods.isEmpty() ? "нет" : String.join(", ", enabledMods)).append("\n");
+      if (!terms.isEmpty()) {
+         sb.append("Все модули: ").append(String.join(", ", allModNames)).append("\n");
+      }
       if (detailed.length() > 0) {
          sb.append("Детали:\n").append(detailed);
       }
@@ -726,13 +742,16 @@ public final class AiAgentPanel {
          for (int i = from; i < history.size() - 2; i++) {
             ChatMsg msg = history.get(i);
             if (!msg.text.startsWith("[>]") && !msg.text.startsWith("⚙")) {
-               String txt = msg.text.length() > 120 ? msg.text.substring(0, 120) + "..." : msg.text;
+               String txt = msg.text.length() > 100 ? msg.text.substring(0, 100) + "..." : msg.text;
                sb.append(msg.isAi ? "AI: " : "U: ").append(txt).append("\n");
             }
          }
       }
 
       sb.append("Q: ").append(userQuestion);
+      if (sb.length() > 6000) {
+         return sb.substring(0, 5800) + "\nQ: " + userQuestion;
+      }
       return sb.toString();
    }
 
@@ -946,7 +965,9 @@ public final class AiAgentPanel {
                            retriedPlain = true;
                            continue;
                         }
-                        opt.status = ModelStatus.UNAVAILABLE;
+                        if (lastCode != 413) {
+                           opt.status = ModelStatus.UNAVAILABLE;
+                        }
                         break;
                      }
 
@@ -1013,7 +1034,9 @@ public final class AiAgentPanel {
                            retriedWithoutThinking = true;
                            continue;
                         }
-                        opt.status = ModelStatus.UNAVAILABLE;
+                        if (lastCode != 413) {
+                           opt.status = ModelStatus.UNAVAILABLE;
+                        }
                         break;
                      }
 

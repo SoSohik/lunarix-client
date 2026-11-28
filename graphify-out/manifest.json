@@ -83,9 +83,9 @@
     "ast_empty": true
   },
   "manifest.json": {
-    "mtime": 1795860529.6486013,
-    "seen": 1795860578.7729037,
-    "ast_hash": "98f48e187462adefe763cc08d1c86c1a",
+    "mtime": 1795874856.280753,
+    "seen": 1795874899.3092961,
+    "ast_hash": "f31466f515ec586ae15868be05dc6635",
     "semantic_hash": ""
   },
   "mappings/build_args.py": {
@@ -20768,9 +20768,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/AiAgentPanel.java": {
-    "mtime": 1795860499.2720442,
-    "seen": 1795860578.7753022,
-    "ast_hash": "42ee2db08d196ef52eb92095b90e472f",
+    "mtime": 1795874832.2348142,
+    "seen": 1795874899.3119905,
+    "ast_hash": "bfda847330b1c5cb1582b5e459fac127",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/AiAgentScreen.java": {

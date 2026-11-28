@@ -1,7 +1,7 @@
 # Graph Report - lunarix client  (2026-11-28)
 
 ## Corpus Check
-- 1647 files · ~5,262,654 words
+- 1647 files · ~5,262,731 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 602 file(s) not represented in the graph (top: .class 344, .mcmeta 102, .fsh 72)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `58f92f7d`
+- Built from commit: `1cd268c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -855,17 +855,17 @@ Nodes (4): Control, NEXT, PLAY_PAUSE, PREVIOUS
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Module` connect `Module` to `.isEnabled`, `.get`, `AttackAura.java`, `Animation`, `lombok.Generated`, `.isCleanPass`, `AutoEnd.java`, `com.mojang.blaze3d.pipeline.RenderPipeline`, `HandsEditor`, `com.mojang.blaze3d.pipeline.RenderPipeline`, `AutoWarden`, `list`, `BlockEsp`, `DragComponent`, `PotionHelper`, `ColorUtil`, `AutoSwap`, `ReportHelper`, `InventoryMove`, `Trails`, `Menu`, `FakePlayer.java`, `AutoReconnect`, `StopWatchP`, `FontAtlas`, `MouseMixin.java`, `Trails`, `GlassBlock`, `TimerUtil`, `Client.java`, `PotionFarmer`, `AutoBuyRule`, `SimulatedPlayerInput`, `PreviewSettings`, `JumpCube`, `CosmeticsScreen`, `LambdaListener.java`, `.eventHandler`, `.method_25402`, `TargetPearl`, `PenguinCompanion`, `org.spongepowered.asm.mixin.injection.Inject`, `BaseFinder`, `TriplePickerScreen`, `EventTick`, `ChinaHatFeatureRenderer.java`, `.getValue`, `CameraMixin.java`, `.attackEntity`, `MoneyFarm`, `.onDisable`, `UnHook`, `AlertHelper`, `JumpCube.java`, `BlockListSetting`, `org.joml.Matrix4f`, `Menu.java`, `PearlTracer.java`, `ListSetting`, `AutoBuy`, `NameProtect`, `AutoResell`, `WorldTweaks`, `ClickHelper`, `ShaderEsp`, `Echo`, `FreeCamera.java`, `.is`, `MaceHelper`, `com.mojang.blaze3d.textures.GpuTextureView`, `AutoPotion`, `NoSlow`, `AntiBot`, `PreviewSettings`, `ClickGui`, `net.fabricmc.api.Environment`, `GlowEsp`, `.getValue`, `HitBoxes`, `AutoAccept`, `AutoDuel`, `.onSetVisible`, `GlobalsCommand`, `ModeSettingHud`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `AutoWarden` connect `AutoWarden` to `Module`, `class_2338`, `net.fabricmc.api.Environment`, `SupplyKind`, `ru.mentions.module.api.Module`, `AutoWardenLootTracker`, `AttackAura.java`, `SupplyKind`, `.onRender`, `FakePlayer.java`, `Client.java`, `AutoEndPathfinder`, `.randomInt`, `AutoEnd.java`, `AutoResell`, `EventPacket`, `list`, `NeuroModel`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **What connects `GROQ`, `GEMINI`, `CHECKING` to the rest of the system?**
   _422 weakly-connected nodes found - possible missing edges._
 - **Should `Module` be split into smaller, more focused modules?**
   _Cohesion score 0.031636639895810725 - nodes in this community are weakly interconnected._
 - **Why does `AutoEnd` connect `AttackAura.java` to `Module`, `SupplyKind`, `ru.mentions.module.api.Module`, `ServerUtil`, `.onRender`, `FakePlayer.java`, `AutoEndPathfinder`, `AutoEnd.java`, `EventPacket`, `list`, `NeuroModel`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `GlassHandsRenderer` be split into smaller, more focused modules?**
   _Cohesion score 0.07441016333938294 - nodes in this community are weakly interconnected._
-- **Why does `AutoWarden` connect `AutoWarden` to `Module`, `class_2338`, `net.fabricmc.api.Environment`, `SupplyKind`, `ru.mentions.module.api.Module`, `AutoWardenLootTracker`, `AttackAura.java`, `SupplyKind`, `.onRender`, `FakePlayer.java`, `Client.java`, `AutoEndPathfinder`, `.randomInt`, `AutoEnd.java`, `AutoResell`, `EventPacket`, `list`, `NeuroModel`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `SimulatedPlayer` connect `SimulatedPlayer` to `net.fabricmc.api.Environment`, `SimulatedPlayer.java`, `SimulatedPlayerInput`, `.applyMovementInput`, `Client.java`, `AutoEnd.java`, `EntityAccessor.java`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
 - **Should `.isEnabled` be split into smaller, more focused modules?**
   _Cohesion score 0.06604324956165984 - nodes in this community are weakly interconnected._
