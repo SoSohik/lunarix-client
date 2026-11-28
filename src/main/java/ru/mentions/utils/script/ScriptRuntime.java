@@ -28,6 +28,7 @@ public final class ScriptRuntime {
       function disable(name) { lx.setModule(name, false); }
       function toggle(name) { lx.toggleModule(name); }
       function moduleEnabled(name) { return lx.isModuleEnabled(name); }
+      function setting(name) { return lx.getSetting(name); }
       """;
 
    public static boolean engineAvailable() {
@@ -115,6 +116,8 @@ public final class ScriptRuntime {
                   ChatUtils.addChatMessage("§c[Script §f" + this.name + "§c] onTick: " + (msg == null ? t : msg));
                }
 
+               ScriptManager.INSTANCE.setLastError(this.name, "onTick: " + (msg == null ? String.valueOf(t) : msg));
+
                if (this.tickErrors >= 600) {
                   ChatUtils.addChatMessage("§c[Script §f" + this.name + "§c] Автовимкнено через помилки");
                   ScriptManager.INSTANCE.disable(this.name);
@@ -198,6 +201,42 @@ public final class ScriptRuntime {
          }
 
          return new double[]{mc.field_1724.method_23317(), mc.field_1724.method_23318(), mc.field_1724.method_23321()};
+      }
+
+      public Object addSetting(String name, String type, Object def) {
+         ScriptSetting s = new ScriptSetting(name, type, def);
+         ScriptManager.INSTANCE.registerSetting(this.scriptName, s);
+         return ScriptManager.INSTANCE.getSettingValue(this.scriptName, name);
+      }
+
+      public Object addSetting(String name, String type, Object def, String options) {
+         List<String> opts = new ArrayList<>();
+         if (options != null && !options.isBlank()) {
+            for (String o : options.split("\\|")) {
+               String t = o.trim();
+               if (!t.isEmpty()) {
+                  opts.add(t);
+               }
+            }
+         }
+
+         ScriptSetting s = new ScriptSetting(name, type, def, opts);
+         ScriptManager.INSTANCE.registerSetting(this.scriptName, s);
+         return ScriptManager.INSTANCE.getSettingValue(this.scriptName, name);
+      }
+
+      public Object addSetting(String name, String type, Object def, double min, double max) {
+         ScriptSetting s = new ScriptSetting(name, type, def, min, max);
+         ScriptManager.INSTANCE.registerSetting(this.scriptName, s);
+         return ScriptManager.INSTANCE.getSettingValue(this.scriptName, name);
+      }
+
+      public Object getSetting(String name) {
+         return ScriptManager.INSTANCE.getSettingValue(this.scriptName, name);
+      }
+
+      public boolean setSetting(String name, Object value) {
+         return ScriptManager.INSTANCE.setScriptSetting(this.scriptName, name, value);
       }
 
       private Module find(String name) {

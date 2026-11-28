@@ -117,8 +117,6 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
    public final ru.mentions.utils.animation.satoshi.Animation animFriendsHover = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animGpsActive = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animGpsHover = new EaseInOutQuad(300, 1.0);
-   public final ru.mentions.utils.animation.satoshi.Animation animScriptsActive = new EaseInOutQuad(300, 1.0);
-   public final ru.mentions.utils.animation.satoshi.Animation animScriptsHover = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animEventsActive = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animEventsHover = new EaseInOutQuad(300, 1.0);
    double lastMouseX;
@@ -766,7 +764,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                cy += 20.0F * S;
             }
 
-            float bottomH = 160.0F * S;
+            float bottomH = 140.0F * S;
             float bottomStartY = yPanelMini + (h - 12.0F * S) - bottomH - 4.0F * S;
             RenderUtil.Render2D.rect(xPanelMini + 5.0F * S, bottomStartY - 6.0F * S, 20.0F * S, 0.5F * S, ColorUtil.getColor(255, 0.08F * globalAnim));
             float btnX = xPanelMini + 30.0F * S / 2.0F - 16.0F * S / 2.0F;
@@ -846,19 +844,6 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                isSettingsActive,
                Category.SETTINGS.alphaS,
                Category.SETTINGS.alphaS2,
-               S,
-               globalAnim,
-               draw
-            );
-            boolean isScriptsActive = this.management.active() && this.management.selected(ManagementPanel.Tab.SCRIPTS);
-            this.drawSidebarBtn(
-               btnX,
-               bottomStartY + 140.0F * S,
-               "S",
-               Lang.pick("Скрипти", "Скрипты", "Scripts"),
-               isScriptsActive,
-               this.animScriptsActive,
-               this.animScriptsHover,
                S,
                globalAnim,
                draw
@@ -3107,7 +3092,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                      catIndex++;
                   }
 
-                  float bottomH = 160.0F * S;
+                  float bottomH = 140.0F * S;
                   float bottomStartY = yPanelMini + (h - 12.0F * S) - bottomH - 4.0F * S;
                   float btnX = xPanelMini + 30.0F * S / 2.0F - 16.0F * S / 2.0F;
                   if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
@@ -3158,11 +3143,6 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                      this.scrollVel = 0.0F;
                      animCategoryReset.reset();
                      GuiSounds.category(6, 7);
-                     return true;
-                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 140.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
-                     this.clearSearch();
-                     this.selectManagement(ManagementPanel.Tab.SCRIPTS);
-                     GuiSounds.category(3, 6);
                      return true;
                   } else if (this.management.active()) {
                      return true;

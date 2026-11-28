@@ -791,6 +791,17 @@ public final class AiAgentPanel {
          sb.append("Детали:\n").append(detailed);
       }
 
+      List<String> scriptNames = ru.mentions.utils.script.ScriptManager.INSTANCE.listScripts();
+      if (!scriptNames.isEmpty()) {
+         sb.append("Scripts (Scripts tab): ").append(String.join(", ", scriptNames)).append("\n");
+         for (String sn : scriptNames) {
+            String serr = ru.mentions.utils.script.ScriptManager.INSTANCE.getLastError(sn);
+            if (serr != null && !serr.isEmpty()) {
+               sb.append("  !").append(sn).append(": ").append(serr).append("\n");
+            }
+         }
+      }
+
       if (history != null && history.size() > 2) {
          sb.append("Диалог:\n");
          int from = Math.max(0, history.size() - 5);
@@ -885,7 +896,7 @@ public final class AiAgentPanel {
       return (2.0F * matches) / (ba.size() + totalB);
    }
 
-   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|TOGGLE|BIND|SET|INSPECT|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
+   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|TOGGLE|BIND|SET|INSPECT|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT|SCRIPT):([^\\]]+)\\]");
    private static final String SYSTEM_PROMPT =
       "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English). НЕ используй эмодзи (шрифт игры их не отображает).\n"
       + "Ты видишь всю информацию о Minecraft (игрок, сервер, пинг, TPS, FPS, HP, броня, еда, координаты, мир, предметы, бинды, тема, конфиги, РП, модули).\n"
@@ -899,7 +910,8 @@ public final class AiAgentPanel {
       + "- [BIND:ИмяМодуля=Клавиша] (напр. [BIND:KillAura=r] или [BIND:HitColor=none] чтобы снять бинд)\n"
       + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (цвета как #RRGGBB, напр. [SET:WorldTweaks:Цвет тумана=#FF69B4], без кавычек; списки блоков: add:<id>/del:<id>/clear; бинды настроек: клавиша или none; позиции: x,y)\n"
       + "- [RP_SET:ИмяРП] | [RP_ENABLE:ИмяРП] | [RP_DISABLE:ИмяРП]\n"
-      + "- [THEME:ИмяТемы] | [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига] | [CHAT:команда_или_сообщение]";
+      + "- [THEME:ИмяТемы] | [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига] | [CHAT:команда_или_сообщение]\n"
+      + "- [SCRIPT:имя_скрипта] - создать/перезаписать JS-скрипт во вкладке Scripts. Сразу после тега выведи код в блоке ```js ... ```. API: lx.log(), lx.setModule('Имя',true), lx.toggleModule('Имя'), lx.isModuleEnabled('Имя'), lx.playerPos(), lx.modules(); настройки скрипта: lx.addSetting('Название','toggle',true) | ('Сила','slider',5,0,10) | ('Режим','mode','a','a|b|c'), чтение lx.getSetting('Название'); колбэки function onTick(){}, onEnable(){}, onDisable(){}. Пример: [SCRIPT:autoscript]\n```js\nfunction onTick(){ if(moduleEnabled('Speed')) lx.log('speed on'); }\n```";
 
    private static String buildPayload(String prompt, boolean disableThinking) {
       JsonObject root = new JsonObject();
@@ -1380,6 +1392,7 @@ public final class AiAgentPanel {
       int openThink = withoutThink.indexOf("<think>");
       if (openThink >= 0) withoutThink = withoutThink.substring(0, openThink);
 
+      final String rawForActions = withoutThink;
       Matcher m = TAG_PATTERN.matcher(withoutThink);
       while (m.find()) {
          String fullTag = m.group(0);
@@ -1387,7 +1400,7 @@ public final class AiAgentPanel {
             String type = m.group(1);
             String arg = m.group(2).trim();
             class_310.method_1551().execute(() -> {
-               String result = executeAction(type, arg);
+               String result = executeAction(type, arg, rawForActions);
                if (result != null) onActionLog.accept(result);
             });
          }
@@ -1430,7 +1443,62 @@ public final class AiAgentPanel {
       return 0;
    }
 
-   private static String executeAction(String type, String arg) {
+   private static String handleScriptWrite(String arg, String raw) {
+      ru.mentions.utils.script.ScriptManager sm = ru.mentions.utils.script.ScriptManager.INSTANCE;
+      String name = stripQuotes(arg == null ? "" : arg.trim());
+      if (name.isEmpty()) {
+         return "Укажи имя скрипта: [SCRIPT:name.js] + код в блоке ```js";
+      }
+
+      int tagIdx = 0;
+      if (raw != null) {
+         Matcher tm = Pattern.compile("\\[SCRIPT:" + Pattern.quote(arg.trim()) + "\\]", Pattern.CASE_INSENSITIVE).matcher(raw);
+         if (tm.find()) {
+            tagIdx = tm.end();
+         }
+      }
+
+      String code = null;
+      if (raw != null) {
+         int fence = raw.indexOf("```", tagIdx);
+         if (fence >= 0) {
+            int codeStart = raw.indexOf('\n', fence);
+            codeStart = codeStart < 0 ? fence + 3 : codeStart + 1;
+            int codeEnd = raw.indexOf("```", codeStart);
+            code = codeEnd > codeStart ? raw.substring(codeStart, codeEnd) : raw.substring(codeStart);
+            code = code.replaceFirst("(?i)^\\s*(js|javascript|java)\\s*\\r?\\n", "");
+         }
+      }
+
+      if (code == null || code.trim().isEmpty()) {
+         return "Скрипт " + name + ": нужен код в блоке ```js ... ``` сразу после тега [SCRIPT:...]";
+      }
+
+      String safe = name.replaceAll("[^\\w\\-\\.]", "_");
+      if (safe.toLowerCase().endsWith(".js")) {
+         safe = safe.substring(0, safe.length() - 3);
+      }
+
+      if (safe.isBlank()) {
+         return "Некорректное имя скрипта";
+      }
+
+      sm.writeScript(safe, code);
+      String err = ru.mentions.utils.script.ScriptRuntime.validate(code);
+      if (err != null) {
+         sm.setLastError(safe, err);
+         return "Скрипт " + safe + " сохранён, но ошибка синтаксиса: " + err;
+      }
+
+      sm.setLastError(safe, null);
+      if (sm.isRunning(safe)) {
+         sm.reload(safe);
+      }
+
+      return "Скрипт " + safe + " создан. Включи его во вкладке Scripts (переключатель на карточке).";
+   }
+
+   private static String executeAction(String type, String arg, String raw) {
       try {
          switch (type) {
             case "ENABLE": {
@@ -1500,6 +1568,9 @@ public final class AiAgentPanel {
                   }
                }
                return "Не найдена тема: " + arg;
+            }
+            case "SCRIPT": {
+               return handleScriptWrite(arg, raw);
             }
             case "CHAT": {
                class_310 mc = class_310.method_1551();

@@ -196,7 +196,7 @@ public final class ManagementPanel implements IMinecraft {
       RenderUtil.Render2D.rect(this.x, this.y, this.width * this.unit, 20.0F * this.unit, ColorUtil.getColor(0, 0.15F * this.alpha), 6.0F * this.unit);
       String catIcon = this.tab == ManagementPanel.Tab.THEMES
          ? "E"
-         : (this.tab == ManagementPanel.Tab.CONFIGS ? "F" : (this.tab == ManagementPanel.Tab.GPS ? "C" : (this.tab == ManagementPanel.Tab.SCRIPTS ? "S" : (this.tab == ManagementPanel.Tab.EVENTS || this.tab == ManagementPanel.Tab.MACROS ? "P" : "D"))));
+         : (this.tab == ManagementPanel.Tab.CONFIGS ? "F" : (this.tab == ManagementPanel.Tab.GPS ? "C" : (this.tab == ManagementPanel.Tab.EVENTS || this.tab == ManagementPanel.Tab.MACROS ? "P" : "D")));
       Fonts.mentions_2
          .draw(catIcon, this.x + 8.0F * this.unit, this.y + 6.0F * this.unit, 7.0F * this.unit, ColorUtil.replAlpha(ColorUtil.client(), this.alpha));
       String catTitle = this.tab == ManagementPanel.Tab.THEMES
@@ -213,11 +213,7 @@ public final class ManagementPanel implements IMinecraft {
                            : (
                               this.tab == ManagementPanel.Tab.MACROS
                                  ? Lang.pick("Макроси", "Макросы", "Macros")
-                                 : (
-                                    this.tab == ManagementPanel.Tab.SCRIPTS
-                                       ? Lang.pick("Скрипти", "Скрипты", "Scripts")
-                                       : Lang.pick("Список друзів", "Список друзей", "Friends List")
-                                 )
+                                 : Lang.pick("Список друзів", "Список друзей", "Friends List")
                            )
                      )
                )
@@ -244,23 +240,6 @@ public final class ManagementPanel implements IMinecraft {
             6.5F,
             false
          );
-      } else if (this.tab == ManagementPanel.Tab.SCRIPTS) {
-         this.button(Lang.pick("Папка", "Папка", "Folder"), this.width - 56.0F, 2.0F, 48.0F, true, () -> {
-            Path dir = ru.mentions.utils.script.ScriptManager.INSTANCE.dir();
-            if (dir != null) {
-               try {
-                  java.nio.file.Files.createDirectories(dir);
-                  if (java.awt.Desktop.isDesktopSupported()) {
-                     java.awt.Desktop.getDesktop().open(dir.toFile());
-                  }
-               } catch (Throwable ignored) {
-               }
-            }
-         }, 6.5F, false);
-         this.button(Lang.pick("Редактор", "Редактор", "Editor"), this.width - 108.0F, 2.0F, 48.0F, true, () -> {
-            net.minecraft.class_437 scr = net.minecraft.class_310.method_1551().field_1755;
-            ScriptEditorScreen.open(scr);
-         }, 6.5F, false);
       }
 
       float contentY = 26.0F;
@@ -312,10 +291,6 @@ public final class ManagementPanel implements IMinecraft {
 
             if (this.tab == ManagementPanel.Tab.MACROS) {
                this.drawMacros();
-            }
-
-            if (this.tab == ManagementPanel.Tab.SCRIPTS) {
-               this.drawScripts();
             }
 
             if (this.tab == ManagementPanel.Tab.FRIENDS) {
@@ -454,150 +429,6 @@ public final class ManagementPanel implements IMinecraft {
          float offset = (listH - thumb) * this.scroll[0] / this.maxScroll[0];
          this.rect(listX + listW - 3.0F, listY + offset, 2.0F, thumb, -10128756, 1.0F);
       }
-   }
-
-   private void drawScripts() {
-      ru.mentions.utils.script.ScriptManager sm = ru.mentions.utils.script.ScriptManager.INSTANCE;
-      this.input(this.filter, Lang.pick("Пошук скриптів...", "Поиск скриптов...", "Search scripts..."), 8.0F, 34.0F, this.width - 16.0F);
-      String q = this.filter.value.trim().toLowerCase(Locale.ROOT);
-      List<String> all = sm.listScripts();
-      List<String> visible = new ArrayList<>();
-      for (String n : all) {
-         if (q.isEmpty() || n.toLowerCase(Locale.ROOT).contains(q)) {
-            visible.add(n);
-         }
-      }
-
-      float bw = (this.width - 24.0F) / 3.0F;
-      float by = 54.0F;
-      this.button(Lang.pick("Новий", "Новый", "New"), 8.0F, by, bw, true, this::createScript, 7.0F, true);
-      this.button(Lang.pick("Оновити", "Обновить", "Refresh"), 12.0F + bw, by, bw, true, () -> {}, 7.0F, false);
-      this.button(Lang.pick("Редактор", "Редактор", "Editor"), 16.0F + 2.0F * bw, by, bw, true, () -> {
-         net.minecraft.class_437 scr = net.minecraft.class_310.method_1551().field_1755;
-         ScriptEditorScreen.open(scr);
-      }, 7.0F, false);
-
-      this.text(
-         Lang.pick("Скрипти (", "Скрипты (", "Scripts (") + visible.size() + "/" + all.size() + ") — папка: " + (sm.dir() == null ? "?" : sm.dir().getFileName()),
-         8.0F,
-         76.0F,
-         6.5F,
-         -2038288
-      );
-      float x = 8.0F;
-      float y = 90.0F;
-      float w = this.width - 16.0F;
-      float h = Math.max(1.0F, this.height - y - 14.0F);
-      float rowH = 30.0F;
-      this.rect(x, y, w, h, -15855594, 5.0F);
-      this.outline(x, y, w, h, -14539212, 5.0F);
-      this.maxScroll[0] = Math.max(0.0F, (float)visible.size() * rowH - h);
-      this.scroll[0] = MathUtil.clamp(this.scroll[0], 0.0F, this.maxScroll[0]);
-      this.scrollRegions.add(new ManagementPanel.Hit(x, y, w, h, () -> {}));
-      Scissor.enable(this.x + x * this.unit, this.y + y * this.unit, w * this.unit, h * this.unit, 2.0F);
-
-      try {
-         if (visible.isEmpty()) {
-            this.text(
-               Lang.pick("Немає скриптів. Натисни New або створи .js у папці scripts.", "Нет скриптов. Нажми New или создай .js в папке scripts.", "No scripts yet. Press New or create a .js in the scripts folder."),
-               x + 8.0F,
-               y + 10.0F,
-               6.5F,
-               -7695450
-            );
-         }
-
-         int first = Math.max(0, (int)(this.scroll[0] / rowH));
-         int last = Math.min(visible.size(), first + (int)Math.ceil((double)(h / rowH)) + 1);
-         for (int i = first; i < last; i++) {
-            String name = visible.get(i);
-            boolean running = sm.isRunning(name);
-            float rowY = y + (float)i * rowH + 2.0F - this.scroll[0];
-            boolean hov = MathUtil.isHovered(this.mouseX, this.mouseY, x + 3.0F, rowY, w - 8.0F, rowH - 4.0F);
-            this.rect(x + 3.0F, rowY, w - 8.0F, rowH - 4.0F, hov ? ColorUtil.getColor(28, 32, 44, (int)(200.0F * this.alpha)) : ColorUtil.getColor(18, 20, 28, (int)(180.0F * this.alpha)), 4.0F);
-            if (hov) {
-               this.outline(x + 3.0F, rowY, w - 8.0F, rowH - 4.0F, ColorUtil.getColor(255, 0.12F * this.alpha), 4.0F);
-            }
-
-            RenderUtil.Render2D.rect(
-               this.x + (x + 10.0F) * this.unit,
-               this.y + (rowY + 11.0F) * this.unit,
-               5.0F * this.unit,
-               5.0F * this.unit,
-               ColorUtil.replAlpha(running ? ColorUtil.getColor(90, 220, 120, 255) : ColorUtil.getColor(255, 255, 255, 255), 0.85F * this.alpha),
-               2.5F * this.unit
-            );
-            Fonts.sf_medium
-               .drawFadingText(
-                  name + ".js",
-                  this.x + (x + 20.0F) * this.unit,
-                  this.y + (rowY + 4.0F) * this.unit,
-                  (w - 160.0F) * this.unit,
-                  this.color(-920843),
-                  7.0F * this.unit
-               );
-            this.text(running ? Lang.pick("Працює", "Работает", "Running") : Lang.pick("Вимкнено", "Выключен", "Off"), x + 20.0F, rowY + 15.0F, 6.0F, running ? -16733936 : -7695450);
-
-            float clippedY = Math.max(y, rowY);
-            float clippedH = Math.min(y + h, rowY + rowH - 4.0F) - clippedY;
-            if (clippedH > 0.0F) {
-               float bx = x + w - 8.0F - 118.0F;
-               final String fname = name;
-               this.button(running ? "Stop" : "Start", bx, rowY + 3.0F, 40.0F, true, () -> sm.toggle(fname), 6.5F, running);
-               this.hits.remove(this.hits.size() - 1);
-               this.hits.add(new ManagementPanel.Hit(bx, clippedY, 40.0F, clippedH, () -> sm.toggle(fname)));
-               this.button(Lang.pick("Ред.", "Ред.", "Edit"), bx + 44.0F, rowY + 3.0F, 36.0F, true, () -> {
-                  net.minecraft.class_437 scr = net.minecraft.class_310.method_1551().field_1755;
-                  ScriptEditorScreen.openScript(scr, fname);
-               }, 6.5F, false);
-               this.hits.remove(this.hits.size() - 1);
-               this.hits.add(new ManagementPanel.Hit(bx + 44.0F, clippedY, 36.0F, clippedH, () -> {
-                  net.minecraft.class_437 scr = net.minecraft.class_310.method_1551().field_1755;
-                  ScriptEditorScreen.openScript(scr, fname);
-               }));
-               this.button(Lang.pick("Видал.", "Удалить", "Del"), bx + 84.0F, rowY + 3.0F, 34.0F, true, () -> {
-                  if (sm.isRunning(fname)) {
-                     sm.disable(fname);
-                  }
-
-                  sm.deleteScript(fname);
-                  this.message(Lang.pick("Видалено: ", "Удалено: ", "Deleted: ") + fname, false);
-               }, 6.5F, false);
-               this.hits.remove(this.hits.size() - 1);
-               this.hits.add(new ManagementPanel.Hit(bx + 84.0F, clippedY, 34.0F, clippedH, () -> {
-                  if (sm.isRunning(fname)) {
-                     sm.disable(fname);
-                  }
-
-                  sm.deleteScript(fname);
-                  this.message(Lang.pick("Видалено: ", "Удалено: ", "Deleted: ") + fname, false);
-               }));
-            }
-         }
-      } finally {
-         Scissor.disable();
-      }
-
-      if (this.maxScroll[0] > 0.0F) {
-         float thumb = Math.max(12.0F, h * h / ((float)visible.size() * rowH));
-         float offset = (h - thumb) * this.scroll[0] / this.maxScroll[0];
-         this.rect(x + w - 3.0F, y + offset, 2.0F, thumb, -10128756, 1.0F);
-      }
-   }
-
-   private void createScript() {
-      ru.mentions.utils.script.ScriptManager sm = ru.mentions.utils.script.ScriptManager.INSTANCE;
-      List<String> existing = sm.listScripts();
-      java.util.Set<String> used = new TreeSet<>(existing);
-      int i = 1;
-      while (used.contains("script" + i)) {
-         i++;
-      }
-
-      String name = "script" + i;
-      String template = "// Lunarix script: " + name + "\n// API: lx.log(), lx.modules(), lx.setModule('Name', true/false),\n//      lx.toggleModule('Name'), lx.isModuleEnabled('Name'), lx.playerPos()\n// Helpers: enable(name), disable(name), toggle(name), moduleEnabled(name), print(...)\n\nfunction onEnable() {\n   lx.log('enabled');\n}\n\nfunction onDisable() {\n   lx.log('disabled');\n}\n\nfunction onTick() {\n   // runs every client tick while the script is enabled\n}\n";
-      sm.writeScript(name, template);
-      this.message(Lang.pick("Створено: ", "Создано: ", "Created: ") + name + ".js", false);
    }
 
    private void saveMacro() {
@@ -1918,8 +1749,7 @@ public final class ManagementPanel implements IMinecraft {
       FRIENDS("Friends", "Друзі", "Друзья"),
       GPS("GPS", "GPS", "GPS"),
       EVENTS("Events", "Івенти", "Ивенты"),
-      MACROS("Macros", "Макроси", "Макросы"),
-      SCRIPTS("Scripts", "Скрипти", "Скрипты");
+      MACROS("Macros", "Макроси", "Макросы");
 
       public final String label;
       public final String labelUa;

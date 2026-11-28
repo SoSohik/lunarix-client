@@ -19,9 +19,22 @@ public class SpinBot extends Module {
    public BooleanSetting reverse = new BooleanSetting(this, "Обратно", false);
 
    private static SpinBot INSTANCE;
+   private static long startNanos;
 
    public SpinBot() {
       INSTANCE = this;
+   }
+
+   @Override
+   public void onEnable() {
+      startNanos = System.nanoTime();
+      super.onEnable();
+   }
+
+   @Override
+   public void onDisable() {
+      startNanos = 0L;
+      super.onDisable();
    }
 
    public static boolean isSpinActive() {
@@ -29,8 +42,17 @@ public class SpinBot extends Module {
    }
 
    public static float getSpinYaw() {
-      if (INSTANCE == null) return 0.0F;
-      float deg = (float)((System.currentTimeMillis() % 360000L) * 0.06 * INSTANCE.speed.getValue());
-      return (INSTANCE.reverse.getValue() ? -deg : deg) % 360.0F;
+      if (INSTANCE == null || !INSTANCE.isEnabled()) {
+         return 0.0F;
+      }
+
+      if (startNanos == 0L) {
+         startNanos = System.nanoTime();
+      }
+
+      double elapsedSec = (double)(System.nanoTime() - startNanos) / 1.0E9;
+      double degPerSec = INSTANCE.speed.getValue() * 30.0;
+      float deg = (float)(elapsedSec * degPerSec);
+      return INSTANCE.reverse.getValue() ? -deg : deg;
    }
 }

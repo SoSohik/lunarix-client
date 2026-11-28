@@ -140,6 +140,14 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
    private final IdentityHashMap<Setting<?>, ru.mentions.utils.animation.satoshi.Animation> visAnims = new IdentityHashMap<>();
    private final IdentityHashMap<Setting<?>, ru.mentions.utils.animation.satoshi.Animation> dropAnims = new IdentityHashMap<>();
    private final HashMap<String, ru.mentions.utils.animation.satoshi.Animation> chipAnims = new HashMap<>();
+   private String expandedScript;
+   private boolean scriptPanelOpen = true;
+   private String renamingScript;
+   private String renameBuffer = "";
+   private ru.mentions.utils.script.ScriptSetting dragScriptSetting;
+   private String dragScriptName;
+   private float dragScriptTrackX;
+   private float dragScriptTrackW;
    private final HashMap<String, Float> descCache = new HashMap<>();
    private final HashMap<String, Float> smoothCache = new HashMap<>();
 
@@ -553,6 +561,11 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
             this.scrollTarget = 0.0F;
             this.scrollVel = 0.0F;
             this.expanded = null;
+            this.expandedScript = null;
+            this.renamingScript = null;
+            this.renameBuffer = "";
+            this.dragScriptSetting = null;
+            this.scriptPanelScroll = 0.0F;
          }
 
          GuiSounds.category(c.ordinal(), Category.values().length);
@@ -791,7 +804,14 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
          ColorUtil.replAlpha(ColorUtil.client(), g * 0.65F)
       );
       int count = this.visibleModules().size();
-      String right = this.management.active() ? this.management.title() : count + " modules";
+      String right;
+      if (this.management.active()) {
+         right = this.management.title();
+      } else if (this.active == Category.SCRIPTS) {
+         right = ru.mentions.utils.script.ScriptManager.INSTANCE.listScripts().size() + " scripts";
+      } else {
+         right = count + " modules";
+      }
       regular.draw(
          right,
          this.panelX + this.panelW - 9.0F * unit - regular.getWidth(right, 6.0F * unit) - 14.0F * unit,
@@ -884,6 +904,11 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
    }
 
    private void drawCards(float g) {
+      if (this.active == Category.SCRIPTS) {
+         this.drawScriptCards(g);
+         return;
+      }
+
       List<Module> modules = this.visibleModules();
       float unit = this.u;
       String[] curSubTabs = this.searching() ? new String[0] : this.active.getSubTabs();
@@ -974,6 +999,379 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
       }
 
       Scissor.disable();
+   }
+
+   private void drawScriptCards(float g) {
+      ru.mentions.utils.script.ScriptManager sm = ru.mentions.utils.script.ScriptManager.INSTANCE;
+      List<String> scripts = new ArrayList<>(sm.listScripts());
+      String q = this.query();
+      if (!q.isEmpty()) {
+         scripts.removeIf(n -> !n.toLowerCase(Locale.ROOT).contains(q));
+      }
+
+      float unit = this.u;
+      Font regular = Fonts.sf_regular;
+      Font medium = Fonts.sf_medium;
+
+      // Collapsible side panel with file management
+      float panelW = this.scriptPanelOpen ? 148.0F * unit : 0.0F;
+      float gap = this.scriptPanelOpen ? 6.0F * unit : 0.0F;
+      float cardsAreaW = this.contentW - panelW - gap;
+      float cardColW = (cardsAreaW - 7.0F * unit * 2.0F) / 3.0F;
+
+      // Header row: panel toggle + hints
+      float headerY = this.contentY;
+      boolean panelHov = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, this.contentX + cardsAreaW - 52.0F * unit, headerY, 52.0F * unit, 14.0F * unit);
+      RenderUtil.Render2D.rect(this.contentX + cardsAreaW - 52.0F * unit, headerY, 52.0F * unit, 14.0F * unit, ColorUtil.getColor(255, (panelHov ? 0.1F : 0.05F) * g), 4.0F * unit);
+      medium.drawCentered(this.scriptPanelOpen ? "Hide files" : "Files", this.contentX + cardsAreaW - 26.0F * unit, headerY + 3.5F * unit, 6.5F * unit, ColorUtil.getColor(255, g * 0.7F));
+      this.hit(this.contentX + cardsAreaW - 52.0F * unit, headerY, 52.0F * unit, 14.0F * unit, 0, () -> {
+         this.scriptPanelOpen = !this.scriptPanelOpen;
+         GuiSounds.picker(this.scriptPanelOpen);
+      });
+
+      float cardsTop = this.contentY + 18.0F * unit;
+      Scissor.enable(this.contentX, cardsTop, cardsAreaW, Math.max(1.0F, this.contentH - 18.0F * unit), 2.0F);
+      float scrollFactor = 1.0F - (float)Math.exp((double)(-15.0F * this.lastDeltaTime));
+      this.scrollAnim = this.scrollAnim + (this.scrollTarget - this.scrollAnim) * scrollFactor;
+      if (Math.abs(this.scrollTarget - this.scrollAnim) < 0.1F) {
+         this.scrollAnim = this.scrollTarget;
+         this.scrollVel = 0.0F;
+      }
+
+      float[] columnY = new float[3];
+      for (int c = 0; c < 3; c++) {
+         columnY[c] = cardsTop + 4.0F * unit - this.scrollAnim;
+      }
+
+      int index = 0;
+      for (String name : scripts) {
+         int col = index % 3;
+         float x = this.contentX + (float)col * (cardColW + 7.0F * unit);
+         float y = columnY[col];
+         float h = this.scriptCardHeight(sm, name);
+         if (y + h >= cardsTop - 40.0F * unit && y <= this.contentY + this.contentH + 40.0F * unit) {
+            this.drawScriptCard(sm, name, x, y, h, cardColW, g);
+         }
+
+         columnY[col] = y + h + 7.0F * unit;
+         index++;
+      }
+
+      float tallest = 0.0F;
+      for (int c = 0; c < 3; c++) {
+         tallest = Math.max(tallest, columnY[c]);
+      }
+
+      this.maxScroll = Math.max(0.0F, tallest + this.scrollAnim - (cardsTop + 4.0F * unit) - (this.contentH - 18.0F * unit - 4.0F * unit));
+      if (this.scrollTarget > this.maxScroll) {
+         this.scrollTarget = this.maxScroll;
+      }
+
+      if (scripts.isEmpty()) {
+         float cx = this.contentX + cardsAreaW / 2.0F;
+         float cy = this.contentY + this.contentH / 2.0F;
+         Fonts.gui.drawCentered("JS", cx, cy - 10.0F * unit, 10.0F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * 0.4F));
+         regular.drawCentered("No scripts yet", cx, cy + 6.0F * unit, 7.0F * unit, ColorUtil.getColor(255, g * 0.5F));
+         regular.drawCentered("Press 'New' in files panel or create .js in scripts folder", cx, cy + 18.0F * unit, 6.0F * unit, ColorUtil.getColor(255, g * 0.3F));
+      }
+
+      Scissor.disable();
+
+      if (this.scriptPanelOpen) {
+         this.drawScriptPanel(sm, g, panelW, cardsTop);
+      }
+   }
+
+   private void drawScriptPanel(ru.mentions.utils.script.ScriptManager sm, float g, float w, float top) {
+      float unit = this.u;
+      Font regular = Fonts.sf_regular;
+      Font medium = Fonts.sf_medium;
+      float x = this.contentX + this.contentW - w;
+      float y = top;
+      float h = this.contentY + this.contentH - top;
+      RenderUtil.Render2D.rect(x, y, w, h, ColorUtil.getColor(0, 0.28F * g), 6.0F * unit);
+      RenderUtil.Render2D.outline(x, y, w, h, 0.5F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * 0.14F), 6.0F * unit);
+      medium.draw("Scripts", x + 8.0F * unit, y + 6.0F * unit, 7.0F * unit, ColorUtil.getColor(255, g * 0.85F));
+      java.nio.file.Path dir = sm.dir();
+      regular.draw(dir == null ? "?" : dir.getFileName().toString(), x + 8.0F * unit, y + 17.0F * unit, 5.5F * unit, ColorUtil.getColor(255, g * 0.35F));
+
+      float by = y + 26.0F * unit;
+      float bw = (w - 18.0F * unit) / 3.0F;
+      this.scriptPanelButton(x + 6.0F * unit, by, bw, "New", () -> {
+         String name = sm.uniqueScriptName("script");
+         sm.writeScript(name, "// Lunarix script: " + name + "\n// lx.log('hi')  lx.setModule('Speed', true)\n// lx.addSetting('Name','toggle',true) / ('Power','slider',5,0,10)\n// lx.getSetting('Power')\n// function onTick(){} onEnable(){} onDisable(){}\n");
+         ScriptEditorScreen.openScript(mc.field_1755, name);
+         GuiSounds.picker(true);
+      });
+      this.scriptPanelButton(x + 10.0F * unit + bw, by, bw, "Edit", () -> ScriptEditorScreen.open(mc.field_1755));
+      this.scriptPanelButton(x + 14.0F * unit + 2.0F * bw, by, bw, "Dir", () -> {
+         try {
+            java.nio.file.Path d = sm.dir();
+            if (d != null) {
+               java.nio.file.Files.createDirectories(d);
+               if (java.awt.Desktop.isDesktopSupported()) {
+                  java.awt.Desktop.getDesktop().open(d.toFile());
+               }
+            }
+         } catch (Throwable ignored) {
+         }
+      });
+
+      List<String> scripts = sm.listScripts();
+      float ry = by + 20.0F * unit;
+      float rowH = 24.0F * unit;
+      int maxRows = Math.max(1, (int)((y + h - ry - 6.0F * unit) / rowH));
+      int start = Math.max(0, (int)(this.scriptPanelScroll / rowH));
+      int end = Math.min(scripts.size(), start + maxRows + 1);
+      for (int i = start; i < end; i++) {
+         String name = scripts.get(i);
+         float ry2 = ry + (float)(i - start) * rowH - (this.scriptPanelScroll % rowH);
+         if (ry2 + rowH < ry || ry2 > y + h) {
+            continue;
+         }
+
+         boolean running = sm.isRunning(name);
+         String err = sm.getLastError(name);
+         boolean hov = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, x + 5.0F * unit, ry2, w - 10.0F * unit, rowH - 3.0F * unit);
+         RenderUtil.Render2D.rect(x + 5.0F * unit, ry2, w - 10.0F * unit, rowH - 3.0F * unit, ColorUtil.getColor(255, (hov ? 0.07F : 0.03F) * g), 4.0F * unit);
+         RenderUtil.Render2D.rect(x + 8.0F * unit, ry2 + 7.0F * unit, 5.0F * unit, 5.0F * unit, ColorUtil.replAlpha(err != null ? ColorUtil.getColor(255, 80, 80, 255) : (running ? ColorUtil.getColor(90, 220, 120, 255) : ColorUtil.getColor(255, 255, 255, 255)), 0.9F * g), 2.5F * unit);
+         medium.drawFadingText(name, x + 18.0F * unit, ry2 + 4.0F * unit, w - 70.0F * unit, ColorUtil.getColor(255, g * (hov ? 0.95F : 0.75F)), 6.5F * unit);
+         regular.draw(err != null ? "error" : (running ? "on" : "off"), x + 18.0F * unit, ry2 + 13.0F * unit, 5.5F * unit, ColorUtil.getColor(255, g * (err != null ? 0.6F : 0.35F)));
+         final String fn = name;
+         float bx = x + w - 8.0F * unit - 34.0F * unit;
+         this.scriptPanelMini(x + w - 40.0F * unit, ry2 + 2.0F * unit, 14.0F * unit, "E", () -> ScriptEditorScreen.openScript(mc.field_1755, fn));
+         this.scriptPanelMini(bx, ry2 + 2.0F * unit, 14.0F * unit, "x", () -> {
+            if (sm.isRunning(fn)) {
+               sm.disable(fn);
+            }
+
+            sm.deleteScript(fn);
+            if (fn.equals(this.expandedScript)) {
+               this.expandedScript = null;
+            }
+         });
+         this.hit(x + 5.0F * unit, ry2, w - 10.0F * unit - 52.0F * unit, rowH - 3.0F * unit, 0, () -> ScriptEditorScreen.openScript(mc.field_1755, fn));
+      }
+
+      float scrollMax = Math.max(0.0F, (float)scripts.size() * rowH - (y + h - ry - 6.0F * unit));
+      this.scriptPanelScroll = MathUtil.clamp(this.scriptPanelScroll, 0.0F, scrollMax);
+      if (scrollMax > 0.0F) {
+         float thumb = Math.max(10.0F, (y + h - ry - 6.0F * unit) * (y + h - ry - 6.0F * unit) / Math.max(1.0F, (float)scripts.size() * rowH));
+         float off = (y + h - ry - 6.0F * unit - thumb) * this.scriptPanelScroll / scrollMax;
+         RenderUtil.Render2D.rect(x + w - 3.5F * unit, ry + off, 2.0F * unit, thumb, ColorUtil.replAlpha(ColorUtil.client(), g * 0.4F), 1.0F * unit);
+      }
+   }
+
+   private float scriptPanelScroll;
+
+   private void scriptPanelButton(float x, float y, float w, String label, Runnable action) {
+      float unit = this.u;
+      boolean hov = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, x, y, w, 14.0F * unit);
+      RenderUtil.Render2D.rect(x, y, w, 14.0F * unit, ColorUtil.getColor(255, (hov ? 0.1F : 0.05F) * 1.0F), 4.0F * unit);
+      RenderUtil.Render2D.outline(x, y, w, 14.0F * unit, 0.5F * unit, ColorUtil.replAlpha(ColorUtil.client(), hov ? 0.6F : 0.2F), 4.0F * unit);
+      Fonts.sf_medium.drawCentered(label, x + w / 2.0F, y + 3.5F * unit, 6.5F * unit, ColorUtil.getColor(255, hov ? 0.95F : 0.7F));
+      this.hit(x, y, w, 14.0F * unit, 0, action);
+   }
+
+   private void scriptPanelMini(float x, float y, float w, String label, Runnable action) {
+      float unit = this.u;
+      boolean hov = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, x, y, w, 13.0F * unit);
+      RenderUtil.Render2D.rect(x, y, w, 13.0F * unit, ColorUtil.getColor(255, (hov ? 0.14F : 0.05F) * 1.0F), 3.0F * unit);
+      Fonts.sf_medium.drawCentered(label, x + w / 2.0F, y + 3.0F * unit, 6.0F * unit, ColorUtil.getColor(255, hov ? 1.0F : 0.7F));
+      this.hit(x, y, w, 13.0F * unit, 0, action);
+   }
+
+   private float scriptCardHeight(ru.mentions.utils.script.ScriptManager sm, String name) {
+      float unit = this.u;
+      float h = 5.0F * unit + 13.0F * unit + 4.0F * unit + 5.0F * unit;
+      String err = sm.getLastError(name);
+      if (err != null && !err.isEmpty()) {
+         h += 9.0F * unit;
+      }
+
+      if (name.equals(this.expandedScript)) {
+         List<ru.mentions.utils.script.ScriptSetting> settings = sm.getScriptSettingsSnapshot(name);
+         h += 5.0F * unit;
+         for (ru.mentions.utils.script.ScriptSetting s : settings) {
+            h += (s.isSlider() ? 22.0F : 15.0F) * unit + 3.0F * unit;
+         }
+
+         h += 20.0F * unit;
+         if (name.equals(this.renamingScript)) {
+            h += 15.0F * unit;
+         }
+      }
+
+      return h;
+   }
+
+   private void drawScriptCard(ru.mentions.utils.script.ScriptManager sm, String name, float x, float y, float cardH, float colW, float g) {
+      float unit = this.u;
+      Font title = Fonts.sf_medium;
+      Font regular = Fonts.sf_regular;
+      boolean running = sm.isRunning(name);
+      String err = sm.getLastError(name);
+      boolean hovered = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, x, y, colW, cardH);
+      float en = running ? 1.0F : 0.0F;
+
+      RenderUtil.Render2D.rect(x, y, colW, cardH, ColorUtil.getColor(255, (0.045F + 0.045F * (hovered ? 1.0F : 0.0F)) * g), 6.0F * unit);
+      RenderUtil.Render2D.outline(x, y, colW, cardH, 0.5F * unit, ColorUtil.replAlpha(ColorUtil.getColor(255), (0.05F + 0.08F * (hovered ? 1.0F : 0.0F)) * g), 6.0F * unit);
+      if (en > 0.01F) {
+         RenderUtil.Render2D.rect(x, y + 5.0F * unit, 2.0F * unit, cardH - 10.0F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * (0.7F + 0.3F * (hovered ? 1.0F : 0.0F))), 1.0F * unit);
+      }
+
+      float titleY = y + 5.0F * unit;
+      float toggleW = 20.0F * unit;
+      float toggleH = 9.0F * unit;
+      float toggleX = x + colW - 7.0F * unit - toggleW;
+      float toggleY = titleY + 1.5F * unit;
+      float expandX = toggleX - 4.0F * unit - 11.0F * unit;
+      float expandY = titleY + 1.0F * unit;
+      float expandW = 11.0F * unit;
+      boolean isOpen = name.equals(this.expandedScript);
+
+      // error badge
+      if (err != null && !err.isEmpty()) {
+         RenderUtil.Render2D.rect(x + 6.0F * unit, titleY + 1.0F * unit, 8.0F * unit, 8.0F * unit, ColorUtil.replAlpha(ColorUtil.getColor(255, 70, 70, 255), g * 0.9F), 4.0F * unit);
+         regular.drawCentered("!", x + 10.0F * unit, titleY + 2.0F * unit, 6.5F * unit, ColorUtil.getColor(30, g));
+      }
+
+      float titleOff = err != null && !err.isEmpty() ? 16.0F * unit : 0.0F;
+      title.drawFadingText(name + ".js", x + 7.0F * unit + titleOff, titleY, Math.max(20.0F * unit, expandX - 6.0F * unit - x - titleOff), ColorUtil.getColor(255, g * (0.35F + 0.5F * en + 0.25F * (hovered ? 1.0F : 0.0F))), 8.0F * unit);
+
+      boolean togHovered = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, toggleX, toggleY, toggleW, toggleH);
+      RenderUtil.Render2D.rect(toggleX, toggleY, toggleW, toggleH, ColorUtil.overCol(ColorUtil.getColor(255, (0.1F + 0.06F * (togHovered ? 1.0F : 0.0F)) * g), ColorUtil.replAlpha(ColorUtil.client(), 0.55F * g), en), toggleH);
+      float knob = 1.5F * unit + (toggleW - toggleH - 1.0F * unit) * en;
+      RenderUtil.Render2D.rect(toggleX + knob, toggleY + 1.5F * unit, toggleH - 3.0F * unit, toggleH - 3.0F * unit, ColorUtil.getColor(255, g * (0.55F + 0.45F * Math.max(en, togHovered ? 1.0F : 0.0F))), toggleH - 3.0F * unit);
+
+      boolean expHovered = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, expandX, expandY, expandW, expandW);
+      RenderUtil.Render2D.rect(expandX, expandY, expandW, expandW, ColorUtil.overCol(ColorUtil.getColor(255, 0.07F * g), ColorUtil.replAlpha(ColorUtil.client(), 0.3F * g), isOpen ? 1.0F : (expHovered ? 0.5F : 0.0F)), 4.0F * unit);
+      regular.drawCentered(isOpen ? "-" : "+", expandX + expandW / 2.0F, expandY + 2.0F * unit, 7.0F * unit, ColorUtil.getColor(255, g * (0.45F + 0.45F * (isOpen ? 1.0F : (expHovered ? 1.0F : 0.0F)))));
+
+      float descY = titleY + 13.0F * unit;
+      String status = running ? "Running" : (err != null && !err.isEmpty() ? "Error" : "Disabled");
+      int statusCol = err != null && !err.isEmpty() ? ColorUtil.getColor(255, 110, 110, 255) : (running ? ColorUtil.getColor(120, 235, 140, 255) : ColorUtil.getColor(255));
+      regular.draw(status, x + 7.0F * unit, descY, 6.5F * unit, ColorUtil.replAlpha(statusCol, g * 0.8F));
+      if (err != null && !err.isEmpty()) {
+         regular.drawFadingText(err, x + 7.0F * unit, descY + 9.0F * unit, colW - 14.0F * unit, ColorUtil.replAlpha(ColorUtil.getColor(255, 120, 120, 255), g * 0.7F), 5.5F * unit);
+      }
+
+      float bodyH = 5.0F * unit + 13.0F * unit + 4.0F * unit + (err != null && !err.isEmpty() ? 9.0F * unit : 0.0F) + 5.0F * unit;
+      final String fn = name;
+      this.hit(x, y, colW, bodyH, 0, () -> sm.toggle(fn));
+      this.hit(x, y, colW, bodyH, 1, () -> {
+         this.expandedScript = this.expandedScript != null && this.expandedScript.equals(fn) ? null : fn;
+         GuiSounds.expand(this.expandedScript != null);
+      });
+      this.hit(toggleX - 1.5F * unit, toggleY - 1.5F * unit, toggleW + 3.0F * unit, toggleH + 3.0F * unit, 0, () -> sm.toggle(fn));
+      this.hit(expandX, expandY, expandW, expandW, 0, () -> {
+         this.expandedScript = this.expandedScript != null && this.expandedScript.equals(fn) ? null : fn;
+         GuiSounds.expand(this.expandedScript != null);
+      });
+
+      if (isOpen) {
+         float sy = y + bodyH + 2.0F * unit;
+         List<ru.mentions.utils.script.ScriptSetting> settings = sm.getScriptSettingsSnapshot(name);
+         for (ru.mentions.utils.script.ScriptSetting s : settings) {
+            float sh = s.isSlider() ? 22.0F * unit : 15.0F * unit;
+            this.drawScriptSetting(sm, name, s, x + 6.0F * unit, sy, colW - 12.0F * unit, sh, g);
+            sy += sh + 3.0F * unit;
+         }
+
+         if (settings.isEmpty()) {
+            regular.draw("No settings declared (lx.addSetting)", x + 8.0F * unit, sy + 2.0F * unit, 5.5F * unit, ColorUtil.getColor(255, g * 0.3F));
+            sy += 12.0F * unit;
+         }
+
+         // action buttons row
+         float ay = sy + 2.0F * unit;
+         float abw = (colW - 16.0F * unit - 9.0F * unit) / 4.0F;
+         this.scriptPanelButton(x + 7.0F * unit, ay, abw, "Edit", () -> ScriptEditorScreen.openScript(mc.field_1755, fn));
+         this.scriptPanelButton(x + 11.0F * unit + abw, ay, abw, "Ren", () -> {
+            this.renamingScript = fn;
+            this.renameBuffer = fn;
+         });
+         this.scriptPanelButton(x + 15.0F * unit + 2.0F * abw, ay, abw, "Rld", () -> sm.reload(fn));
+         this.scriptPanelButton(x + 19.0F * unit + 3.0F * abw, ay, abw, "Del", () -> {
+            if (sm.isRunning(fn)) {
+               sm.disable(fn);
+            }
+
+            sm.deleteScript(fn);
+            this.expandedScript = null;
+         });
+         ay += 18.0F * unit;
+
+         if (fn.equals(this.renamingScript)) {
+            RenderUtil.Render2D.rect(x + 7.0F * unit, ay, colW - 14.0F * unit, 13.0F * unit, ColorUtil.getColor(0, 0.4F * g), 4.0F * unit);
+            RenderUtil.Render2D.outline(x + 7.0F * unit, ay, colW - 14.0F * unit, 13.0F * unit, 0.5F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * 0.5F), 4.0F * unit);
+            regular.draw(this.renameBuffer + "_", x + 10.0F * unit, ay + 3.5F * unit, 6.5F * unit, ColorUtil.getColor(255, g));
+            ay += 16.0F * unit;
+         }
+      }
+   }
+
+   private void drawScriptSetting(ru.mentions.utils.script.ScriptManager sm, String script, ru.mentions.utils.script.ScriptSetting s, float x, float y, float w, float h, float g) {
+      float unit = this.u;
+      Font regular = Fonts.sf_regular;
+      boolean hovered = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, x, y, w, h);
+      RenderUtil.Render2D.rect(x, y, w, h, ColorUtil.getColor(255, (hovered ? 0.07F : 0.035F) * g), 4.0F * unit);
+      if (s.isToggle()) {
+         boolean val = s.boolValue();
+         regular.draw(s.name, x + 6.0F * unit, y + 4.0F * unit, 6.5F * unit, ColorUtil.getColor(255, g * 0.7F));
+         float tw = 18.0F * unit;
+         float th = 8.0F * unit;
+         float tx = x + w - 8.0F * unit - tw;
+         float ty = y + (h - th) / 2.0F;
+         float en = val ? 1.0F : 0.0F;
+         RenderUtil.Render2D.rect(tx, ty, tw, th, ColorUtil.overCol(ColorUtil.getColor(255, 0.12F * g), ColorUtil.replAlpha(ColorUtil.client(), 0.6F * g), en), th);
+         float knob = 1.2F * unit + (tw - th - 0.8F * unit) * en;
+         RenderUtil.Render2D.rect(tx + knob, ty + 1.2F * unit, th - 2.4F * unit, th - 2.4F * unit, ColorUtil.getColor(255, g), th - 2.4F * unit);
+         final String sn = s.name;
+         this.hit(x, y, w, h, 0, () -> sm.setScriptSetting(script, sn, !val));
+      } else if (s.isSlider()) {
+         regular.draw(s.name, x + 6.0F * unit, y + 3.0F * unit, 6.5F * unit, ColorUtil.getColor(255, g * 0.7F));
+         String val = String.valueOf((int)Math.round(s.numValue()));
+         regular.draw(val, x + w - 8.0F * unit - regular.getWidth(val, 6.0F * unit), y + 3.0F * unit, 6.0F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * 0.8F));
+         float trackX = x + 6.0F * unit;
+         float trackW = w - 12.0F * unit;
+         float trackY = y + h - 7.0F * unit;
+         float percent = s.max > s.min ? MathUtil.clamp((float)((s.numValue() - s.min) / (s.max - s.min)), 0.0F, 1.0F) : 0.0F;
+         RenderUtil.Render2D.rect(trackX, trackY, trackW, 3.0F * unit, ColorUtil.getColor(0, g * 0.4F), 1.5F * unit);
+         RenderUtil.Render2D.rect(trackX, trackY, trackW * percent, 3.0F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * 0.7F), 1.5F * unit);
+         RenderUtil.Render2D.rect(trackX + trackW * percent - 2.5F * unit, trackY - 1.2F * unit, 5.0F * unit, 5.4F * unit, ColorUtil.getColor(255, g), 5.0F * unit);
+         final String sn = s.name;
+         this.hit(x, y, w, h, 0, () -> {
+            this.dragScriptSetting = s;
+            this.dragScriptName = script;
+            this.dragScriptTrackX = trackX;
+            this.dragScriptTrackW = trackW;
+         });
+
+         if (this.dragScriptSetting == s) {
+            float perc = MathUtil.clamp(((float)this.lastMouseX - this.dragScriptTrackX) / Math.max(1.0F, this.dragScriptTrackW), 0.0F, 1.0F);
+            double nv = MathUtil.clamp(Math.round((s.min + (s.max - s.min) * perc) * 10.0) / 10.0, s.min, s.max);
+            if (Math.abs(nv - s.numValue()) > 1.0E-4) {
+               sm.setScriptSetting(script, sn, nv);
+            }
+         }
+      } else if (s.isMode()) {
+         regular.draw(s.name, x + 6.0F * unit, y + 4.0F * unit, 6.5F * unit, ColorUtil.getColor(255, g * 0.7F));
+         String val = s.strValue();
+         regular.draw("> " + val, x + w - 8.0F * unit - regular.getWidth("> " + val, 6.0F * unit), y + 4.0F * unit, 6.0F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * 0.8F));
+         final String sn = s.name;
+         this.hit(x, y, w, h, 0, () -> {
+            if (!s.options.isEmpty()) {
+               int idx = s.options.indexOf(s.strValue());
+               String next = s.options.get((idx + 1) % s.options.size());
+               sm.setScriptSetting(script, sn, next);
+            }
+         });
+      } else {
+         regular.draw(s.name, x + 6.0F * unit, y + 4.0F * unit, 6.5F * unit, ColorUtil.getColor(255, g * 0.7F));
+         String val = s.strValue();
+         regular.drawFadingText(val, x + w / 2.0F, y + 4.0F * unit, w / 2.0F - 10.0F * unit, ColorUtil.getColor(255, g * 0.5F), 6.0F * unit);
+      }
    }
 
    private void drawCard(Module f, float x, float y, float cardH, float g) {
@@ -1724,6 +2122,8 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
 
          this.draggingSlider = null;
          this.draggingColor = null;
+         this.dragScriptSetting = null;
+         this.dragScriptName = null;
          return super.method_25406(click);
       }
    }
@@ -1734,6 +2134,26 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
       if (editor != null) {
          if (key == 256) {
             editor.saveAndExit();
+         }
+
+         return true;
+      } else if (this.renamingScript != null) {
+         if (key == 257 || key == 335) {
+            String nn = this.renameBuffer.trim();
+            if (!nn.isEmpty()) {
+               ru.mentions.utils.script.ScriptManager.INSTANCE.renameScript(this.renamingScript, nn);
+            }
+
+            this.renamingScript = null;
+            this.renameBuffer = "";
+            GuiSounds.editCommit();
+         } else if (key == 256) {
+            this.renamingScript = null;
+            this.renameBuffer = "";
+            GuiSounds.editCancel();
+         } else if (key == 259 && !this.renameBuffer.isEmpty()) {
+            this.renameBuffer = this.renameBuffer.substring(0, this.renameBuffer.length() - 1);
+            GuiSounds.erase();
          }
 
          return true;
@@ -1790,7 +2210,14 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
    }
 
    public boolean method_25400(class_11905 input) {
-      if (this.management.charTyped(input)) {
+      if (this.renamingScript != null) {
+         if (input.method_74227() && this.renameBuffer.length() < 32) {
+            this.renameBuffer = this.renameBuffer + input.method_74226();
+            GuiSounds.type();
+         }
+
+         return true;
+      } else if (this.management.charTyped(input)) {
          return true;
       } else if (this.searchActive) {
          if (input.method_74227() && this.searchQuery.length() < 24) {
@@ -1825,6 +2252,10 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
          float mouseY = (float)(mouseYRaw / (double)this.scaleFix);
          if (this.management.active()) {
             return this.management.scrolled(mouseX, mouseY, verticalAmount);
+         } else if (this.active == Category.SCRIPTS && this.scriptPanelOpen
+            && MathUtil.isHovered(mouseX, mouseY, this.contentX + this.contentW - 148.0F * this.u, this.contentY, 148.0F * this.u, this.contentH)) {
+            this.scriptPanelScroll = MathUtil.clamp(this.scriptPanelScroll - (float)verticalAmount * 20.0F, 0.0F, 100000.0F);
+            return true;
          } else if (MathUtil.isHovered(mouseX, mouseY, this.contentX, this.contentY, this.contentW, this.contentH)) {
             this.scrollTarget = MathUtil.clamp((float)((double)this.scrollTarget - verticalAmount * 25.0 * (double)S), 0.0F, this.maxScroll);
             return true;
