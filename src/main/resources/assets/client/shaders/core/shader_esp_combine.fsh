@@ -54,15 +54,16 @@ void main() {
 
     vec2 texel = vec2(invW, invH);
 
-    // --- outline: directional dilation of the mask, with jitter wobble ("кривизна") ---
+    // --- outline: directional dilation of the mask; jitter = signed sideways skew ("кривизна") ---
     float outline = 0.0;
     if (outlineEnabled > 0.5 && outlineWidth > 0.0) {
+        float leanAng = timeS * 0.8;
         for (int d = 0; d < DIRS; d++) {
             float ang = TAU * (float(d) / float(DIRS));
             float dirHash = float(d) * 2.39996323;
-            float wobble = sin(timeS * 5.0 + dirHash + uv.x * 18.0 + uv.y * 14.0)
-                         + 0.5 * sin(timeS * 9.7 + dirHash * 1.7);
-            float w = max(outlineWidth * (1.0 + wobble * jitter * 0.6), 0.5);
+            float leanSide = cos(ang - leanAng);
+            float neonWobble = 0.35 * sin(timeS * 7.0 + dirHash + uv.x * 20.0 + uv.y * 16.0);
+            float w = max(outlineWidth * (1.0 + leanSide * jitter * 0.85 + neonWobble * abs(jitter) * 0.15), 0.3);
             vec2 dir = vec2(cos(ang), sin(ang));
             float s = maskAt(uv + dir * texel * w);
             outline = max(outline, s - center);

@@ -35,8 +35,8 @@ public final class ScanWorldCompositePipeline {
    private static final class_2960 PIPELINE_ID = class_2960.method_60655("client", "pipeline/scanworld_composite");
    private static final class_2960 SHADER_ID = class_2960.method_60655("client", "core/scanworld_composite");
    private static final BlendFunction ADD_BLEND = new BlendFunction(SourceFactor.ONE, DestFactor.ONE, SourceFactor.ONE, DestFactor.ONE);
-   private static final RenderPipeline PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_60125})
+   private static final RenderPipeline PIPELINE = ru.mentions.utils.render.RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{ru.mentions.utils.render.RenderPipelineHelper.getField60125()})
          .withLocation(PIPELINE_ID)
          .withVertexShader(SHADER_ID)
          .withFragmentShader(SHADER_ID)

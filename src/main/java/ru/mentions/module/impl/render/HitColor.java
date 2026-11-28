@@ -50,7 +50,7 @@ public class HitColor extends Module {
       .setVisible(() -> !this.mode.is("Заливка") && this.colorSource.is("Кастом"));
    public final SliderSetting outlineWidth = new SliderSetting(this, "Толщина обводки", 2.0F, 1.0F, 16.0F, 1.0F)
       .setVisible(() -> !this.mode.is("Заливка"));
-   public final SliderSetting neonJitter = new SliderSetting(this, "Кривизна неона", 0.35F, 0.0F, 1.0F, 0.05F)
+   public final SliderSetting neonJitter = new SliderSetting(this, "Кривизна неона", 0.5F, -1.0F, 1.0F, 0.05F)
       .setVisible(() -> !this.mode.is("Заливка"));
    public final SliderSetting fillAlpha = new SliderSetting(this, "Плотность заливки", 0.45F, 0.05F, 1.0F, 0.05F)
       .setVisible(() -> !this.mode.is("Неон обводка"));
@@ -209,7 +209,7 @@ public class HitColor extends Module {
 
       int fillRgb = this.getFillColorRgb();
       int lineRgb = this.getOutlineColorRgb();
-      float jitterAmt = this.neonJitter.getValue().floatValue();
+      float jitterAmt = Math.abs(this.neonJitter.getValue().floatValue());
       int passes = Math.max(1, Math.round(this.outlineWidth.getValue().floatValue()));
       float fillDensity = this.fillAlpha.getValue().floatValue();
 

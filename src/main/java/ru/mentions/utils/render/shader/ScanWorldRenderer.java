@@ -90,6 +90,36 @@ public final class ScanWorldRenderer {
       this.scanlineColor = color;
    }
 
+   public List<ScanWorldRenderer.Scan> getActiveScans() {
+      long now = System.currentTimeMillis();
+      float safeDuration = Math.max(this.duration, 0.001F);
+      this.scans.removeIf(s -> (float)(now - s.startTime()) / 1000.0F > safeDuration);
+      return this.scans;
+   }
+
+   public float getDuration() {
+      return this.duration;
+   }
+
+   public float getFadeOutPortion() {
+      return this.fadeOutPortion;
+   }
+
+   public float getScanAlpha(ScanWorldRenderer.Scan scan, long now) {
+      float safeDuration = Math.max(this.duration, 0.001F);
+      float progress = (float)(now - scan.startTime()) / 1000.0F / safeDuration;
+      float fadeStart = 1.0F - Math.max(0.01F, Math.min(this.fadeOutPortion, 0.95F));
+      float fade = 1.0F;
+      if (progress >= fadeStart) {
+         float t = (progress - fadeStart) / (1.0F - fadeStart);
+         t = Math.max(0.0F, Math.min(t, 1.0F));
+         fade = 1.0F - t;
+         fade *= fade;
+      }
+
+      return fade;
+   }
+
    public void render(Matrix4f viewMatrix, Matrix4f projectionMatrix) {
       if (!this.scans.isEmpty()) {
          long now = System.currentTimeMillis();
@@ -173,6 +203,6 @@ public final class ScanWorldRenderer {
    }
 
    @Environment(EnvType.CLIENT)
-   private static record Scan(class_243 center, long startTime) {
+   public record Scan(class_243 center, long startTime) {
    }
 }

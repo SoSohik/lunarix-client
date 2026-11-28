@@ -40,7 +40,6 @@ import ru.mentions.module.impl.render.AspectRatio;
 import ru.mentions.module.impl.render.ColorGrade;
 import ru.mentions.module.impl.render.MotionBlur;
 import ru.mentions.module.impl.render.NoRender;
-import ru.mentions.module.impl.render.ScanWorld;
 import ru.mentions.screen.ClickGuiScreen;
 import ru.mentions.screen.HandsEditor;
 import ru.mentions.utils.player.Spectator;
@@ -87,7 +86,6 @@ public abstract class GameRenderMixin {
       if (!DualWindowService.isCleanPass()) {
          ColorGrade.renderScene();
          MotionBlur.renderScene();
-         ScanWorld.renderScene();
       }
    }
 
