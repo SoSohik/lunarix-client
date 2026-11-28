@@ -54,6 +54,7 @@
     "MixinHandledScreen",
     "MinecraftClientDisconnectMixin",
     "MinecraftClientResourcePackMixin",
+    "ResourcePackManagerMixin",
     "ServerResourcePackBypassMixin",
     "GameMenuScreenMixin",
     "RenderTickCounterDynamicMixin",

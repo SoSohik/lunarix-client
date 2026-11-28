@@ -83,9 +83,9 @@
     "ast_empty": true
   },
   "manifest.json": {
-    "mtime": 1795859098.356603,
-    "seen": 1795859148.3018935,
-    "ast_hash": "61ceb61809f0b520a6b9c842a524fd7c",
+    "mtime": 1795859383.859499,
+    "seen": 1795859431.3665123,
+    "ast_hash": "fa1de281436ea55c825b8eedb9b43f08",
     "semantic_hash": ""
   },
   "mappings/build_args.py": {
@@ -6135,8 +6135,8 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/Menu.java": {
-    "mtime": 1795859033.731545,
-    "seen": 1795859148.3040807,
+    "mtime": 1795859152.8591833,
+    "seen": 1795859431.3692238,
     "ast_hash": "2883d94eb1dfe5edd9abbe0e231b4642",
     "semantic_hash": ""
   },
@@ -10116,9 +10116,9 @@
     "ast_empty": true
   },
   "src/main/resources/lunarix.mixins.json": {
-    "mtime": 1795799665.661213,
-    "seen": 1795813248.3615272,
-    "ast_hash": "8048173398e6f438398fe407754269cd",
+    "mtime": 1795859349.7234187,
+    "seen": 1795859431.370767,
+    "ast_hash": "f765a634daea9dcee38783ea32f07bb8",
     "semantic_hash": ""
   },
   "version.json": {
@@ -20768,8 +20768,8 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/AiAgentPanel.java": {
-    "mtime": 1795859072.7997954,
-    "seen": 1795859148.3040478,
+    "mtime": 1795859152.8567257,
+    "seen": 1795859431.3691573,
     "ast_hash": "65febdc1da85c88662156a20ae72f2f6",
     "semantic_hash": ""
   },
@@ -20783,6 +20783,18 @@
     "mtime": 1795858777.507013,
     "seen": 1795859148.3040886,
     "ast_hash": "6fbe73402d7a5a9a01df75e4a4f435a9",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/ResourcePackManagerMixin.java": {
+    "mtime": 1795859348.5868852,
+    "seen": 1795859431.3682103,
+    "ast_hash": "b9fee1d8ffa2a97f58a5d36202c659b7",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/utils/other/ResourcePackSanitizer.java": {
+    "mtime": 1795859347.5456553,
+    "seen": 1795859431.369423,
+    "ast_hash": "a43935ea662be665576f8ba25da18ec5",
     "semantic_hash": ""
   }
 }
