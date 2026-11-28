@@ -75,6 +75,7 @@ public class Client implements ClientModInitializer {
       this.configManager.init();
       this.guiManager = new GuiManager();
       this.guiManager.init();
+      ru.mentions.utils.script.ScriptManager.INSTANCE.init();
       RussianUi.text("");
       this.render2D = new Render2D();
       this.clickGuiScreen = new Menu();

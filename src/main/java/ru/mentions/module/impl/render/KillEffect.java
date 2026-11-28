@@ -55,7 +55,7 @@ import ru.mentions.utils.render.RenderPipelineHelper;
 public class KillEffect extends Module implements ModulePreview {
    public ButtonSetting previewButton = PreviewSettings.button(this);
    public ModeSetting effect = new ModeSetting(
-      this, "Effect", "Beam", "Lightning", "Shockwave", "Impact", "Inferno", "Spirit", "Vortex", "Shatter"
+      this, "Effect", "Beam", "Lightning", "Shockwave", "Impact", "Inferno", "Spirit", "Vortex", "Shatter", "Burn", "Freeze", "Prison", "Shahed", "Singularity"
    );
    public ModeSetting typeColor = new ModeSetting(this, "Color mode", "Theme", "Custom");
    public ColorSetting tintColor = new ColorSetting(this, "Color", -16711681).setVisible(() -> this.typeColor.is("Custom"));
@@ -74,6 +74,11 @@ public class KillEffect extends Module implements ModulePreview {
    private static final String MODE_SPIRIT = "Spirit";
    private static final String MODE_VORTEX = "Vortex";
    private static final String MODE_SHATTER = "Shatter";
+   private static final String MODE_BURN = "Burn";
+   private static final String MODE_FREEZE = "Freeze";
+   private static final String MODE_PRISON = "Prison";
+   private static final String MODE_SHAHED = "Shahed";
+   private static final String MODE_SINGULARITY = "Singularity";
    private final List<KillEffect.KillBeam> beams = new ArrayList<>();
    private final class_9799 allocator = new class_9799(32768);
    private class_1309 lastTarget;
@@ -276,6 +281,21 @@ public class KillEffect extends Module implements ModulePreview {
                   case MODE_SHATTER:
                      this.drawShatter(matrices, cam, shatterBuf, beam, cr, cg, cb);
                      break;
+                  case MODE_BURN:
+                     this.drawBurnFx(buf, matrices, cam, beam, cr, cg, cb);
+                     break;
+                  case MODE_FREEZE:
+                     this.drawFreezeFx(buf, matrices, cam, beam, cr, cg, cb);
+                     break;
+                  case MODE_PRISON:
+                     this.drawPrisonFx(buf, matrices, cam, beam, cr, cg, cb);
+                     break;
+                  case MODE_SHAHED:
+                     this.drawShahedFx(buf, matrices, cam, beam, cr, cg, cb);
+                     break;
+                  case MODE_SINGULARITY:
+                     this.drawSingularityFx(buf, matrices, cam, beam, cr, cg, cb);
+                     break;
                }
             }
 
@@ -452,6 +472,292 @@ public class KillEffect extends Module implements ModulePreview {
       }
 
       drawSoftDisc(buf, ground, 0.0F, 0.06F, 0.0F, 0.55F * (1.0F - beam.progress * 0.4F) + 0.15F, r, g, b, (int)(80.0F * beam.alpha));
+   }
+
+   private void drawBurnFx(class_4588 buf, class_4587 matrices, class_243 cam, KillEffect.KillBeam beam, int r, int g, int b) {
+      if (beam.alpha <= 0.01F) {
+         return;
+      }
+
+      float h = Math.max(2.4F, this.beamHeight.getValue() * 0.85F);
+      float hw = Math.max(0.6F, this.beamWidth.getValue() * 2.4F) * beam.radius * 0.55F;
+      float elapsed = (float)(System.currentTimeMillis() - beam.start) / 1000.0F;
+      Matrix4f bill = camBillboard(matrices, cam, beam.x, beam.y + 0.02, beam.z);
+      float spin = elapsed * 3.4F;
+      float flick = 0.82F + 0.18F * class_3532.method_15374((double)((float)(System.currentTimeMillis() % 850L) / 850.0F * (float) (Math.PI * 2)));
+      drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, h, hw, spin, 255, 80, 10, (int)(175.0F * beam.alpha * flick), 8);
+      drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, h * 0.72F, hw * 0.5F, -spin * 1.6F, 255, 215, 95, (int)(160.0F * beam.alpha), 6);
+      Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.04, beam.z);
+      float fr = hw * (0.9F + beam.progress * 1.6F);
+      drawSoftDisc(buf, ground, 0.0F, 0.03F, 0.0F, fr, 255, 120, 25, (int)((1.0F - beam.progress * 0.55F) * 85.0F * beam.alpha));
+
+      for (int i = 0; i < 12; i++) {
+         float ph = (beam.progress * 1.5F + hash01(beam.start, i, 21)) % 1.0F;
+         float ang = hash01(beam.start, i, 22) * (float) (Math.PI * 2);
+         float rr = (0.15F + hash01(beam.start, i, 23) * 0.8F) * hw * (1.0F - ph * 0.35F);
+         double ex = beam.x + class_3532.method_15362((double)ang) * rr;
+         double ez = beam.z + class_3532.method_15374((double)ang) * rr;
+         double ey = beam.y + 0.25 + (double)ph * h * 1.15;
+         Matrix4f eb = camBillboard(matrices, cam, ex, ey, ez);
+         int ea = (int)((1.0F - ph) * (1.0F - ph) * 170.0F * beam.alpha);
+         drawFaceDisc(buf, eb, 0.05F + hash01(beam.start, i, 24) * 0.06F, 255, 190, 80, ea);
+      }
+   }
+
+   private void drawFreezeFx(class_4588 buf, class_4587 matrices, class_243 cam, KillEffect.KillBeam beam, int r, int g, int b) {
+      if (beam.alpha <= 0.01F) {
+         return;
+      }
+
+      Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
+      float rad = beam.radius;
+      drawSoftDisc(buf, ground, 0.0F, 0.03F, 0.0F, rad * (1.2F + beam.progress * 1.4F), 150, 210, 255, (int)(60.0F * beam.alpha * (1.0F - beam.progress * 0.4F)));
+      drawRing(buf, ground, 0.0F, 0.05F, 0.0F, rad * (0.8F + beam.progress * 2.2F), 0.12F, 200, 235, 255, (int)((1.0F - beam.progress) * 140.0F * beam.alpha));
+
+      int spikes = 14;
+
+      for (int i = 0; i < spikes; i++) {
+         float ang = (float)i / (float)spikes * (float) (Math.PI * 2) + hash01(beam.start, i, 40) * 0.5F;
+         float dist = rad * (0.75F + hash01(beam.start, i, 41) * 0.5F);
+         float grow = smooth(class_3532.method_15363(beam.progress * 1.8F - hash01(beam.start, i, 42) * 0.5F, 0.0F, 1.0F));
+         if (grow <= 0.01F) {
+            continue;
+         }
+
+         float hgt = (0.9F + hash01(beam.start, i, 43) * 1.5F) * grow;
+         float w = (0.09F + hash01(beam.start, i, 44) * 0.08F) * (0.6F + grow * 0.4F);
+         float fade = beam.progress > 0.6F ? 1.0F - (beam.progress - 0.6F) / 0.4F : 1.0F;
+         int sa = (int)(beam.alpha * 210.0F * grow * fade);
+         if (sa <= 2) {
+            continue;
+         }
+
+         int shade = 170 + (int)(hash01(beam.start, i, 45) * 85.0F);
+         drawSpike(buf, ground, class_3532.method_15362((double)ang) * dist, class_3532.method_15374((double)ang) * dist, hgt, w, shade, 225, 255, sa);
+      }
+
+      if (beam.progress > 0.55F) {
+         float life = (beam.progress - 0.55F) / 0.45F;
+
+         for (int i = 0; i < 20; i++) {
+            float ang = hash01(beam.start, i, 50) * (float) (Math.PI * 2);
+            float dist = rad * (0.7F + hash01(beam.start, i, 51) * 0.7F) * (0.4F + life * 1.6F);
+            int ca = (int)((1.0F - life) * 150.0F * beam.alpha);
+            if (ca <= 2) {
+               continue;
+            }
+
+            drawSoftDisc(
+               buf,
+               ground,
+               class_3532.method_15362((double)ang) * dist,
+               0.1F + hash01(beam.start, i, 52) * 1.6F * life,
+               class_3532.method_15374((double)ang) * dist,
+               0.05F + hash01(beam.start, i, 53) * 0.05F,
+               210,
+               240,
+               255,
+               ca
+            );
+         }
+      }
+   }
+
+   private void drawPrisonFx(class_4588 buf, class_4587 matrices, class_243 cam, KillEffect.KillBeam beam, int r, int g, int b) {
+      if (beam.alpha <= 0.01F) {
+         return;
+      }
+
+      Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
+      float close = smooth(beam.progress * 1.4F);
+      float rad = beam.radius * (1.9F - 0.7F * close);
+      float hgt = Math.max(1.6F, beam.radius * 1.1F) * smooth(Math.min(beam.progress * 3.0F, 1.0F));
+      int bars = 10;
+
+      for (int i = 0; i < bars; i++) {
+         float ang = (float)i / (float)bars * (float) (Math.PI * 2);
+         int ba = (int)(beam.alpha * (140.0F + 80.0F * close));
+         drawBar(buf, ground, ang, rad, 0.0F, hgt, 0.05F, r, g, b, ba);
+      }
+
+      drawRing(buf, ground, 0.0F, 0.02F, 0.0F, rad + 0.08F, 0.06F, r, g, b, (int)(beam.alpha * 160.0F));
+      drawRing(buf, ground, 0.0F, hgt, 0.0F, rad + 0.08F, 0.07F, 255, 255, 255, (int)(beam.alpha * 200.0F));
+      drawSoftDisc(buf, ground, 0.0F, 0.04F, 0.0F, rad * 0.9F, r, g, b, (int)(beam.alpha * 30.0F));
+   }
+
+   private void drawShahedFx(class_4588 buf, class_4587 matrices, class_243 cam, KillEffect.KillBeam beam, int r, int g, int b) {
+      if (beam.alpha <= 0.01F) {
+         return;
+      }
+
+      float p = beam.progress;
+      float dq = Math.min(1.0F, p / 0.45F);
+
+      if (dq < 1.0F) {
+         float ease = 1.0F - (1.0F - dq) * (1.0F - dq);
+         double ox = 0.55;
+         double oz = 0.35;
+         double px = beam.x + ox * (1.0F - ease) * 10.0;
+         double py = beam.y + 0.9 + (1.0F - ease) * 7.0;
+         double pz = beam.z + oz * (1.0F - ease) * 10.0;
+
+         for (int t = 0; t < 6; t++) {
+            float back = (float)t * 0.45F + 0.15F;
+            double tx = px - ox * back;
+            double ty = py - (1.0F - ease) * 0.9 - 0.35 * back;
+            double tz = pz - oz * back;
+            Matrix4f tb = camBillboard(matrices, cam, tx, ty, tz);
+            int ta = (int)((1.0F - (float)t / 6.0F) * 120.0F * beam.alpha);
+            drawFaceDisc(buf, tb, 0.1F - (float)t * 0.01F, 255, 120 + t * 15, 30, ta);
+         }
+
+         Matrix4f db = camBillboard(matrices, cam, px, py, pz);
+         drawFaceQuad(buf, db, 0.55F, 0.1F, 255, 150, 40, (int)(200.0F * beam.alpha));
+         drawFaceQuad(buf, db, 0.1F, 0.4F, 255, 200, 90, (int)(160.0F * beam.alpha));
+         float spin = (float)(System.currentTimeMillis() - beam.start) / 1000.0F * 30.0F;
+         drawVerticalPetals(buf, db, 0.0F, 0.32F, 0.0F, 0.015F, 0.5F, spin, 200, 200, 210, (int)(90.0F * beam.alpha), 2);
+      }
+
+      if (p > 0.45F) {
+         float q = (p - 0.45F) / 0.55F;
+         Matrix4f bill = camBillboard(matrices, cam, beam.x, beam.y + 0.9, beam.z);
+         drawFaceDisc(buf, bill, 0.4F + q * 2.2F, 255, 190, 90, (int)((1.0F - q) * 220.0F * beam.alpha));
+         drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, 1.4F * (1.0F - q * 0.5F), 0.5F, 0.0F, 255, 140, 40, (int)((1.0F - q) * 160.0F * beam.alpha), 6);
+         Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
+         float er = 0.4F + q * (2.4F + beam.radius * 1.6F);
+         int ea = (int)((1.0F - q) * 180.0F * beam.alpha);
+         drawRing(buf, ground, 0.0F, 0.05F, 0.0F, er, 0.1F + q * 0.15F, 255, 140, 40, ea);
+         drawRing(buf, ground, 0.0F, 0.06F, 0.0F, er * 0.7F, 0.08F, r, g, b, (int)(ea * 0.7F));
+         drawSoftDisc(buf, ground, 0.0F, 0.04F, 0.0F, er * 0.55F, 255, 160, 60, (int)(ea * 0.5F));
+      }
+   }
+
+   private void drawSingularityFx(class_4588 buf, class_4587 matrices, class_243 cam, KillEffect.KillBeam beam, int r, int g, int b) {
+      if (beam.alpha <= 0.01F) {
+         return;
+      }
+
+      Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.06, beam.z);
+      float p = beam.progress;
+      drawSoftDisc(buf, ground, 0.0F, 0.05F, 0.0F, 0.5F + p * 0.4F, 255, 245, 220, (int)(beam.alpha * 140.0F * (1.0F - p * 0.5F)));
+      float rad = Math.max(0.35F, beam.radius * (1.5F - p * 0.9F));
+      drawRing(buf, ground, 0.0F, 0.08F, 0.0F, rad, 0.1F + p * 0.08F, 255, 230, 170, (int)(beam.alpha * (120.0F + p * 120.0F)));
+      drawRing(buf, ground, 0.0F, 0.07F, 0.0F, rad * 0.7F, 0.06F, r, g, b, (int)(beam.alpha * 90.0F));
+
+      for (int arm = 0; arm < 3; arm++) {
+         for (int s = 0; s <= 16; s++) {
+            float frac = ((float)s / 16.0F + p * 0.8F + (float)arm / 3.0F) % 1.0F;
+            float ang = frac * (float) (Math.PI * 3.0) + (float)arm * (float) (Math.PI * 2.0 / 3.0);
+            float rr = (0.3F + frac * 2.4F) * (1.0F - p * 0.2F);
+            int a = (int)(beam.alpha * (1.0F - frac) * 120.0F);
+            if (a <= 2) {
+               continue;
+            }
+
+            drawSoftDisc(buf, ground, class_3532.method_15362((double)ang) * rr, 0.06F + frac * 0.55F, class_3532.method_15374((double)ang) * rr, 0.07F * (1.0F - frac * 0.5F) + 0.02F, 255, 220, 160, a);
+         }
+      }
+
+      for (int i = 0; i < 14; i++) {
+         float life = (p * 1.6F + hash01(beam.start, i, 60)) % 1.0F;
+         float ang = life * 5.0F + (float)i;
+         float rr = beam.radius * 2.0F * (1.0F - life) + 0.2F;
+         int a = (int)((1.0F - life) * 140.0F * beam.alpha);
+         if (a <= 2) {
+            continue;
+         }
+
+         drawSoftDisc(
+            buf,
+            ground,
+            class_3532.method_15362((double)ang) * rr,
+            0.4F + hash01(beam.start, i, 61) * 1.4F,
+            class_3532.method_15374((double)ang) * rr,
+            0.04F + life * 0.05F,
+            255,
+            235,
+            200,
+            a
+         );
+      }
+   }
+
+   private static void drawSpike(class_4588 buf, Matrix4f m, float bx, float bz, float h, float w, int r, int g, int b, int a) {
+      if (a <= 0 || !(h > 0.01F)) {
+         return;
+      }
+
+      float x0 = bx - w;
+      float x1 = bx + w;
+      float z0 = bz - w;
+      float z1 = bz + w;
+      spikeTri(buf, m, x0, 0.0F, z0, x1, 0.0F, z0, bx, h, bz, r, g, b, a);
+      spikeTri(buf, m, x1, 0.0F, z0, x1, 0.0F, z1, bx, h, bz, r, g, b, a);
+      spikeTri(buf, m, x1, 0.0F, z1, x0, 0.0F, z1, bx, h, bz, r, g, b, a);
+      spikeTri(buf, m, x0, 0.0F, z1, x0, 0.0F, z0, bx, h, bz, r, g, b, a);
+   }
+
+   private static void spikeTri(
+      class_4588 buf, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, int r, int g, int b, int a
+   ) {
+      buf.method_22918(m, x0, y0, z0).method_1336(r, g, b, a);
+      buf.method_22918(m, x1, y1, z1).method_1336(r, g, b, a);
+      buf.method_22918(m, x2, y2, z2).method_1336(r, g, b, a);
+      buf.method_22918(m, x2, y2, z2).method_1336(r, g, b, a);
+   }
+
+   private static void drawBar(class_4588 buf, Matrix4f m, double ang, double rad, float y0, float y1, float halfW, int r, int g, int b, int a) {
+      if (a <= 0 || !(y1 > y0)) {
+         return;
+      }
+
+      double cx = class_3532.method_15362(ang) * rad;
+      double cz = class_3532.method_15374(ang) * rad;
+      double tx = -class_3532.method_15374(ang);
+      double tz = class_3532.method_15362(ang);
+      double rx = class_3532.method_15362(ang);
+      double rz = class_3532.method_15374(ang);
+      barQuad(buf, m, cx, cz, tx, tz, y0, y1, halfW, r, g, b, a);
+      barQuad(buf, m, cx, cz, rx, rz, y0, y1, halfW, r, g, b, a);
+   }
+
+   private static void barQuad(
+      class_4588 buf, Matrix4f m, double cx, double cz, double dx, double dz, float y0, float y1, float halfW, int r, int g, int b, int a
+   ) {
+      buf.method_22918(m, (float)(cx - dx * halfW), y0, (float)(cz - dz * halfW)).method_1336(r, g, b, a);
+      buf.method_22918(m, (float)(cx + dx * halfW), y0, (float)(cz + dz * halfW)).method_1336(r, g, b, a);
+      buf.method_22918(m, (float)(cx + dx * halfW), y1, (float)(cz + dz * halfW)).method_1336(r, g, b, a);
+      buf.method_22918(m, (float)(cx - dx * halfW), y1, (float)(cz - dz * halfW)).method_1336(r, g, b, a);
+   }
+
+   private static void drawFaceDisc(class_4588 buf, Matrix4f m, float radius, int r, int g, int b, int alpha) {
+      if (alpha <= 0 || !(radius > 0.01F)) {
+         return;
+      }
+
+      int segments = 20;
+
+      for (int i = 0; i < segments; i++) {
+         float a0 = (float)i / (float)segments * (float) (Math.PI * 2);
+         float a1 = (float)(i + 1) / (float)segments * (float) (Math.PI * 2);
+         buf.method_22918(m, 0.0F, 0.0F, 0.0F).method_1336(r, g, b, alpha);
+         buf.method_22918(m, class_3532.method_15362((double)a0) * radius, class_3532.method_15374((double)a0) * radius, 0.0F)
+            .method_1336(r, g, b, 0);
+         buf.method_22918(m, class_3532.method_15362((double)a1) * radius, class_3532.method_15374((double)a1) * radius, 0.0F)
+            .method_1336(r, g, b, 0);
+         buf.method_22918(m, 0.0F, 0.0F, 0.0F).method_1336(r, g, b, alpha);
+      }
+   }
+
+   private static void drawFaceQuad(class_4588 buf, Matrix4f m, float halfW, float halfH, int r, int g, int b, int alpha) {
+      if (alpha <= 0) {
+         return;
+      }
+
+      buf.method_22918(m, -halfW, -halfH, 0.0F).method_1336(r, g, b, alpha);
+      buf.method_22918(m, halfW, -halfH, 0.0F).method_1336(r, g, b, alpha);
+      buf.method_22918(m, halfW, halfH, 0.0F).method_1336(r, g, b, alpha);
+      buf.method_22918(m, -halfW, halfH, 0.0F).method_1336(r, g, b, alpha);
    }
 
    private void drawBeam(class_4588 buf, Matrix4f mat, class_243 cam, KillEffect.KillBeam beam, int r, int g, int b, float pulse) {

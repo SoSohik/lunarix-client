@@ -101,6 +101,9 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
    private float cosmeticsBtnX;
    private float cosmeticsBtnY;
    private float cosmeticsBtnR;
+   private float scriptsBtnX;
+   private float scriptsBtnY;
+   private float scriptsBtnR;
    private final HandsEditor handsEditor = HandsEditor.getInstance();
    private final AiAgentPanel aiPanel = new AiAgentPanel();
    private float scaleFix = 1.0F;
@@ -114,6 +117,8 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
    public final ru.mentions.utils.animation.satoshi.Animation animFriendsHover = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animGpsActive = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animGpsHover = new EaseInOutQuad(300, 1.0);
+   public final ru.mentions.utils.animation.satoshi.Animation animScriptsActive = new EaseInOutQuad(300, 1.0);
+   public final ru.mentions.utils.animation.satoshi.Animation animScriptsHover = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animEventsActive = new EaseInOutQuad(300, 1.0);
    public final ru.mentions.utils.animation.satoshi.Animation animEventsHover = new EaseInOutQuad(300, 1.0);
    double lastMouseX;
@@ -761,7 +766,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                cy += 20.0F * S;
             }
 
-            float bottomH = 140.0F * S;
+            float bottomH = 160.0F * S;
             float bottomStartY = yPanelMini + (h - 12.0F * S) - bottomH - 4.0F * S;
             RenderUtil.Render2D.rect(xPanelMini + 5.0F * S, bottomStartY - 6.0F * S, 20.0F * S, 0.5F * S, ColorUtil.getColor(255, 0.08F * globalAnim));
             float btnX = xPanelMini + 30.0F * S / 2.0F - 16.0F * S / 2.0F;
@@ -841,6 +846,19 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                isSettingsActive,
                Category.SETTINGS.alphaS,
                Category.SETTINGS.alphaS2,
+               S,
+               globalAnim,
+               draw
+            );
+            boolean isScriptsActive = this.management.active() && this.management.selected(ManagementPanel.Tab.SCRIPTS);
+            this.drawSidebarBtn(
+               btnX,
+               bottomStartY + 140.0F * S,
+               "S",
+               Lang.pick("Скрипти", "Скрипты", "Scripts"),
+               isScriptsActive,
+               this.animScriptsActive,
+               this.animScriptsHover,
                S,
                globalAnim,
                draw
@@ -1898,6 +1916,28 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
       int aiCol = ColorUtil.replAlpha(ColorUtil.getColor(255), globalAnim * (aiHov ? 1.0F : 0.8F));
       RenderUtil.Render2D.rect(aiBx - 4.0F * S, by - 4.0F * S, 8.0F * S, 8.0F * S, aiCol, 2.0F * S);
       RenderUtil.Render2D.rect(aiBx - 2.0F * S, by - 2.0F * S, 4.0F * S, 4.0F * S, ColorUtil.replAlpha(aiAccent, globalAnim), 1.0F * S);
+
+      float scriptsBx = aiBx - radius * 2.0F - 8.0F * S;
+      boolean scriptsHov = MathUtil.isHovered(
+         (float)this.lastMouseX, (float)this.lastMouseY, scriptsBx - radius, by - radius, radius * 2.0F, radius * 2.0F
+      );
+      int scriptsAccent = new java.awt.Color(120, 255, 140).getRGB();
+      RenderUtil.Render2D.glow(
+         scriptsBx - radius, by - radius, radius * 2.0F, radius * 2.0F, ColorUtil.replAlpha(scriptsAccent, globalAnim * (scriptsHov ? 0.22F : 0.12F)), radius, 8.0F * S, 1.0F
+      );
+      RenderUtil.Blur.blur(
+         scriptsBx - radius, by - radius, radius * 2.0F, radius * 2.0F, globalAnim * (scriptsHov ? 0.5F : 0.35F), 10.0F * S, ColorUtil.replAlpha(ColorUtil.multDark(ColorUtil.background(), 0.8F), globalAnim)
+      );
+      RenderUtil.Render2D.outline(
+         scriptsBx - radius - 0.5F * S, by - radius - 0.5F * S, radius * 2.0F + 1.0F * S, radius * 2.0F + 1.0F * S, 0.5F * S, ColorUtil.replAlpha(scriptsAccent, globalAnim * (scriptsHov ? 0.8F : 0.35F)), radius
+      );
+      int scriptsCol = ColorUtil.replAlpha(ColorUtil.getColor(255), globalAnim * (scriptsHov ? 1.0F : 0.8F));
+      RenderUtil.Render2D.rect(scriptsBx - 5.0F * S, by - 1.0F * S, 3.0F * S, 2.0F * S, scriptsCol, 0.5F * S);
+      RenderUtil.Render2D.rect(scriptsBx + 2.0F * S, by - 1.0F * S, 3.0F * S, 2.0F * S, scriptsCol, 0.5F * S);
+      RenderUtil.Render2D.rect(scriptsBx - 1.0F * S, by + 1.0F * S, 2.0F * S, 5.0F * S, scriptsCol, 0.5F * S);
+      this.scriptsBtnX = scriptsBx;
+      this.scriptsBtnY = by;
+      this.scriptsBtnR = radius;
       this.cosmeticsBtnX = bx;
       this.cosmeticsBtnY = by;
       this.cosmeticsBtnR = radius;
@@ -2910,6 +2950,18 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
          this.aiPanel.toggle(this.cosmeticsBtnX - 220.0F * S, 60.0F * S, 200.0F * S, S, mc.method_22683().method_4486());
          GuiSounds.editor();
          return true;
+      } else if (click.method_74245() == 0
+         && MathUtil.isHovered(
+            mouseX,
+            mouseY,
+            this.scriptsBtnX - this.scriptsBtnR,
+            this.scriptsBtnY - this.scriptsBtnR,
+            this.scriptsBtnR * 2.0F,
+            this.scriptsBtnR * 2.0F
+         )) {
+         ScriptEditorScreen.open(this);
+         GuiSounds.editor();
+         return true;
       } else if (this.bindingModule != null) {
          this.bindingModule = null;
          GuiSounds.bindReset();
@@ -3055,7 +3107,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                      catIndex++;
                   }
 
-                  float bottomH = 140.0F * S;
+                  float bottomH = 160.0F * S;
                   float bottomStartY = yPanelMini + (h - 12.0F * S) - bottomH - 4.0F * S;
                   float btnX = xPanelMini + 30.0F * S / 2.0F - 16.0F * S / 2.0F;
                   if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
@@ -3106,6 +3158,11 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                      this.scrollVel = 0.0F;
                      animCategoryReset.reset();
                      GuiSounds.category(6, 7);
+                     return true;
+                  } else if (MathUtil.isHovered(mouseX, mouseY, btnX, bottomStartY + 140.0F * S, 16.0F * S, 16.0F * S) && click.method_74245() == 0) {
+                     this.clearSearch();
+                     this.selectManagement(ManagementPanel.Tab.SCRIPTS);
+                     GuiSounds.category(3, 6);
                      return true;
                   } else if (this.management.active()) {
                      return true;
