@@ -35,10 +35,10 @@
         }
     ],
     "launcher": {
-        "version": "1.3.11",
+        "version": "1.3.12",
         "url": "https://github.com/SoSohik/lunarix-client/releases/download/v1.0.0/Lunarix.Launcher.exe",
-        "size": 78422236,
-        "sha1": "fd6a608f0926ee8b7e772888200471e07e3bf9c9",
+        "size": 78422146,
+        "sha1": "d192002376901fac053ff162796ae2de8c34ad03",
         "filename": "Lunarix Launcher.exe"
     }
 }
