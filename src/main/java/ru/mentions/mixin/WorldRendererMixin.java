@@ -51,7 +51,7 @@ public class WorldRendererMixin {
             ci.cancel();
          } else {
             ru.mentions.module.impl.render.HitColor hitColor = ru.mentions.module.impl.render.HitColor.get();
-            if (hitColor != null && hitColor.hasActiveTargets()) {
+            if (hitColor != null && hitColor.useNeonOutline() && hitColor.hasActiveTargets()) {
                ci.cancel();
             }
          }
@@ -81,17 +81,16 @@ public class WorldRendererMixin {
          stack.method_34425(new Matrix4f(basePositionMatrix));
          new EventRender3D(stack, tickCounter.method_60637(true)).hook();
          ShaderEsp.getInstance().customFboReference = this.field_53080;
-         if (ShaderEsp.getInstance().isEnabled()) {
-            ShaderEsp.getInstance().onRender3D();
+         ShaderEsp esp = ShaderEsp.getInstance();
+         GlowEsp glow = GlowEsp.getInstance();
+         if (esp != null && esp.isEnabled() && !ShaderEsp.getAllTargets().isEmpty()) {
+            esp.onRender3D();
+         } else if (glow != null && glow.isEnabled() && glow.hasTargets()) {
+            glow.onRender3D(this.field_53080);
          } else {
-            GlowEsp glow = GlowEsp.getInstance();
-            if (glow != null && glow.isEnabled()) {
-               glow.onRender3D(this.field_53080);
-            } else {
-               ru.mentions.module.impl.render.HitColor hitColor = ru.mentions.module.impl.render.HitColor.get();
-               if (hitColor != null && hitColor.hasActiveTargets()) {
-                  hitColor.onRender3D(this.field_53080);
-               }
+            ru.mentions.module.impl.render.HitColor hitColor = ru.mentions.module.impl.render.HitColor.get();
+            if (hitColor != null && hitColor.useNeonOutline() && hitColor.hasActiveTargets()) {
+               hitColor.onRender3D(this.field_53080);
             }
          }
 

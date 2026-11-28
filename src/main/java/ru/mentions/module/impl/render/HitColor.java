@@ -31,8 +31,8 @@ import ru.mentions.utils.render.ShaderEspRenderer;
 )
 @Environment(EnvType.CLIENT)
 public class HitColor extends Module {
-   public final ModeSetting mode = new ModeSetting(this, "Режим", "Оба", "Заливка", "Неон обводка", "Оба");
-   public final ModeSetting colorSource = new ModeSetting(this, "Цвет", "Тема", "Тема", "Кастом");
+   public final ModeSetting mode = new ModeSetting(this, "Режим", "Оба", "Заливка", "Неон обводка");
+   public final ModeSetting colorSource = new ModeSetting(this, "Цвет", "Тема", "Кастом");
    public final ColorSetting fillColor = new ColorSetting(this, "Цвет заливки", new Color(255, 60, 110, 140).getRGB())
       .setVisible(() -> !this.mode.is("Неон обводка") && this.colorSource.is("Кастом"));
    public final ColorSetting outlineColor = new ColorSetting(this, "Цвет неона", new Color(0, 255, 220, 255).getRGB())
@@ -58,19 +58,50 @@ public class HitColor extends Module {
    }
 
    public boolean isHitTarget(class_1297 entity) {
+      return this.getFade(entity) > 0.01F;
+   }
+
+   public float getFade(class_1297 entity) {
       if (!this.isEnabled() || entity == null || entity == mc.field_1724) {
-         return false;
+         return 0.0F;
       }
       Long t = this.hitTimes.get(entity.method_5628());
       if (t == null) {
-         return false;
+         return 0.0F;
       }
       long dur = Math.max(100L, this.duration.getValue().longValue());
-      return System.currentTimeMillis() - t <= dur;
+      long elapsed = System.currentTimeMillis() - t;
+      if (elapsed > dur) {
+         return 0.0F;
+      }
+      return Math.max(0.0F, 1.0F - (float)elapsed / (float)dur);
+   }
+
+   public int getFillColorRgb() {
+      return this.colorSource.is("Тема") ? ColorUtil.client() : this.fillColor.getValue();
+   }
+
+   public int getOutlineColorRgb() {
+      return this.colorSource.is("Тема") ? ColorUtil.client() : this.outlineColor.getValue();
    }
 
    public boolean hasActiveTargets() {
-      return this.isEnabled() && !this.hitTimes.isEmpty();
+      if (!this.isEnabled() || this.hitTimes.isEmpty()) {
+         return false;
+      }
+      long now = System.currentTimeMillis();
+      long dur = Math.max(100L, this.duration.getValue().longValue());
+      for (Long t : this.hitTimes.values()) {
+         if (now - t <= dur) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   @Override
+   public void onEnable() {
+      ShaderEspRenderer.getInstance().invalidate();
    }
 
    @Override
@@ -81,6 +112,9 @@ public class HitColor extends Module {
    @EventHandler
    public void onWorldLoad(WorldLoadEvent e) {
       this.hitTimes.clear();
+      if (this.isEnabled()) {
+         ShaderEspRenderer.getInstance().invalidate();
+      }
    }
 
    @EventHandler
@@ -140,28 +174,29 @@ public class HitColor extends Module {
          return;
       }
 
-      boolean doFill = this.useFill();
       boolean doOutline = this.useNeonOutline();
-      int baseCol;
-      if (this.colorSource.is("Тема")) {
-         baseCol = ColorUtil.client();
-      } else {
-         baseCol = doOutline ? this.outlineColor.getValue() : this.fillColor.getValue();
+      if (!doOutline) {
+         return;
       }
+      int baseCol = this.getOutlineColorRgb();
 
       ShaderEspOutlinePipeline.Params p = ShaderEspRenderer.getInstance().params;
-      p.glowEnabled = doOutline;
+      p.glowEnabled = true;
       p.glowRadius = 0.55F;
       p.glowStrength = 2.1F;
       p.glowFalloff = 1.15F;
-      p.outlineEnabled = doOutline;
+      p.outlineEnabled = true;
       p.outlineStrength = 1.9F;
       p.outlineWidth = Math.max(1, Math.round(this.outlineWidth.getValue().floatValue()));
       p.outlineMode = 0;
-      p.fillEnabled = doFill;
-      p.fillOpacity = doFill ? this.fillAlpha.getValue().floatValue() * maxFade : 0.0F;
+      p.outlineWhite = 0.45F;
+      p.fillEnabled = false;
+      p.fillOpacity = 0.0F;
+      p.innerGlow = 0.0F;
       p.opacity = maxFade;
+      p.saturation = 1.0F;
       p.pulseEnabled = false;
+      p.shimmerEnabled = false;
       p.color = baseCol;
       p.friendEnabled = false;
 

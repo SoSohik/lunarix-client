@@ -40,6 +40,9 @@ import net.minecraft.class_1799;
 import net.minecraft.class_310;
 import net.minecraft.class_3283;
 import net.minecraft.class_3288;
+import net.minecraft.class_3675;
+import net.minecraft.class_3675.class_306;
+import net.minecraft.class_3675.class_307;
 import net.minecraft.class_640;
 import ru.mentions.Client;
 import ru.mentions.module.api.Module;
@@ -53,6 +56,7 @@ import ru.mentions.module.api.settings.impl.StringSetting;
 import ru.mentions.manager.Theme;
 import ru.mentions.utils.colors.ColorUtil;
 import ru.mentions.utils.math.MathUtil;
+import ru.mentions.utils.math.ServerUtil;
 import ru.mentions.utils.render.font.Font;
 import ru.mentions.utils.render.RenderUtil;
 
@@ -60,9 +64,10 @@ import ru.mentions.utils.render.RenderUtil;
 public final class AiAgentPanel {
    private static final String GEMINI_API_KEY = "AQ.Ab8RN6J5iO1yiK_b9xH4FEP9cROA6KECsXgTBsJYuo1PvwbQQw";
    private static final String GROQ_API_KEY = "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";
+   private static final String OPENROUTER_API_KEY = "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";
    private static final long STATUS_REFRESH_MS = 5L * 60L * 1000L;
 
-   enum Provider { GROQ, GEMINI }
+   enum Provider { OPENROUTER, GROQ, GEMINI }
    enum ModelStatus { CHECKING, AVAILABLE, UNAVAILABLE }
 
    static final class ModelOption {
@@ -79,6 +84,12 @@ public final class AiAgentPanel {
    }
 
    private static final ModelOption[] MODELS = {
+      new ModelOption("google/gemma-4-26b-a4b-it:free", "Gemma 4 26B (OR)", Provider.OPENROUTER),
+      new ModelOption("google/gemma-4-31b-it:free", "Gemma 4 31B (OR)", Provider.OPENROUTER),
+      new ModelOption("baidu/ernie-5.5-flash-preview:free", "ERNIE 5.5 Flash (OR)", Provider.OPENROUTER),
+      new ModelOption("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "Nemotron 30B (OR)", Provider.OPENROUTER),
+      new ModelOption("liquid/lfm-3-1.7b:free", "LFM 3 1.7B (OR)", Provider.OPENROUTER),
+      new ModelOption("particle-ai/particle-1:free", "Particle 1 (OR)", Provider.OPENROUTER),
       new ModelOption("qwen/qwen3.8-27b", "Qwen 3.8 27B", Provider.GROQ),
       new ModelOption("openai/gpt-oss-120b", "GPT-OSS 120B", Provider.GROQ),
       new ModelOption("llama-3.3-70b-versatile", "Llama 3.3 70B", Provider.GROQ),
@@ -86,7 +97,7 @@ public final class AiAgentPanel {
       new ModelOption("gemini-2.5-flash-lite", "Gemini 2.5 Lite", Provider.GEMINI),
       new ModelOption("gemini-2.0-flash", "Gemini 2.0 Flash", Provider.GEMINI)
    };
-   private static volatile int selectedModelIdx = 0; // default: qwen/qwen3.8-27b (Groq)
+   private static volatile int selectedModelIdx = 0; // default: Gemma 4 26B (OpenRouter)
    private static volatile long lastStatusCheckMs = 0L;
    private static volatile boolean statusChecking = false;
 
@@ -348,8 +359,8 @@ public final class AiAgentPanel {
 
       // Model Selector Dropdown
       if (this.modelMenuOpen) {
-         float dropW = Math.min(w - 16.0F * S, 175.0F * S);
-         float rowH = 15.5F * S;
+         float dropW = Math.min(w - 16.0F * S, 185.0F * S);
+         float rowH = 13.0F * S;
          float dropH = MODELS.length * rowH + 8.0F * S;
          float dropX = this.wx + w - dropW - 8.0F * S;
          float dropY = this.wy + 24.0F * S;
@@ -363,13 +374,13 @@ public final class AiAgentPanel {
             if (sel || hov) {
                RenderUtil.Render2D.rect(dropX + 3.0F * S, ry, dropW - 6.0F * S, rowH - 1.5F * S, ColorUtil.replAlpha(accent, globalAnim * (sel ? 0.28F : 0.14F)), 4.0F * S);
             }
-            regular.draw(opt.label, dropX + 7.0F * S, ry + 4.2F * S, 5.1F * S, ColorUtil.replAlpha(-1, globalAnim * 0.95F));
+            regular.draw(opt.label, dropX + 7.0F * S, ry + 3.2F * S, 4.8F * S, ColorUtil.replAlpha(-1, globalAnim * 0.95F));
             String stText = opt.status == ModelStatus.AVAILABLE ? "Доступна"
                : (opt.status == ModelStatus.UNAVAILABLE ? "Недоступна" : "Проверка...");
             int stCol = opt.status == ModelStatus.AVAILABLE ? new Color(75, 235, 115).getRGB()
                : (opt.status == ModelStatus.UNAVAILABLE ? new Color(255, 75, 75).getRGB() : new Color(255, 200, 60).getRGB());
-            float stW = regular.getWidth(stText, 4.7F * S);
-            regular.draw(stText, dropX + dropW - stW - 7.0F * S, ry + 4.4F * S, 4.7F * S, ColorUtil.replAlpha(stCol, globalAnim));
+            float stW = regular.getWidth(stText, 4.5F * S);
+            regular.draw(stText, dropX + dropW - stW - 7.0F * S, ry + 3.4F * S, 4.5F * S, ColorUtil.replAlpha(stCol, globalAnim));
          }
       }
    }
@@ -387,8 +398,8 @@ public final class AiAgentPanel {
       }
 
       if (this.modelMenuOpen) {
-         float dropW = Math.min(w - 16.0F * S, 175.0F * S);
-         float rowH = 15.5F * S;
+         float dropW = Math.min(w - 16.0F * S, 185.0F * S);
+         float rowH = 13.0F * S;
          float dropH = MODELS.length * rowH + 8.0F * S;
          float dropX = this.wx + w - dropW - 8.0F * S;
          float dropY = this.wy + 24.0F * S;
@@ -619,31 +630,52 @@ public final class AiAgentPanel {
          }
       }
       String hp = mc.field_1724 != null ? String.format(Locale.ROOT, "%.1f/%.1f", mc.field_1724.method_6032(), mc.field_1724.method_6063()) : "N/A";
+      String armor = mc.field_1724 != null ? String.valueOf(mc.field_1724.method_6096()) : "N/A";
+      String food = mc.field_1724 != null ? String.valueOf(mc.field_1724.method_7344().method_7586()) : "N/A";
+      String tps = String.format(Locale.ROOT, "%.1f", ServerUtil.TPS);
       String pos = mc.field_1724 != null ? String.format(Locale.ROOT, "%.1f, %.1f, %.1f", mc.field_1724.method_23317(), mc.field_1724.method_23318(), mc.field_1724.method_23321()) : "N/A";
       String dim = mc.field_1687 != null ? mc.field_1687.method_27983().method_29177().toString() : "N/A";
       String held = "empty";
+      String offhand = "empty";
       if (mc.field_1724 != null) {
          class_1799 stack = mc.field_1724.method_6047();
          if (stack != null && !stack.method_7960()) {
             held = stack.method_7964().getString() + " x" + stack.method_7947();
+         }
+         class_1799 off = mc.field_1724.method_6079();
+         if (off != null && !off.method_7960()) {
+            offhand = off.method_7964().getString() + " x" + off.method_7947();
          }
       }
       List<String> configs = Client.get().configManager().listConfigs();
 
       StringBuilder sb = new StringBuilder();
       sb.append("=== MINECRAFT ===\n");
-      sb.append("Игрок: ").append(player).append(" | Сервер: ").append(server).append(" | Пинг: ").append(ping >= 0 ? ping + "ms" : "N/A").append("\n");
-      sb.append("FPS: ").append(curFps).append(" | Средний FPS: ").append(avgFps).append(" | HP: ").append(hp).append("\n");
-      sb.append("Координаты: ").append(pos).append(" | Мир: ").append(dim).append(" | В руке: ").append(held).append("\n");
+      sb.append("Игрок: ").append(player).append(" | Сервер: ").append(server).append(" | Пинг: ").append(ping >= 0 ? ping + "ms" : "N/A").append(" | TPS: ").append(tps).append("\n");
+      sb.append("FPS: ").append(curFps).append(" | Средний FPS: ").append(avgFps).append(" | HP: ").append(hp).append(" | Броня: ").append(armor).append(" | Еда: ").append(food).append("\n");
+      sb.append("Координаты: ").append(pos).append(" | Мир: ").append(dim).append(" | Рука: ").append(held).append(" | Левая: ").append(offhand).append("\n");
       sb.append("Тема клиента: ").append(Client.get().guiManager().getCurrentTheme().name()).append(" | Конфиги: ").append(configs.isEmpty() ? "нет" : String.join(", ", configs)).append("\n");
 
-      String qLower = userQuestion == null ? "" : userQuestion.toLowerCase(Locale.ROOT);
+      StringBuilder termSrc = new StringBuilder();
+      if (userQuestion != null) termSrc.append(userQuestion).append(' ');
+      if (history != null) {
+         int fromH = Math.max(0, history.size() - 4);
+         for (int i = fromH; i < history.size(); i++) {
+            ChatMsg hm = history.get(i);
+            if (hm != null && hm.text != null && !hm.text.startsWith("[>]") && !hm.text.startsWith("⚙")) {
+               termSrc.append(hm.text).append(' ');
+            }
+         }
+      }
+      String qLower = termSrc.toString().toLowerCase(Locale.ROOT);
       String qTranslit = translitRuToLat(qLower);
+      String qNorm = normalizeFuzzy(qLower + " " + qTranslit);
       List<String> terms = new ArrayList<>();
-      for (String t : (qLower + " " + qTranslit).split("[^\\p{L}\\p{N}]+")) {
-         if (t.length() >= 3) terms.add(t);
+      for (String t : (qLower + " " + qTranslit + " " + qNorm).split("[^\\p{L}\\p{N}]+")) {
+         if (t.length() >= 3 && !terms.contains(t)) terms.add(t);
       }
       boolean wantsRp = qLower.contains("рп") || qLower.contains("rp") || qLower.contains("пак") || qLower.contains("pack") || qLower.contains("ресурс");
+      boolean wantsTheme = qLower.contains("тем") || qLower.contains("theme") || qLower.contains("стил");
 
       class_3283 rpMgr = mc.method_1520();
       if (rpMgr != null) {
@@ -671,6 +703,7 @@ public final class AiAgentPanel {
 
       StringBuilder detailed = new StringBuilder();
       List<String> enabledMods = new ArrayList<>();
+      List<String> boundMods = new ArrayList<>();
       List<String> allModNames = new ArrayList<>();
       int detailCount = 0;
       for (Module m : Client.get().moduleManager().values()) {
@@ -679,22 +712,39 @@ public final class AiAgentPanel {
          if (m.isEnabled()) {
             enabledMods.add(name);
          }
+         if (m.getKey() > 0) {
+            boundMods.add(name + "[" + keyDisplayName(m.getKey()) + "]");
+         }
 
          String nLow = name.toLowerCase(Locale.ROOT);
+         String bigLow = m.getBigName() == null ? "" : m.getBigName().toLowerCase(Locale.ROOT);
+         String nNorm = normalizeFuzzy(nLow);
          String dLow = m.getDesc() == null ? "" : m.getDesc().toLowerCase(Locale.ROOT);
          boolean matched = false;
          if (!terms.isEmpty()) {
             for (String term : terms) {
-               if (nLow.contains(term) || dLow.contains(term)) {
+               if (nLow.contains(term) || bigLow.contains(term) || nNorm.contains(term) || dLow.contains(term)) {
                   matched = true;
                   break;
+               }
+            }
+            if (!matched && m.getSettings() != null) {
+               for (Setting<?> s : m.getSettings()) {
+                  String sn = s.getName() == null ? "" : s.getName().toLowerCase(Locale.ROOT);
+                  for (String term : terms) {
+                     if (sn.contains(term)) {
+                        matched = true;
+                        break;
+                     }
+                  }
+                  if (matched) break;
                }
             }
          }
          if (!matched) continue;
 
          List<Setting<?>> settings = m.getSettings();
-         if (settings == null || settings.isEmpty() || detailCount >= 8) continue;
+         if (settings == null || settings.isEmpty() || detailCount >= 12) continue;
          detailed.append(name).append("[").append(m.isEnabled() ? "ON" : "OFF").append("](");
          boolean first = true;
          for (Setting<?> s : settings) {
@@ -729,6 +779,14 @@ public final class AiAgentPanel {
       }
 
       sb.append("Вкл модули: ").append(enabledMods.isEmpty() ? "нет" : String.join(", ", enabledMods)).append("\n");
+      sb.append("Бинды: ").append(boundMods.isEmpty() ? "нет" : String.join(", ", boundMods)).append("\n");
+      if (wantsTheme) {
+         List<String> themeNames = new ArrayList<>();
+         for (Theme t : Theme.values()) {
+            themeNames.add(t.getName());
+         }
+         sb.append("Доступные темы: ").append(String.join(", ", themeNames)).append("\n");
+      }
       if (!terms.isEmpty()) {
          sb.append("Все модули: ").append(String.join(", ", allModNames)).append("\n");
       }
@@ -794,14 +852,29 @@ public final class AiAgentPanel {
       return out.toString();
    }
 
-   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|SET|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
+   private static String normalizeFuzzy(String s) {
+      return s.replace(" ", "")
+         .replace("_", "")
+         .replace("-", "")
+         .replace("ck", "k")
+         .replace("c", "k")
+         .replace("ph", "f")
+         .replace("y", "i");
+   }
+
+   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|TOGGLE|BIND|SET|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
    private static final String SYSTEM_PROMPT =
       "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English). НЕ используй эмодзи (шрифт игры их не отображает).\n"
-      + "Ты видишь все параметры игры (сервер, FPS, средний FPS, пинг, координаты, РП, тему) и ВСЕ точные настройки модулей. Никогда не выдумывай названия настроек — бери только точные имена из списка.\n"
-      + "Для действий вставляй теги:\n"
-      + "- [ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля]\n"
-      + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (цвета пиши как #RRGGBB, например [SET:WorldTweaks:Цвет тумана=#FF69B4])\n"
-      + "- [RP_SET:ИмяРП] (включить только этот РП) | [RP_ENABLE:ИмяРП] | [RP_DISABLE:ИмяРП]\n"
+      + "Ты видишь всю информацию о Minecraft (игрок, сервер, пинг, TPS, FPS, HP, броня, еда, координаты, мир, предметы, бинды, тема, конфиги, РП, модули).\n"
+      + "СТРОГИЕ ПРАВИЛА:\n"
+      + "1. Используй ТОЛЬКО точные имена модулей из 'Все модули' и ТОЛЬКО точные имена настроек/режимов из 'Детали'. НИКОГДА не выдумывай несуществующие модули или настройки.\n"
+      + "2. Если нужного модуля нет в 'Детали', ты НЕ знаешь его настроек — можешь только [ENABLE:Имя], [DISABLE:Имя], [TOGGLE:Имя] или [BIND:Имя=Клавиша], но не выдумывай [SET:...].\n"
+      + "3. НИКОГДА не пиши что ты что-то включил/выключил/забиндил/изменил, если не вставил соответствующий тег действия в ответ. Если модуля или настройки нет — честно скажи об этом.\n"
+      + "Теги действий (пиши вне <think>):\n"
+      + "- [ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля] | [TOGGLE:ИмяМодуля]\n"
+      + "- [BIND:ИмяМодуля=Клавиша] (напр. [BIND:KillAura=r] или [BIND:HitColor=none] чтобы снять бинд)\n"
+      + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (цвета как #RRGGBB, напр. [SET:WorldTweaks:Цвет тумана=#FF69B4], без кавычек)\n"
+      + "- [RP_SET:ИмяРП] | [RP_ENABLE:ИмяРП] | [RP_DISABLE:ИмяРП]\n"
       + "- [THEME:ИмяТемы] | [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига] | [CHAT:команда_или_сообщение]";
 
    private static String buildPayload(String prompt, boolean disableThinking) {
@@ -847,6 +920,30 @@ public final class AiAgentPanel {
       lastStatusCheckMs = now;
       new Thread(() -> {
          try {
+            // Check OpenRouter models list (0 tokens)
+            Set<String> orIds = new HashSet<>();
+            boolean orOk = false;
+            try {
+               HttpRequest req = HttpRequest.newBuilder(URI.create("https://openrouter.ai/api/v1/models"))
+                  .timeout(Duration.ofSeconds(6))
+                  .header("Authorization", "Bearer " + OPENROUTER_API_KEY)
+                  .GET()
+                  .build();
+               HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+               if (resp.statusCode() == 200) {
+                  orOk = true;
+                  JsonObject obj = JsonParser.parseString(resp.body()).getAsJsonObject();
+                  if (obj.has("data") && obj.get("data").isJsonArray()) {
+                     for (JsonElement el : obj.getAsJsonArray("data")) {
+                        if (el.isJsonObject() && el.getAsJsonObject().has("id")) {
+                           orIds.add(el.getAsJsonObject().get("id").getAsString());
+                        }
+                     }
+                  }
+               }
+            } catch (Exception ignored) {
+            }
+
             // Check Groq models list (0 tokens)
             Set<String> groqIds = new HashSet<>();
             boolean groqOk = false;
@@ -872,7 +969,10 @@ public final class AiAgentPanel {
             }
 
             for (ModelOption opt : MODELS) {
-               if (opt.provider == Provider.GROQ) {
+               if (opt.provider == Provider.OPENROUTER) {
+                  opt.status = (orOk && (orIds.isEmpty() || orIds.contains(opt.id)))
+                     ? ModelStatus.AVAILABLE : ModelStatus.UNAVAILABLE;
+               } else if (opt.provider == Provider.GROQ) {
                   opt.status = (groqOk && (groqIds.isEmpty() || groqIds.contains(opt.id)))
                      ? ModelStatus.AVAILABLE : ModelStatus.UNAVAILABLE;
                } else {
@@ -942,17 +1042,23 @@ public final class AiAgentPanel {
                continue;
             }
 
-            if (opt.provider == Provider.GROQ) {
-               boolean retriedPlain = false;
+            if (opt.provider == Provider.GROQ || opt.provider == Provider.OPENROUTER) {
+               boolean isOr = opt.provider == Provider.OPENROUTER;
+               String endpoint = isOr ? "https://openrouter.ai/api/v1/chat/completions" : "https://api.groq.com/openai/v1/chat/completions";
+               String apiKey = isOr ? OPENROUTER_API_KEY : GROQ_API_KEY;
+               boolean retriedPlain = isOr;
                while (true) {
                   try {
                      String bodyStr = buildGroqPayload(opt.id, prompt, !retriedPlain);
-                     HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.groq.com/openai/v1/chat/completions"))
-                        .timeout(Duration.ofSeconds(18))
+                     HttpRequest.Builder reqB = HttpRequest.newBuilder(URI.create(endpoint))
+                        .timeout(Duration.ofSeconds(20))
                         .header("Content-Type", "application/json")
-                        .header("Authorization", "Bearer " + GROQ_API_KEY)
-                        .POST(HttpRequest.BodyPublishers.ofString(bodyStr, StandardCharsets.UTF_8))
-                        .build();
+                        .header("Authorization", "Bearer " + apiKey);
+                     if (isOr) {
+                        reqB.header("HTTP-Referer", "https://lunarix.client")
+                           .header("X-Title", "Lunarix Client");
+                     }
+                     HttpRequest req = reqB.POST(HttpRequest.BodyPublishers.ofString(bodyStr, StandardCharsets.UTF_8)).build();
                      HttpResponse<InputStream> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofInputStream());
                      lastCode = resp.statusCode();
                      if (lastCode != 200) {
@@ -1094,7 +1200,11 @@ public final class AiAgentPanel {
    private static void processStreamChunk(
       String currentRaw, Set<String> executedTags, Consumer<String> onTextUpdate, Consumer<String> onActionLog
    ) {
-      Matcher m = TAG_PATTERN.matcher(currentRaw);
+      String withoutThink = currentRaw.replaceAll("(?s)<think>.*?</think>", "");
+      int openThink = withoutThink.indexOf("<think>");
+      if (openThink >= 0) withoutThink = withoutThink.substring(0, openThink);
+
+      Matcher m = TAG_PATTERN.matcher(withoutThink);
       while (m.find()) {
          String fullTag = m.group(0);
          if (executedTags.add(fullTag)) {
@@ -1163,6 +1273,31 @@ public final class AiAgentPanel {
                }
                return "Не найден модуль: " + arg;
             }
+            case "TOGGLE": {
+               Module m = findModule(arg);
+               if (m != null) {
+                  m.toggle();
+                  return (m.isEnabled() ? "Вкл: " : "Выкл: ") + m.getName();
+               }
+               return "Не найден модуль: " + arg;
+            }
+            case "BIND": {
+               int eq = arg.indexOf('=');
+               if (eq <= 0) eq = arg.indexOf(':');
+               if (eq <= 0) return "Неверный формат BIND: " + arg;
+               String modName = stripQuotes(arg.substring(0, eq).trim());
+               String keyArg = stripQuotes(arg.substring(eq + 1).trim()).toLowerCase(Locale.ROOT);
+               Module m = findModule(modName);
+               if (m == null) return "Не найден модуль: " + modName;
+               if (keyArg.equals("none") || keyArg.equals("reset") || keyArg.equals("off") || keyArg.equals("-")) {
+                  m.setKey(-1);
+                  return "Бинд снят: " + m.getName();
+               }
+               int code = parseKeyCode(keyArg);
+               if (code <= 0) return "Неизвестная клавиша: " + keyArg;
+               m.setKey(code);
+               return "Бинд: " + m.getName() + " -> " + keyDisplayName(code);
+            }
             case "CFG_LOAD": {
                boolean ok = Client.get().configManager().load(arg);
                return ok ? "Загружен конфиг: " + arg : "Конфиг не найден: " + arg;
@@ -1202,11 +1337,15 @@ public final class AiAgentPanel {
             }
             case "SET": {
                int colon = arg.indexOf(':');
-               int eq = arg.indexOf('=');
-               if (colon <= 0 || eq <= colon) return null;
-               String modName = arg.substring(0, colon).trim();
-               String setName = arg.substring(colon + 1, eq).trim();
-               String valStr = arg.substring(eq + 1).trim();
+               int eq = arg.indexOf('=', colon + 1);
+               if (colon <= 0) return "Неверный формат SET: " + arg;
+               if (eq <= colon) {
+                  eq = arg.lastIndexOf(':');
+                  if (eq <= colon) return "Неверный формат SET: " + arg;
+               }
+               String modName = stripQuotes(arg.substring(0, colon).trim());
+               String setName = stripQuotes(arg.substring(colon + 1, eq).trim());
+               String valStr = stripQuotes(arg.substring(eq + 1).trim());
                Module m = findModule(modName);
                if (m == null) return "Не найден модуль: " + modName;
                Setting<?> s = findSetting(m, setName);
@@ -1240,7 +1379,7 @@ public final class AiAgentPanel {
                   return m.getName() + "." + s.getName() + " = " + valStr;
                } else if (s instanceof MultiBooleanSetting mb) {
                   String[] parts = valStr.split("[:=]", 2);
-                  String optName = parts[0].trim();
+                  String optName = stripQuotes(parts[0].trim());
                   BooleanSetting opt = mb.get(optName);
                   if (opt == null) {
                      for (BooleanSetting candidate : mb.getValues()) {
@@ -1256,7 +1395,9 @@ public final class AiAgentPanel {
                      opt.set(b);
                      return m.getName() + "." + s.getName() + "[" + opt.getName() + "] = " + b;
                   }
+                  return "Нет опции " + optName + " в " + m.getName() + "." + s.getName();
                }
+               return "Неподдерживаемая настройка: " + s.getName();
             }
          }
       } catch (Exception ex) {
@@ -1353,12 +1494,52 @@ public final class AiAgentPanel {
       return fallback;
    }
 
+   private static String stripQuotes(String s) {
+      if (s.length() >= 2 && ((s.startsWith("\"") && s.endsWith("\"")) || (s.startsWith("'") && s.endsWith("'")))) {
+         return s.substring(1, s.length() - 1).trim();
+      }
+      return s;
+   }
+
+   private static int parseKeyCode(String raw) {
+      String k = raw.trim().toLowerCase(Locale.ROOT).replace(" ", ".");
+      if (k.equals("rshift")) k = "right.shift";
+      else if (k.equals("lshift") || k.equals("shift")) k = "left.shift";
+      else if (k.equals("rctrl") || k.equals("rcontrol")) k = "right.control";
+      else if (k.equals("lctrl") || k.equals("ctrl") || k.equals("control")) k = "left.control";
+      else if (k.equals("ralt")) k = "right.alt";
+      else if (k.equals("lalt") || k.equals("alt")) k = "left.alt";
+      else if (k.equals("esc")) k = "escape";
+      else if (k.equals("del")) k = "delete";
+      try {
+         class_306 key = class_3675.method_15981("key.keyboard." + k);
+         return key.method_1444();
+      } catch (Exception ignored) {
+         return -1;
+      }
+   }
+
+   private static String keyDisplayName(int code) {
+      try {
+         return class_307.field_1668.method_1447(code).method_27445().getString();
+      } catch (Exception ignored) {
+         return String.valueOf(code);
+      }
+   }
+
    private static Module findModule(String name) {
-      String norm = name.trim().replace(" ", "");
+      String clean = stripQuotes(name.trim());
+      String norm = clean.replace(" ", "");
       for (Module m : Client.get().moduleManager().values()) {
-         if (m.getName().equalsIgnoreCase(name.trim())
-            || m.getBigName().equalsIgnoreCase(name.trim())
+         if (m.getName().equalsIgnoreCase(clean)
+            || m.getBigName().equalsIgnoreCase(clean)
             || m.getName().equalsIgnoreCase(norm)) {
+            return m;
+         }
+      }
+      String fuzzy = normalizeFuzzy(clean.toLowerCase(Locale.ROOT));
+      for (Module m : Client.get().moduleManager().values()) {
+         if (normalizeFuzzy(m.getName().toLowerCase(Locale.ROOT)).equals(fuzzy)) {
             return m;
          }
       }
@@ -1366,12 +1547,19 @@ public final class AiAgentPanel {
    }
 
    private static Setting<?> findSetting(Module m, String name) {
-      String trimmed = name.trim();
+      String trimmed = stripQuotes(name.trim());
       String norm = trimmed.replace(" ", "");
       for (Setting<?> s : m.getSettings()) {
          if (s.getName().equalsIgnoreCase(trimmed)
             || (s.getDisplayName() != null && s.getDisplayName().equalsIgnoreCase(trimmed))
+            || ru.mentions.utils.RussianUi.text(s.getName()).equalsIgnoreCase(trimmed)
             || s.getName().replace(" ", "").equalsIgnoreCase(norm)) {
+            return s;
+         }
+      }
+      String fuzzy = normalizeFuzzy(trimmed.toLowerCase(Locale.ROOT));
+      for (Setting<?> s : m.getSettings()) {
+         if (normalizeFuzzy(s.getName().toLowerCase(Locale.ROOT)).equals(fuzzy)) {
             return s;
          }
       }

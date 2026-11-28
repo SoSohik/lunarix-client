@@ -70,7 +70,7 @@ public class EntityMixin implements IMinecraft {
                cir.setReturnValue(true);
             } else {
                ru.mentions.module.impl.render.HitColor hitColor = ru.mentions.module.impl.render.HitColor.get();
-               if (hitColor != null && hitColor.isHitTarget((class_1297)(Object)this)) {
+               if (hitColor != null && hitColor.useNeonOutline() && hitColor.isHitTarget((class_1297)(Object)this)) {
                   cir.setReturnValue(true);
                }
             }
