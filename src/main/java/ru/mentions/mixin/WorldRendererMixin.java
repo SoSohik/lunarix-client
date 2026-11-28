@@ -49,6 +49,11 @@ public class WorldRendererMixin {
          GlowEsp glow = GlowEsp.getInstance();
          if (glow != null && glow.isEnabled() && glow.hasTargets()) {
             ci.cancel();
+         } else {
+            ru.mentions.module.impl.render.HitColor hitColor = ru.mentions.module.impl.render.HitColor.get();
+            if (hitColor != null && hitColor.hasActiveTargets()) {
+               ci.cancel();
+            }
          }
       }
    }
@@ -82,6 +87,11 @@ public class WorldRendererMixin {
             GlowEsp glow = GlowEsp.getInstance();
             if (glow != null && glow.isEnabled()) {
                glow.onRender3D(this.field_53080);
+            } else {
+               ru.mentions.module.impl.render.HitColor hitColor = ru.mentions.module.impl.render.HitColor.get();
+               if (hitColor != null && hitColor.hasActiveTargets()) {
+                  hitColor.onRender3D(this.field_53080);
+               }
             }
          }
 

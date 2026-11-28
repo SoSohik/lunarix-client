@@ -31,7 +31,7 @@ public class EntityMixin implements IMinecraft {
       )}
    )
    public boolean fixFalldistanceValue(boolean original) {
-      return this == mc.field_1724 ? true : original;
+      return (Object)this == mc.field_1724 ? true : original;
    }
 
    @Inject(
@@ -40,7 +40,7 @@ public class EntityMixin implements IMinecraft {
       cancellable = true
    )
    private void client$getTargetingMargin(CallbackInfoReturnable<Float> cir) {
-      class_1297 self = (class_1297)this;
+      class_1297 self = (class_1297)(Object)this;
       if (self instanceof class_1657) {
          if (HitBoxes.get().isEnabled()) {
             if (self instanceof class_1657 player && Client.get().friendManager().isFriend(player.method_5477().getString())) {
@@ -62,12 +62,17 @@ public class EntityMixin implements IMinecraft {
    private void espMarkGlowing(CallbackInfoReturnable<Boolean> cir) {
       if (!(Boolean)cir.getReturnValue()) {
          ShaderEsp esp = ShaderEsp.getInstance();
-         if (esp != null && esp.isEnabled() && ShaderEsp.isEspTarget((class_1297)this)) {
+         if (esp != null && esp.isEnabled() && ShaderEsp.isEspTarget((class_1297)(Object)this)) {
             cir.setReturnValue(true);
          } else {
             GlowEsp glow = GlowEsp.getInstance();
-            if (glow != null && glow.isEnabled() && glow.isGlowTarget((class_1297)this)) {
+            if (glow != null && glow.isEnabled() && glow.isGlowTarget((class_1297)(Object)this)) {
                cir.setReturnValue(true);
+            } else {
+               ru.mentions.module.impl.render.HitColor hitColor = ru.mentions.module.impl.render.HitColor.get();
+               if (hitColor != null && hitColor.isHitTarget((class_1297)(Object)this)) {
+                  cir.setReturnValue(true);
+               }
             }
          }
       }
@@ -85,7 +90,7 @@ public class EntityMixin implements IMinecraft {
       boolean shaderActive = esp != null && esp.isEnabled();
       boolean glowActive = glow != null && glow.isEnabled();
       if (shaderActive || glowActive) {
-         class_1297 self = (class_1297)this;
+         class_1297 self = (class_1297)(Object)this;
          if (self instanceof class_1657 p) {
             if (Client.get().friendManager().isFriend(p.method_5477().getString())) {
                cir.setReturnValue(5635925);
@@ -100,7 +105,7 @@ public class EntityMixin implements IMinecraft {
       cancellable = true
    )
    private void onPushAwayFrom(class_1297 entity, CallbackInfo ci) {
-      class_1297 self = (class_1297)this;
+      class_1297 self = (class_1297)(Object)this;
       if (self instanceof class_746) {
          NoPush noPush = NoPush.get();
          if (noPush != null && noPush.isEnabled()) {

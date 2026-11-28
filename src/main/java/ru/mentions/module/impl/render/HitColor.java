@@ -1,7 +1,6 @@
 package ru.mentions.module.impl.render;
 
 import java.awt.Color;
-import java.lang.reflect.Field;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -9,18 +8,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_1297;
 import net.minecraft.class_1309;
-import net.minecraft.class_1921;
-import net.minecraft.class_238;
-import net.minecraft.class_243;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4597;
-import net.minecraft.class_9799;
-import net.minecraft.class_4597.class_4598;
-import org.joml.Matrix4f;
+import net.minecraft.class_276;
 import ru.mentions.manager.event_impl.AttackEvent;
-import ru.mentions.manager.event_impl.EventRender3D;
 import ru.mentions.manager.event_impl.EventUpdate;
+import ru.mentions.manager.event_impl.WorldLoadEvent;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
@@ -30,45 +21,28 @@ import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.utils.colors.ColorUtil;
 import ru.mentions.utils.other.Instance;
+import ru.mentions.utils.render.ShaderEspOutlinePipeline;
+import ru.mentions.utils.render.ShaderEspRenderer;
 
 @ModuleInfo(
    name = "HitColor",
-   desc = "Кастомный цвет удара: заливка, неоновая обводка с кривизной или оба режима",
+   desc = "Подсветка и заливка скина игрока при ударе (силуэт модели)",
    category = Category.RENDER
 )
 @Environment(EnvType.CLIENT)
 public class HitColor extends Module {
    public final ModeSetting mode = new ModeSetting(this, "Режим", "Оба", "Заливка", "Неон обводка", "Оба");
-   public final ColorSetting fillColor = new ColorSetting(this, "Цвет заливки", new Color(255, 60, 110, 120).getRGB())
-      .setVisible(() -> !this.mode.is("Неон обводка"));
+   public final ModeSetting colorSource = new ModeSetting(this, "Цвет", "Тема", "Тема", "Кастом");
+   public final ColorSetting fillColor = new ColorSetting(this, "Цвет заливки", new Color(255, 60, 110, 140).getRGB())
+      .setVisible(() -> !this.mode.is("Неон обводка") && this.colorSource.is("Кастом"));
    public final ColorSetting outlineColor = new ColorSetting(this, "Цвет неона", new Color(0, 255, 220, 255).getRGB())
+      .setVisible(() -> !this.mode.is("Заливка") && this.colorSource.is("Кастом"));
+   public final SliderSetting outlineWidth = new SliderSetting(this, "Толщина обводки", 2.0F, 1.0F, 4.0F, 1.0F)
       .setVisible(() -> !this.mode.is("Заливка"));
-   public final SliderSetting neonJitter = new SliderSetting(this, "Кривизна неона", 0.35F, 0.0F, 1.0F, 0.05F)
-      .setVisible(() -> !this.mode.is("Заливка"));
-   public final SliderSetting outlineWidth = new SliderSetting(this, "Толщина неона", 2.0F, 1.0F, 4.0F, 0.25F)
-      .setVisible(() -> !this.mode.is("Заливка"));
+   public final SliderSetting fillAlpha = new SliderSetting(this, "Плотность заливки", 0.45F, 0.05F, 1.0F, 0.05F)
+      .setVisible(() -> !this.mode.is("Неон обводка"));
    public final SliderSetting duration = new SliderSetting(this, "Длительность (мс)", 350.0F, 100.0F, 1000.0F, 50.0F);
 
-   private static final class_1921 FILL_LAYER;
-   private static final class_1921 LINE_LAYER;
-
-   static {
-      class_1921 fill = null;
-      class_1921 line = null;
-      try {
-         Field f1 = EntityEsp.class.getDeclaredField("BOX_FILL_LAYER");
-         f1.setAccessible(true);
-         fill = (class_1921)f1.get(null);
-         Field f2 = EntityEsp.class.getDeclaredField("BOX_LINE_LAYER");
-         f2.setAccessible(true);
-         line = (class_1921)f2.get(null);
-      } catch (Exception ignored) {
-      }
-      FILL_LAYER = fill;
-      LINE_LAYER = line;
-   }
-
-   private final class_9799 allocator = new class_9799(65536);
    private final Map<Integer, Long> hitTimes = new ConcurrentHashMap<>();
 
    public static HitColor get() {
@@ -83,15 +57,35 @@ public class HitColor extends Module {
       return this.isEnabled() && !this.mode.is("Заливка");
    }
 
+   public boolean isHitTarget(class_1297 entity) {
+      if (!this.isEnabled() || entity == null || entity == mc.field_1724) {
+         return false;
+      }
+      Long t = this.hitTimes.get(entity.method_5628());
+      if (t == null) {
+         return false;
+      }
+      long dur = Math.max(100L, this.duration.getValue().longValue());
+      return System.currentTimeMillis() - t <= dur;
+   }
+
+   public boolean hasActiveTargets() {
+      return this.isEnabled() && !this.hitTimes.isEmpty();
+   }
+
    @Override
    public void onDisable() {
       this.hitTimes.clear();
-      this.allocator.method_60809();
+   }
+
+   @EventHandler
+   public void onWorldLoad(WorldLoadEvent e) {
+      this.hitTimes.clear();
    }
 
    @EventHandler
    public void onAttack(AttackEvent e) {
-      if (e.getTarget() != null) {
+      if (e.getTarget() != null && e.getTarget() != mc.field_1724) {
          this.hitTimes.put(e.getTarget().method_5628(), System.currentTimeMillis());
       }
    }
@@ -118,134 +112,59 @@ public class HitColor extends Module {
       }
    }
 
-   @EventHandler
-   public void onRender3D(EventRender3D e) {
-      if (mc.field_1687 == null || mc.field_1724 == null || this.hitTimes.isEmpty()) {
+   public void onRender3D(class_276 outlineFbo) {
+      if (!this.isEnabled() || mc.field_1687 == null || mc.field_1724 == null || this.hitTimes.isEmpty()) {
+         return;
+      }
+      if (outlineFbo == null || outlineFbo.method_71639() == null) {
+         return;
+      }
+      class_276 mainFbo = mc.method_1522();
+      if (mainFbo == null) {
          return;
       }
 
       long now = System.currentTimeMillis();
       long dur = Math.max(100L, this.duration.getValue().longValue());
-      float partialTicks = e.getTickDelta();
-      class_243 cam = mc.field_1773.method_19418().method_71156();
-      class_4587 matrices = e.getMatrixStack();
-      Matrix4f matrix = matrices.method_23760().method_23761();
-
-      this.allocator.method_60809();
-      class_4598 immediate = class_4597.method_22991(this.allocator);
-
-      boolean doFill = this.useFill() && FILL_LAYER != null;
-      boolean doOutline = this.useNeonOutline() && LINE_LAYER != null;
-      int fillBase = this.fillColor.getValue();
-      int lineBase = this.outlineColor.getValue();
-      int baseFillAlpha = (fillBase >>> 24) & 255;
-      if (baseFillAlpha == 0) baseFillAlpha = 120;
-      float jitterAmt = this.neonJitter.getValue().floatValue();
-      int passes = Math.max(1, Math.round(this.outlineWidth.getValue().floatValue()));
-
-      boolean drewAny = false;
-      for (Map.Entry<Integer, Long> entry : this.hitTimes.entrySet()) {
-         long elapsed = now - entry.getValue();
-         if (elapsed > dur) {
-            continue;
-         }
-         class_1297 target = mc.field_1687.method_8469(entry.getKey());
-         if (target == null || !target.method_5805()) {
-            continue;
-         }
-
-         float fade = Math.max(0.0F, 1.0F - (float)elapsed / (float)dur);
-         double x = target.field_6038 + (target.method_23317() - target.field_6038) * (double)partialTicks;
-         double y = target.field_5971 + (target.method_23318() - target.field_5971) * (double)partialTicks;
-         double z = target.field_5989 + (target.method_23321() - target.field_5989) * (double)partialTicks;
-         class_238 bb = target.method_5829();
-         double minX = bb.field_1323 - target.method_23317() + x - cam.field_1352 - 0.02;
-         double minY = bb.field_1322 - target.method_23318() + y - cam.field_1351;
-         double minZ = bb.field_1321 - target.method_23321() + z - cam.field_1350 - 0.02;
-         double maxX = bb.field_1320 - target.method_23317() + x - cam.field_1352 + 0.02;
-         double maxY = bb.field_1325 - target.method_23318() + y - cam.field_1351 + 0.02;
-         double maxZ = bb.field_1324 - target.method_23321() + z - cam.field_1350 + 0.02;
-
-         if (doFill) {
-            int a = Math.max(8, Math.round((float)baseFillAlpha * fade));
-            int[] cols = new int[]{fillBase, fillBase, fillBase, fillBase};
-            EntityEsp.drawBoxFill(immediate.method_73477(FILL_LAYER), matrix, minX, minY, minZ, maxX, maxY, maxZ, cols, a);
-            drewAny = true;
-         }
-
-         if (doOutline) {
-            int lineCol = ColorUtil.replAlpha(lineBase, Math.max(15, Math.round(255.0F * fade)));
-            class_4588 lineBuf = immediate.method_73477(LINE_LAYER);
-            for (int p = 0; p < passes; p++) {
-               double expand = (double)p * 0.008;
-               drawNeonBox(
-                  lineBuf, matrix,
-                  minX - expand, minY - expand, minZ - expand,
-                  maxX + expand, maxY + expand, maxZ + expand,
-                  lineCol, jitterAmt, (double)now * 0.012 + (double)p * 1.3
-               );
+      float maxFade = 0.0F;
+      for (Long t : this.hitTimes.values()) {
+         long elapsed = now - t;
+         if (elapsed <= dur) {
+            float fade = Math.max(0.0F, 1.0F - (float)elapsed / (float)dur);
+            if (fade > maxFade) {
+               maxFade = fade;
             }
-            drewAny = true;
          }
       }
-
-      if (drewAny) {
-         immediate.method_22993();
+      if (maxFade <= 0.01F) {
+         return;
       }
-   }
 
-   private static void drawNeonBox(
-      class_4588 buf, Matrix4f mat,
-      double x0, double y0, double z0,
-      double x1, double y1, double z1,
-      int color, float jitter, double phase
-   ) {
-      drawNeonEdge(buf, mat, x0, y0, z0, x1, y0, z0, color, jitter, phase, 0);
-      drawNeonEdge(buf, mat, x1, y0, z0, x1, y0, z1, color, jitter, phase, 1);
-      drawNeonEdge(buf, mat, x1, y0, z1, x0, y0, z1, color, jitter, phase, 2);
-      drawNeonEdge(buf, mat, x0, y0, z1, x0, y0, z0, color, jitter, phase, 3);
-
-      drawNeonEdge(buf, mat, x0, y1, z0, x1, y1, z0, color, jitter, phase, 4);
-      drawNeonEdge(buf, mat, x1, y1, z0, x1, y1, z1, color, jitter, phase, 5);
-      drawNeonEdge(buf, mat, x1, y1, z1, x0, y1, z1, color, jitter, phase, 6);
-      drawNeonEdge(buf, mat, x0, y1, z1, x0, y1, z0, color, jitter, phase, 7);
-
-      drawNeonEdge(buf, mat, x0, y0, z0, x0, y1, z0, color, jitter, phase, 8);
-      drawNeonEdge(buf, mat, x1, y0, z0, x1, y1, z0, color, jitter, phase, 9);
-      drawNeonEdge(buf, mat, x1, y0, z1, x1, y1, z1, color, jitter, phase, 10);
-      drawNeonEdge(buf, mat, x0, y0, z1, x0, y1, z1, color, jitter, phase, 11);
-   }
-
-   private static void drawNeonEdge(
-      class_4588 buf, Matrix4f mat,
-      double ax, double ay, double az,
-      double bx, double by, double bz,
-      int color, float jitter, double phase, int edgeId
-   ) {
-      int segs = jitter > 0.01F ? 4 : 1;
-      double px = ax;
-      double py = ay;
-      double pz = az;
-      for (int i = 1; i <= segs; i++) {
-         double t = (double)i / (double)segs;
-         double nx = ax + (bx - ax) * t;
-         double ny = ay + (by - ay) * t;
-         double nz = az + (bz - az) * t;
-         if (i < segs && jitter > 0.01F) {
-            double amp = (double)jitter * 0.035;
-            nx += Math.sin(phase + (double)(edgeId * 5 + i * 2)) * amp;
-            ny += Math.cos(phase * 1.1 + (double)(edgeId * 3 + i)) * amp * 0.5;
-            nz += Math.cos(phase + (double)(edgeId * 7 + i * 2)) * amp;
-         }
-         float dx = (float)(nx - px);
-         float dy = (float)(ny - py);
-         float dz = (float)(nz - pz);
-         float len = Math.max(1.0E-4F, (float)Math.sqrt((double)(dx * dx + dy * dy + dz * dz)));
-         buf.method_22918(mat, (float)px, (float)py, (float)pz).method_39415(color).method_22914(dx / len, dy / len, dz / len);
-         buf.method_22918(mat, (float)nx, (float)ny, (float)nz).method_39415(color).method_22914(dx / len, dy / len, dz / len);
-         px = nx;
-         py = ny;
-         pz = nz;
+      boolean doFill = this.useFill();
+      boolean doOutline = this.useNeonOutline();
+      int baseCol;
+      if (this.colorSource.is("Тема")) {
+         baseCol = ColorUtil.client();
+      } else {
+         baseCol = doOutline ? this.outlineColor.getValue() : this.fillColor.getValue();
       }
+
+      ShaderEspOutlinePipeline.Params p = ShaderEspRenderer.getInstance().params;
+      p.glowEnabled = doOutline;
+      p.glowRadius = 0.55F;
+      p.glowStrength = 2.1F;
+      p.glowFalloff = 1.15F;
+      p.outlineEnabled = doOutline;
+      p.outlineStrength = 1.9F;
+      p.outlineWidth = Math.max(1, Math.round(this.outlineWidth.getValue().floatValue()));
+      p.outlineMode = 0;
+      p.fillEnabled = doFill;
+      p.fillOpacity = doFill ? this.fillAlpha.getValue().floatValue() * maxFade : 0.0F;
+      p.opacity = maxFade;
+      p.pulseEnabled = false;
+      p.color = baseCol;
+      p.friendEnabled = false;
+
+      ShaderEspRenderer.getInstance().renderFromFbo(outlineFbo, mainFbo.field_1482, mainFbo.field_1481);
    }
 }
