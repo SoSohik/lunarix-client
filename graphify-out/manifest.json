@@ -70,10 +70,10 @@
     "ast_empty": true
   },
   "generate_manifest.ps1": {
-    "mtime": 1795274943.07722,
-    "seen": 1795338589.075283,
-    "ast_hash": "23ee375d54ddaffcd9549725252ea0a9",
-    "semantic_hash": "23ee375d54ddaffcd9549725252ea0a9"
+    "mtime": 1795891766.8102078,
+    "seen": 1795893563.6368537,
+    "ast_hash": "ff0616e0c06d57f7a5e1e398ff9addaa",
+    "semantic_hash": ""
   },
   "lunarix/profile/profile.json": {
     "mtime": 1794944312.7650108,
@@ -83,9 +83,9 @@
     "ast_empty": true
   },
   "manifest.json": {
-    "mtime": 1795874856.280753,
-    "seen": 1795874899.3092961,
-    "ast_hash": "f31466f515ec586ae15868be05dc6635",
+    "mtime": 1795891763.8595111,
+    "seen": 1795893563.6368635,
+    "ast_hash": "82ba3bd937911415aea4d6bc6ccb4fae",
     "semantic_hash": ""
   },
   "mappings/build_args.py": {
@@ -4377,9 +4377,9 @@
     "semantic_hash": "e3f41cc802bad8405532f8e2c22d9225"
   },
   "src/main/java/ru/mentions/mixin/EntityMixin.java": {
-    "mtime": 1795859638.160593,
-    "seen": 1795860578.774409,
-    "ast_hash": "2a1ec137fc6f8af56d5ec76bab8ebfee",
+    "mtime": 1795878513.9210103,
+    "seen": 1795893563.6394742,
+    "ast_hash": "7f99f48c919228f771b6945a3536ea32",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/EntityRendererMixin.java": {
@@ -4503,9 +4503,9 @@
     "semantic_hash": "51c75f233791b312da1925170a9743ae"
   },
   "src/main/java/ru/mentions/mixin/LivingEntityRendererScaleMixin.java": {
-    "mtime": 1795799665.5801961,
-    "seen": 1795813248.3581553,
-    "ast_hash": "0dd371875b5d961d6dce116f25ace707",
+    "mtime": 1795894067.4461079,
+    "seen": 1795894259.856045,
+    "ast_hash": "df8fe72aa2b27c9c2696100bdb261a9c",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/MenuScreenBackgroundMixin.java": {
@@ -4641,9 +4641,9 @@
     "semantic_hash": "2cb12ee92d19f0c18bbf2bdf8d2eced5"
   },
   "src/main/java/ru/mentions/mixin/WorldRendererMixin.java": {
-    "mtime": 1795859638.1616015,
-    "seen": 1795860578.774535,
-    "ast_hash": "41dfd0fbbe02c595375f75b0b5448aaf",
+    "mtime": 1795878516.179012,
+    "seen": 1795893563.6396375,
+    "ast_hash": "0202d188c5ac657f8b8c6827525d7989",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/api/Category.java": {
@@ -4803,9 +4803,9 @@
     "semantic_hash": "4d33c3bad5b4f7cb27925a4b38b1545d"
   },
   "src/main/java/ru/mentions/module/impl/combat/AttackAura.java": {
-    "mtime": 1795721200.3881779,
-    "seen": 1795721308.4185357,
-    "ast_hash": "66a97d58c337894ebf27120393d201fc",
+    "mtime": 1795893791.3284504,
+    "seen": 1795893885.89426,
+    "ast_hash": "6fd60d2a1793435e628ad5422a1ad822",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/AutoArmor.java": {
@@ -4851,10 +4851,10 @@
     "semantic_hash": "1cd33caeab544995a8560b5b9e476052"
   },
   "src/main/java/ru/mentions/module/impl/combat/MaceHelper.java": {
-    "mtime": 1795204169.1872115,
-    "seen": 1795338589.159374,
-    "ast_hash": "3661d30615f5e74e32e675594aaf9b7b",
-    "semantic_hash": "3661d30615f5e74e32e675594aaf9b7b"
+    "mtime": 1795893791.5792568,
+    "seen": 1795893885.8943052,
+    "ast_hash": "fe8c35540cc46182bb2f64c7c9ba39ab",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/NoFriendDamage.java": {
     "mtime": 1794944316.4033582,
@@ -5481,8 +5481,8 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/EntityEsp.java": {
-    "mtime": 1795720201.8478067,
-    "seen": 1795720452.9111035,
+    "mtime": 1795889757.1033475,
+    "seen": 1795893563.6400917,
     "ast_hash": "3509db2ddd973a3d4ecf72512332598f",
     "semantic_hash": ""
   },
@@ -5577,9 +5577,9 @@
     "semantic_hash": "8bd3b620e9ff85a0387f3860b1344f10"
   },
   "src/main/java/ru/mentions/module/impl/render/KillEffect.java": {
-    "mtime": 1795799665.6227548,
-    "seen": 1795813248.3590183,
-    "ast_hash": "85112a2a4faca22e3fb9140de1811ca0",
+    "mtime": 1795893375.7555215,
+    "seen": 1795893563.6401346,
+    "ast_hash": "a9f57affac92c9acb700d87ca16f0c36",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/LightningTargetESP.java": {
@@ -6843,10 +6843,10 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/ShaderEspOutlinePipeline.java": {
-    "mtime": 1794944316.6686785,
-    "seen": 1795338589.2537508,
-    "ast_hash": "532eb0fcfac3881a41d8b4aee5396019",
-    "semantic_hash": "532eb0fcfac3881a41d8b4aee5396019"
+    "mtime": 1795894185.3530107,
+    "seen": 1795894259.857121,
+    "ast_hash": "5f09cadd939892b01d0dc05968ac2233",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/ShaderEspRenderer.java": {
     "mtime": 1794944316.6692057,
@@ -20432,9 +20432,9 @@
     "semantic_hash": ""
   },
   "compile_changed.py": {
-    "mtime": 1795551537.2993674,
-    "seen": 1795551560.4406998,
-    "ast_hash": "33b8e87907aa08321b5d7c8650dc2d38",
+    "mtime": 1795893749.5564392,
+    "seen": 1795893885.891723,
+    "ast_hash": "a9ef525176f7c4cbbfacada84c31c119",
     "semantic_hash": ""
   },
   "decrypt_shader.py": {
@@ -20738,9 +20738,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/HitColor.java": {
-    "mtime": 1795859638.1636024,
-    "seen": 1795860578.775098,
-    "ast_hash": "34bdd9a5cc3c183404a615fdbe9cbf5e",
+    "mtime": 1795894008.4970455,
+    "seen": 1795894259.856608,
+    "ast_hash": "a968352d853d9d0e87bc7e39ba2d0597",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Minimap.java": {
@@ -20768,9 +20768,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/AiAgentPanel.java": {
-    "mtime": 1795874832.2348142,
-    "seen": 1795874899.3119905,
-    "ast_hash": "bfda847330b1c5cb1582b5e459fac127",
+    "mtime": 1795890774.7217567,
+    "seen": 1795893563.640334,
+    "ast_hash": "2a8966e9548dec0fdb08492f28f6035a",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/AiAgentScreen.java": {
@@ -20795,6 +20795,42 @@
     "mtime": 1795859435.9603288,
     "seen": 1795859633.8410847,
     "ast_hash": "dc115625393d9284698953689b4c0453",
+    "semantic_hash": ""
+  },
+  "temp_er.txt": {
+    "mtime": 1795883983.4111307,
+    "seen": 1795893563.6419225,
+    "ast_hash": "458910d921c7cd793b8926042aa52546",
+    "semantic_hash": ""
+  },
+  "temp_hxs.txt": {
+    "mtime": 1795883867.4981792,
+    "seen": 1795893563.6419253,
+    "ast_hash": "ba0f31c1ef3e34b522564fe4a54dc198",
+    "semantic_hash": ""
+  },
+  "temp_mc.txt": {
+    "mtime": 1795883989.6792724,
+    "seen": 1795893563.6419277,
+    "ast_hash": "954906b2a2ed1d0dfff91638bda267f4",
+    "semantic_hash": ""
+  },
+  "temp_wr.txt": {
+    "mtime": 1795883885.797789,
+    "seen": 1795893563.6419296,
+    "ast_hash": "d42a31b3cc7d518f325c1436f37560bb",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/utils/aura/AutoMace.java": {
+    "mtime": 1795893806.6180859,
+    "seen": 1795893885.895109,
+    "ast_hash": "ccda5fa0e521483864b39ab018ab2c9c",
+    "semantic_hash": ""
+  },
+  "ler.txt": {
+    "mtime": 1795893966.0502856,
+    "seen": 1795894259.8582902,
+    "ast_hash": "201635c60c902ed5ae34ff1bcf4ba8e1",
     "semantic_hash": ""
   }
 }

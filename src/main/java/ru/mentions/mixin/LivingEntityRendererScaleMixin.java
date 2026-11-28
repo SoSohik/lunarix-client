@@ -139,6 +139,28 @@ public abstract class LivingEntityRendererScaleMixin {
    }
 
    @Inject(
+      method = {"method_23622"},
+      at = {@At("RETURN")},
+      cancellable = true,
+      require = 0
+   )
+   private static void hitColor$stripHurtOverlay(class_10042 state, float brightness, CallbackInfoReturnable<Integer> cir) {
+      if (DualWindowService.isCleanPass()) {
+         return;
+      }
+      HitColor hitColor = HitColor.get();
+      if (hitColor == null || !hitColor.useFill()) {
+         return;
+      }
+      Float fade = hitColor$fades.get(state);
+      if (fade == null || fade <= 0.01F) {
+         return;
+      }
+      int packed = cir.getReturnValue();
+      cir.setReturnValue((packed & 0xFFFF) | (10 << 16));
+   }
+
+   @Inject(
       method = {"method_4054"},
       at = {@At(
          value = "INVOKE",

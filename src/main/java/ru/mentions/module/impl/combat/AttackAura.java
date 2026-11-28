@@ -172,20 +172,10 @@ public class AttackAura extends Module {
       this, "Не бить если", new BooleanSetting("Используешь еду", false), new BooleanSetting("Открыт контейнер", false)
    );
    public BooleanSetting autoMace = new BooleanSetting(this, "Auto Mace", false);
-   public SliderSetting maceDistanceToGround = new SliderSetting(this, "Высота для булавы", 2.5F, 0.5F, 10.0F, 0.1F).setVisible(() -> this.autoMace.getValue());
-   public SliderSetting maceStrikeHeight = new SliderSetting(this, "Удар булавой (высота)", 1.5F, 0.6F, 3.0F, 0.1F)
-      .setVisible(() -> this.autoMace.getValue());
-   public SliderSetting maceSwapBackDelay = new SliderSetting(this, "Задержка возврата булавы", 0.5F, 0.1F, 2.0F, 0.05F)
-      .setVisible(() -> this.autoMace.getValue());
-   private int macePreviousSlot = -1;
-   private boolean maceEquipped = false;
-   private boolean maceLanded = false;
-   private boolean maceHitDone = false;
-   private long maceLandTime = 0L;
-   private double maceLastGroundY = 0.0;
-   private double macePeakY = 0.0;
-   private double maceLastVy = 0.0;
-   private boolean maceWindBoosted = false;
+   public SliderSetting maceTriggerRange = new SliderSetting(this, "Дистанция булавы", 4.0F, 2.0F, 6.0F, 0.1F).setVisible(() -> this.autoMace.getValue());
+   public SliderSetting maceJumpDelay = new SliderSetting(this, "Задержка прыжка", 1.0F, 0.0F, 3.0F, 1.0F).setVisible(() -> this.autoMace.getValue());
+   public BooleanSetting maceUseWind = new BooleanSetting(this, "Wind Charge", true).setVisible(() -> this.autoMace.getValue());
+   private final ru.mentions.utils.aura.AutoMace autoMaceEngine = new ru.mentions.utils.aura.AutoMace();
    public static class_1309 target = null;
    public static int stoptick = 0;
    public static long lastLookUpTime = 0L;
@@ -234,21 +224,6 @@ public class AttackAura extends Module {
       }
    }
 
-   private int findMaceSlot() {
-      if (mc.field_1724 == null) {
-         return -1;
-      } else {
-         for (int i = 0; i < 9; i++) {
-            class_1799 stack = mc.field_1724.method_31548().method_5438(i);
-            if (!stack.method_7960() && stack.method_31574(class_1802.field_49814)) {
-               return i;
-            }
-         }
-
-         return -1;
-      }
-   }
-
    public static double getDistanceToGround(class_1309 entity) {
       if (entity != null && mc.field_1687 != null) {
          double x = entity.method_23317();
@@ -269,121 +244,14 @@ public class AttackAura extends Module {
       }
    }
 
-   private boolean isMaceInHand() {
-      return mc.field_1724 != null && !mc.field_1724.method_6047().method_7960() && mc.field_1724.method_6047().method_31574(class_1802.field_49814);
-   }
-
-   private void releaseMace() {
-      if (this.maceEquipped && this.macePreviousSlot != -1 && mc.field_1724 != null) {
-         mc.field_1724.method_31548().method_61496(this.macePreviousSlot);
-         ClientInteractionAccess.syncSelectedSlot(mc.field_1761);
-      }
-
-      this.maceEquipped = false;
-      this.maceLanded = false;
-      this.macePreviousSlot = -1;
-   }
-
-   private void tryMaceStrike() {
-      if (target == null || mc.field_1761 == null || mc.field_1724 == null) {
-         return;
-      }
-
-      if (AuraUtil.getStrictDistance(target) >= (double)this.attackRange.getValue().floatValue()) {
-         return;
-      }
-
-      UAttack.useEntity(target, null, null, class_1268.field_5808, false);
-      this.justAttacked = true;
-      this.attackFlickAt = System.currentTimeMillis() + 250L;
-      this.maceHitDone = true;
-      this.maceLanded = true;
-      this.maceLandTime = System.currentTimeMillis();
-   }
-
    private void handleAutoMace() {
       if (!this.autoMace.getValue() || mc.field_1724 == null) {
-         this.releaseMace();
-         this.maceWindBoosted = false;
-         this.maceHitDone = false;
+         this.autoMaceEngine.onDisable();
          return;
       }
 
-      boolean onGround = mc.field_1724.method_24828();
-      double currentY = mc.field_1724.method_23318();
-      double vy = mc.field_1724.method_18798().field_1351;
-      if (vy >= 0.55 || vy - this.maceLastVy >= 0.5 && vy > 0.2) {
-         this.maceWindBoosted = true;
-      }
-
-      if (onGround) {
-         this.maceLastGroundY = currentY;
-         this.macePeakY = currentY;
-         this.maceWindBoosted = false;
-         this.maceHitDone = false;
-         if (this.maceEquipped) {
-            if (!this.maceLanded) {
-               this.maceLanded = true;
-               this.maceLandTime = System.currentTimeMillis();
-            }
-
-            long delayMs = (long)(this.maceSwapBackDelay.getValue() * 1000.0F);
-            if (System.currentTimeMillis() - this.maceLandTime >= delayMs) {
-               this.releaseMace();
-            }
-         }
-
-         this.maceLastVy = vy;
-         return;
-      }
-
-      if (currentY > this.macePeakY) {
-         this.macePeakY = currentY;
-      }
-
-      // ще летимо вгору — тримаємо слот і чекаємо пік
-      if (vy >= -0.1) {
-         this.maceLastVy = vy;
-         return;
-      }
-
-      double distanceToGround = getDistanceToGround(mc.field_1724);
-      double fallFromPeak = this.macePeakY - currentY;
-      double effectiveFall = Math.max(fallFromPeak, mc.field_1724.field_6017);
-      double jumpHeight = this.macePeakY - this.maceLastGroundY;
-      boolean smashFall = this.maceWindBoosted || effectiveFall >= 1.5 && jumpHeight >= 1.6;
-      if (!smashFall) {
-         this.maceLastVy = vy;
-         return;
-      }
-
-      float strikeHeight = this.maceStrikeHeight.getValue();
-      double fallSpeed = Math.max(-vy, 0.0);
-      double equipHeight = Math.max((double)this.maceDistanceToGround.getValue().floatValue(), (double)strikeHeight + fallSpeed + 0.25);
-      double nextTickDistance = distanceToGround - fallSpeed;
-
-      // б'ємо рівно один раз за падіння: коли до землі лишилось ~strikeHeight блоків
-      if (this.maceEquipped
-         && !this.maceHitDone
-         && this.isMaceInHand()
-         && (distanceToGround <= (double)strikeHeight || nextTickDistance <= (double)strikeHeight)) {
-         this.tryMaceStrike();
-      }
-
-      if (!this.maceEquipped && distanceToGround <= equipHeight) {
-         int maceSlot = this.findMaceSlot();
-         int currentSlot = mc.field_1724.method_31548().method_67532();
-         if (maceSlot != -1 && maceSlot != currentSlot) {
-            this.macePreviousSlot = currentSlot;
-            mc.field_1724.method_31548().method_61496(maceSlot);
-            ClientInteractionAccess.syncSelectedSlot(mc.field_1761);
-            this.maceEquipped = true;
-            this.maceLanded = false;
-            this.maceHitDone = false;
-         }
-      }
-
-      this.maceLastVy = vy;
+      this.autoMaceEngine.setUseWindCharge(this.maceUseWind.getValue());
+      this.autoMaceEngine.tick(target, this.maceTriggerRange.getValue(), this.attackRange.getValue(), this.maceJumpDelay.getValue().intValue());
    }
 
    private boolean checkToAttack() {
@@ -396,8 +264,8 @@ public class AttackAura extends Module {
    }
 
    public void attackEntity() {
-      // під час замаху булавою звичайна аура не добиває — удар робить tryMaceStrike()
-      if (this.autoMace.getValue() && this.maceEquipped && this.isMaceInHand()) {
+      // під час комбо булавою звичайна аура не добиває — удар робить AutoMace
+      if (this.autoMace.getValue() && this.autoMaceEngine.isActive()) {
          return;
       }
 
@@ -579,20 +447,13 @@ public class AttackAura extends Module {
       this.currentPoint = null;
       this.hitCount = 0;
       this.pitchFlickActive = false;
-      this.maceEquipped = false;
-      this.maceLanded = false;
-      this.maceHitDone = false;
-      this.macePreviousSlot = -1;
-      this.maceWindBoosted = false;
-      this.maceWindBoosted = false;
+      this.autoMaceEngine.onDisable();
    }
 
    @Override
    public void onDisable() {
       super.onDisable();
-      this.releaseMace();
-      this.maceHitDone = false;
-      this.maceWindBoosted = false;
+      this.autoMaceEngine.onDisable();
       if (mc.field_1724 != null && mc.field_1773.method_19418() != null && mc.field_1687 != null) {
          lastPitch = mc.field_1773.method_19418().method_19329();
          lastYaw = mc.field_1773.method_19418().method_19330();

@@ -48,10 +48,10 @@ public class HitColor extends Module {
       .setVisible(() -> !this.mode.is("Неон обводка") && this.colorSource.is("Кастом"));
    public final ColorSetting outlineColor = new ColorSetting(this, "Цвет неона", new Color(0, 255, 220, 255).getRGB())
       .setVisible(() -> !this.mode.is("Заливка") && this.colorSource.is("Кастом"));
-   public final SliderSetting outlineWidth = new SliderSetting(this, "Толщина обводки", 2.0F, 1.0F, 4.0F, 1.0F)
+   public final SliderSetting outlineWidth = new SliderSetting(this, "Толщина обводки", 2.0F, 1.0F, 16.0F, 1.0F)
       .setVisible(() -> !this.mode.is("Заливка"));
    public final SliderSetting neonJitter = new SliderSetting(this, "Кривизна неона", 0.35F, 0.0F, 1.0F, 0.05F)
-      .setVisible(() -> this.mode.is("Олд"));
+      .setVisible(() -> !this.mode.is("Заливка"));
    public final SliderSetting fillAlpha = new SliderSetting(this, "Плотность заливки", 0.45F, 0.05F, 1.0F, 0.05F)
       .setVisible(() -> !this.mode.is("Неон обводка"));
    public final BooleanSetting fillArmor = new BooleanSetting(this, "Заливать броню", false)
@@ -368,6 +368,7 @@ public class HitColor extends Module {
       p.shimmerEnabled = false;
       p.color = baseCol;
       p.friendEnabled = false;
+      p.jitter = this.neonJitter.getValue().floatValue();
 
       ShaderEspRenderer.getInstance().renderFromFbo(outlineFbo, mainFbo.field_1482, mainFbo.field_1481);
    }

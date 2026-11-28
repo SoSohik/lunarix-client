@@ -31,10 +31,10 @@ import org.lwjgl.system.MemoryUtil;
 @Environment(EnvType.CLIENT)
 public class ShaderEspOutlinePipeline {
    private static final int MAX_MIPS = 5;
-   private static final int UBO_SIZE = 112;
+   private static final int UBO_SIZE = 120;
    private static final class_2960 VSH = class_2960.method_60655("client", "core/shader_esp_glow");
-   private static final RenderPipeline DOWN_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_60125})
+   private static final RenderPipeline DOWN_PIPELINE = RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
          .withLocation(class_2960.method_60655("client", "pipeline/shader_esp_down"))
          .withVertexShader(VSH)
          .withFragmentShader(class_2960.method_60655("client", "core/shader_esp_down"))
@@ -47,8 +47,8 @@ public class ShaderEspOutlinePipeline {
          .withCull(false)
          .build()
    );
-   private static final RenderPipeline UP_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_60125})
+   private static final RenderPipeline UP_PIPELINE = RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
          .withLocation(class_2960.method_60655("client", "pipeline/shader_esp_up"))
          .withVertexShader(VSH)
          .withFragmentShader(class_2960.method_60655("client", "core/shader_esp_up"))
@@ -61,8 +61,8 @@ public class ShaderEspOutlinePipeline {
          .withCull(false)
          .build()
    );
-   private static final RenderPipeline COMBINE_PIPELINE = class_10799.method_67887(
-      RenderPipeline.builder(new Snippet[]{class_10799.field_60125})
+   private static final RenderPipeline COMBINE_PIPELINE = RenderPipelineHelper.invokeMethod67887(
+      RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
          .withLocation(class_2960.method_60655("client", "pipeline/shader_esp_combine"))
          .withVertexShader(VSH)
          .withFragmentShader(class_2960.method_60655("client", "core/shader_esp_combine"))
@@ -95,14 +95,14 @@ public class ShaderEspOutlinePipeline {
    private void ensureInitialized() {
       if (!this.initialized) {
          this.kawaseData = MemoryUtil.memAlloc(16);
-         this.espData = MemoryUtil.memAlloc(112);
+         this.espData = MemoryUtil.memAlloc(120);
          ByteBuffer dummy = MemoryUtil.memAlloc(4);
          dummy.putInt(0);
          dummy.flip();
          this.dummyVertexBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_dummy_vertex", 32, dummy);
          MemoryUtil.memFree(dummy);
          this.kawaseBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_kawase_ubo", 136, 16L);
-         this.espBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_ubo", 136, 112L);
+         this.espBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_ubo", 136, 120L);
          this.initialized = true;
       }
    }
@@ -160,7 +160,7 @@ public class ShaderEspOutlinePipeline {
       this.espData.putFloat(p.friendEnabled ? 1.0F : 0.0F);
       this.espData.putFloat(1.0F / (float)width);
       this.espData.putFloat(1.0F / (float)height);
-      this.espData.putFloat((float)Math.max(0, Math.min(5, p.outlineWidth)));
+      this.espData.putFloat((float)Math.max(0, Math.min(24, p.outlineWidth)));
       this.espData.putFloat((float)p.outlineMode);
       this.espData.putFloat(Math.max(0.0F, p.glowStrength));
       this.espData.putFloat(Math.max(0.05F, p.glowFalloff));
@@ -178,6 +178,8 @@ public class ShaderEspOutlinePipeline {
       this.espData.putFloat(phase(1.0F / Math.max(0.05F, p.pulseSpeed)));
       this.espData.putFloat(Math.max(0.0F, p.saturation));
       this.espData.putFloat(p.outlineEnabled ? 1.0F : 0.0F);
+      this.espData.putFloat(Math.max(0.0F, p.jitter));
+      this.espData.putFloat((float)(System.currentTimeMillis() % 3600000L) / 1000.0F);
       this.espData.flip();
       encoder.writeToBuffer(this.espBuffer.slice(), this.espData);
    }
@@ -213,7 +215,8 @@ public class ShaderEspOutlinePipeline {
          this.writeKawaseUbo(encoder, 0.5F / (float)inputW, 0.5F / (float)inputH, 1.0F);
          GpuBufferSlice dt = RenderSystem.getDynamicUniforms().method_71106(RenderSystem.getModelViewMatrix(), COLOR_MODULATOR, MODEL_OFFSET, TEXTURE_MATRIX);
          GpuTextureView src = currentInput;
-         RenderPass rp = encoder.createRenderPass(() -> "minecraft:shader_esp_down_" + i, this.mipViews[i], OptionalInt.of(0));
+         final int mipIndex = i;
+         RenderPass rp = encoder.createRenderPass(() -> "minecraft:shader_esp_down_" + mipIndex, this.mipViews[mipIndex], OptionalInt.of(0));
 
          try {
             rp.setPipeline(DOWN_PIPELINE);
@@ -365,5 +368,6 @@ public class ShaderEspOutlinePipeline {
       public float shimmerWidth = 0.04F;
       public float shimmerPeriodSec = 5.0F;
       public float shimmerBrightness = 0.8F;
+      public float jitter = 0.0F;
    }
 }
