@@ -83,9 +83,9 @@
     "ast_empty": true
   },
   "manifest.json": {
-    "mtime": 1795859586.2310157,
-    "seen": 1795859633.8386817,
-    "ast_hash": "3a01c5e68d7cc3a5b8844c07fc5c96e7",
+    "mtime": 1795860529.6486013,
+    "seen": 1795860578.7729037,
+    "ast_hash": "98f48e187462adefe763cc08d1c86c1a",
     "semantic_hash": ""
   },
   "mappings/build_args.py": {
@@ -4377,8 +4377,8 @@
     "semantic_hash": "e3f41cc802bad8405532f8e2c22d9225"
   },
   "src/main/java/ru/mentions/mixin/EntityMixin.java": {
-    "mtime": 1795859560.5896165,
-    "seen": 1795859633.8401387,
+    "mtime": 1795859638.160593,
+    "seen": 1795860578.774409,
     "ast_hash": "2a1ec137fc6f8af56d5ec76bab8ebfee",
     "semantic_hash": ""
   },
@@ -4641,8 +4641,8 @@
     "semantic_hash": "2cb12ee92d19f0c18bbf2bdf8d2eced5"
   },
   "src/main/java/ru/mentions/mixin/WorldRendererMixin.java": {
-    "mtime": 1795859529.9931479,
-    "seen": 1795859633.8402512,
+    "mtime": 1795859638.1616015,
+    "seen": 1795860578.774535,
     "ast_hash": "41dfd0fbbe02c595375f75b0b5448aaf",
     "semantic_hash": ""
   },
@@ -20738,8 +20738,8 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/HitColor.java": {
-    "mtime": 1795859527.0489542,
-    "seen": 1795859633.8407085,
+    "mtime": 1795859638.1636024,
+    "seen": 1795860578.775098,
     "ast_hash": "34bdd9a5cc3c183404a615fdbe9cbf5e",
     "semantic_hash": ""
   },
@@ -20768,9 +20768,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/AiAgentPanel.java": {
-    "mtime": 1795859152.8567257,
-    "seen": 1795859431.3691573,
-    "ast_hash": "65febdc1da85c88662156a20ae72f2f6",
+    "mtime": 1795860499.2720442,
+    "seen": 1795860578.7753022,
+    "ast_hash": "42ee2db08d196ef52eb92095b90e472f",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/AiAgentScreen.java": {

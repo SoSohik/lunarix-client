@@ -58,16 +58,38 @@ import ru.mentions.utils.render.RenderUtil;
 
 @Environment(EnvType.CLIENT)
 public final class AiAgentPanel {
-   private static final String API_KEY = "AQ.Ab8RN6J5iO1yiK_b9xH4FEP9cROA6KECsXgTBsJYuo1PvwbQQw";
-   private static final String[] MODELS = {
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
-      "gemini-2.0-flash",
-      "gemini-3.6-flash",
-      "gemini-3.5-flash",
-      "gemini-flash-latest"
+   private static final String GEMINI_API_KEY = "AQ.Ab8RN6J5iO1yiK_b9xH4FEP9cROA6KECsXgTBsJYuo1PvwbQQw";
+   private static final String GROQ_API_KEY = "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";
+   private static final long STATUS_REFRESH_MS = 5L * 60L * 1000L;
+
+   enum Provider { GROQ, GEMINI }
+   enum ModelStatus { CHECKING, AVAILABLE, UNAVAILABLE }
+
+   static final class ModelOption {
+      final String id;
+      final String label;
+      final Provider provider;
+      volatile ModelStatus status = ModelStatus.CHECKING;
+
+      ModelOption(String id, String label, Provider provider) {
+         this.id = id;
+         this.label = label;
+         this.provider = provider;
+      }
+   }
+
+   private static final ModelOption[] MODELS = {
+      new ModelOption("qwen/qwen3.8-27b", "Qwen 3.8 27B", Provider.GROQ),
+      new ModelOption("openai/gpt-oss-120b", "GPT-OSS 120B", Provider.GROQ),
+      new ModelOption("llama-3.3-70b-versatile", "Llama 3.3 70B", Provider.GROQ),
+      new ModelOption("gemini-2.5-flash", "Gemini 2.5 Flash", Provider.GEMINI),
+      new ModelOption("gemini-2.5-flash-lite", "Gemini 2.5 Lite", Provider.GEMINI),
+      new ModelOption("gemini-2.0-flash", "Gemini 2.0 Flash", Provider.GEMINI)
    };
-   private static volatile int preferredModelIdx = 0;
+   private static volatile int selectedModelIdx = 0; // default: qwen/qwen3.8-27b (Groq)
+   private static volatile long lastStatusCheckMs = 0L;
+   private static volatile boolean statusChecking = false;
+
    private static final Gson GSON = new Gson();
    private static final HttpClient HTTP = HttpClient.newBuilder()
       .version(HttpClient.Version.HTTP_2)
@@ -78,6 +100,7 @@ public final class AiAgentPanel {
    public boolean open = false;
    private boolean typing = false;
    private boolean thinking = false;
+   private boolean modelMenuOpen = false;
    private String input = "";
    private static int usedTokens = -1;
 
@@ -117,14 +140,18 @@ public final class AiAgentPanel {
    public void toggle(float menuX, float menuY, float menuW, float S, int screenWidth) {
       this.open = !this.open;
       if (this.open && (this.wx < 0.0F || this.wy < 0.0F)) {
-         float pw = 195.0F * S;
+         float pw = this.panelW(S);
          float rightX = menuX + menuW + 8.0F * S;
          this.wx = rightX + pw <= screenWidth - 6.0F * S ? rightX : Math.max(6.0F * S, menuX - pw - 8.0F * S);
          this.wy = menuY;
       }
+      if (this.open) {
+         refreshModelStatusesIfNeeded();
+      }
       if (!this.open) {
          this.typing = false;
          this.dragging = false;
+         this.modelMenuOpen = false;
       }
    }
 
@@ -212,6 +239,7 @@ public final class AiAgentPanel {
       if (!this.open || globalAnim <= 0.02F) {
          return;
       }
+      refreshModelStatusesIfNeeded();
 
       float w = this.panelW(S);
       float h = this.panelH(S);
@@ -225,10 +253,25 @@ public final class AiAgentPanel {
       RenderUtil.Blur.blur(this.wx, this.wy, w, h, globalAnim * 0.82F, 10.0F * S, ColorUtil.replAlpha(bg, globalAnim));
       RenderUtil.Render2D.outline(this.wx, this.wy, w, h, 0.7F * S, ColorUtil.replAlpha(accent, globalAnim * 0.42F), 10.0F * S);
 
-      // Header + Mascot + Close X
+      // Header + Mascot + Model Selector Pill + Close X
       this.drawMascot(this.wx + 9.0F * S, this.wy + 9.0F * S, 13.0F * S, globalAnim, accent);
       draw.draw("Lunarix AI", this.wx + 27.0F * S, this.wy + 8.5F * S, 7.5F * S, ColorUtil.replAlpha(-1, globalAnim));
       regular.draw("Маскот", this.wx + 27.0F * S, this.wy + 16.5F * S, 5.2F * S, ColorUtil.replAlpha(accent, globalAnim * 0.9F));
+
+      ModelOption curModel = MODELS[Math.max(0, Math.min(selectedModelIdx, MODELS.length - 1))];
+      String pillTxt = curModel.label + " v";
+      float pillW = regular.getWidth(pillTxt, 5.0F * S) + 12.0F * S;
+      float pillH = 12.5F * S;
+      float pillX = this.wx + w - 20.0F * S - pillW;
+      float pillY = this.wy + 8.5F * S;
+      boolean pillHov = MathUtil.isHovered(mouseX, mouseY, pillX, pillY, pillW, pillH);
+      RenderUtil.Render2D.rect(pillX, pillY, pillW, pillH, ColorUtil.replAlpha(accent, globalAnim * (this.modelMenuOpen || pillHov ? 0.30F : 0.16F)), 4.0F * S);
+      RenderUtil.Render2D.outline(pillX, pillY, pillW, pillH, 0.5F * S, ColorUtil.replAlpha(accent, globalAnim * 0.65F), 4.0F * S);
+      int dotCol = curModel.status == ModelStatus.AVAILABLE ? new Color(75, 235, 115).getRGB()
+         : (curModel.status == ModelStatus.UNAVAILABLE ? new Color(255, 75, 75).getRGB() : new Color(255, 200, 60).getRGB());
+      RenderUtil.Render2D.rect(pillX + 3.5F * S, pillY + 4.3F * S, 3.8F * S, 3.8F * S, ColorUtil.replAlpha(dotCol, globalAnim), 2.0F * S);
+      regular.draw(pillTxt, pillX + 9.0F * S, pillY + 3.3F * S, 5.0F * S, ColorUtil.replAlpha(-1, globalAnim * 0.95F));
+
       draw.draw("X", this.wx + w - 15.0F * S, this.wy + 10.0F * S, 7.0F * S, ColorUtil.replAlpha(-1, globalAnim * 0.75F));
 
       // Unlimited status
@@ -302,6 +345,33 @@ public final class AiAgentPanel {
       // Resize grip (bottom-right)
       RenderUtil.Render2D.rect(this.wx + w - 8.5F * S, this.wy + h - 4.5F * S, 5.0F * S, 1.2F * S, ColorUtil.replAlpha(accent, globalAnim * 0.55F), 0.5F * S);
       RenderUtil.Render2D.rect(this.wx + w - 4.5F * S, this.wy + h - 8.5F * S, 1.2F * S, 5.0F * S, ColorUtil.replAlpha(accent, globalAnim * 0.55F), 0.5F * S);
+
+      // Model Selector Dropdown
+      if (this.modelMenuOpen) {
+         float dropW = Math.min(w - 16.0F * S, 175.0F * S);
+         float rowH = 15.5F * S;
+         float dropH = MODELS.length * rowH + 8.0F * S;
+         float dropX = this.wx + w - dropW - 8.0F * S;
+         float dropY = this.wy + 24.0F * S;
+         RenderUtil.Render2D.rect(dropX, dropY, dropW, dropH, ColorUtil.replAlpha(ColorUtil.multDark(bg, 0.95F), globalAnim * 0.96F), 6.0F * S);
+         RenderUtil.Render2D.outline(dropX, dropY, dropW, dropH, 0.6F * S, ColorUtil.replAlpha(accent, globalAnim * 0.75F), 6.0F * S);
+         for (int i = 0; i < MODELS.length; i++) {
+            ModelOption opt = MODELS[i];
+            float ry = dropY + 4.0F * S + i * rowH;
+            boolean sel = i == selectedModelIdx;
+            boolean hov = MathUtil.isHovered(mouseX, mouseY, dropX + 3.0F * S, ry, dropW - 6.0F * S, rowH - 1.5F * S);
+            if (sel || hov) {
+               RenderUtil.Render2D.rect(dropX + 3.0F * S, ry, dropW - 6.0F * S, rowH - 1.5F * S, ColorUtil.replAlpha(accent, globalAnim * (sel ? 0.28F : 0.14F)), 4.0F * S);
+            }
+            regular.draw(opt.label, dropX + 7.0F * S, ry + 4.2F * S, 5.1F * S, ColorUtil.replAlpha(-1, globalAnim * 0.95F));
+            String stText = opt.status == ModelStatus.AVAILABLE ? "Доступна"
+               : (opt.status == ModelStatus.UNAVAILABLE ? "Недоступна" : "Проверка...");
+            int stCol = opt.status == ModelStatus.AVAILABLE ? new Color(75, 235, 115).getRGB()
+               : (opt.status == ModelStatus.UNAVAILABLE ? new Color(255, 75, 75).getRGB() : new Color(255, 200, 60).getRGB());
+            float stW = regular.getWidth(stText, 4.7F * S);
+            regular.draw(stText, dropX + dropW - stW - 7.0F * S, ry + 4.4F * S, 4.7F * S, ColorUtil.replAlpha(stCol, globalAnim));
+         }
+      }
    }
 
    public boolean mouseClicked(float mouseX, float mouseY, int button, float S) {
@@ -312,7 +382,28 @@ public final class AiAgentPanel {
       float h = this.panelH(S);
       if (!MathUtil.isHovered(mouseX, mouseY, this.wx, this.wy, w, h)) {
          this.typing = false;
+         this.modelMenuOpen = false;
          return false;
+      }
+
+      if (this.modelMenuOpen) {
+         float dropW = Math.min(w - 16.0F * S, 175.0F * S);
+         float rowH = 15.5F * S;
+         float dropH = MODELS.length * rowH + 8.0F * S;
+         float dropX = this.wx + w - dropW - 8.0F * S;
+         float dropY = this.wy + 24.0F * S;
+         if (MathUtil.isHovered(mouseX, mouseY, dropX, dropY, dropW, dropH)) {
+            for (int i = 0; i < MODELS.length; i++) {
+               float ry = dropY + 4.0F * S + i * rowH;
+               if (MathUtil.isHovered(mouseX, mouseY, dropX + 3.0F * S, ry, dropW - 6.0F * S, rowH - 1.5F * S)) {
+                  selectedModelIdx = i;
+                  this.modelMenuOpen = false;
+                  return true;
+               }
+            }
+            return true;
+         }
+         this.modelMenuOpen = false;
       }
 
       if (MathUtil.isHovered(mouseX, mouseY, this.wx + w - 16.0F * S, this.wy + h - 16.0F * S, 16.0F * S, 16.0F * S)) {
@@ -327,6 +418,15 @@ public final class AiAgentPanel {
       if (MathUtil.isHovered(mouseX, mouseY, this.wx + w - 20.0F * S, this.wy + 4.0F * S, 16.0F * S, 16.0F * S)) {
          this.open = false;
          this.typing = false;
+         this.modelMenuOpen = false;
+         return true;
+      }
+
+      if (MathUtil.isHovered(mouseX, mouseY, this.wx + w - 110.0F * S, this.wy + 6.0F * S, 88.0F * S, 17.0F * S)) {
+         this.modelMenuOpen = !this.modelMenuOpen;
+         if (this.modelMenuOpen) {
+            refreshModelStatusesIfNeeded();
+         }
          return true;
       }
 
@@ -553,16 +653,36 @@ public final class AiAgentPanel {
          sb.append("Ресурспаки: ").append(rps.isEmpty() ? "нет" : String.join(", ", rps)).append("\n");
       }
 
+      String qLower = userQuestion == null ? "" : userQuestion.toLowerCase(Locale.ROOT);
+      String qTranslit = translitRuToLat(qLower);
+      List<String> terms = new ArrayList<>();
+      for (String t : (qLower + " " + qTranslit).split("[^\\p{L}\\p{N}]+")) {
+         if (t.length() >= 3) terms.add(t);
+      }
+
       StringBuilder detailed = new StringBuilder();
-      List<String> noSettingMods = new ArrayList<>();
+      List<String> compactList = new ArrayList<>();
+      int detailCount = 0;
       for (Module m : Client.get().moduleManager().values()) {
          String name = m.getName();
-         List<Setting<?>> settings = m.getSettings();
-         if (settings == null || settings.isEmpty()) {
-            noSettingMods.add(m.isEnabled() ? name + "[ON]" : name);
-            continue;
+         compactList.add(m.isEnabled() ? name + "[ON]" : name);
+
+         String nLow = name.toLowerCase(Locale.ROOT);
+         String dLow = m.getDesc() == null ? "" : m.getDesc().toLowerCase(Locale.ROOT);
+         boolean matched = m.isEnabled();
+         if (!matched && !terms.isEmpty()) {
+            for (String term : terms) {
+               if (nLow.contains(term) || dLow.contains(term)) {
+                  matched = true;
+                  break;
+               }
+            }
          }
-         detailed.append(name).append("[").append(m.isEnabled() ? "ON" : "OFF").append("](");
+         if (!matched) continue;
+
+         List<Setting<?>> settings = m.getSettings();
+         if (settings == null || settings.isEmpty() || detailCount >= 22) continue;
+         detailed.append(name).append("(");
          boolean first = true;
          for (Setting<?> s : settings) {
             if (s instanceof BooleanSetting bs) {
@@ -592,26 +712,67 @@ public final class AiAgentPanel {
             }
          }
          detailed.append(")\n");
+         detailCount++;
       }
 
-      if (!noSettingMods.isEmpty()) {
-         sb.append("Без настроек: ").append(String.join(", ", noSettingMods)).append("\n");
+      sb.append("Модули: ").append(String.join(", ", compactList)).append("\n");
+      if (detailed.length() > 0) {
+         sb.append("Детали:\n").append(detailed);
       }
-      sb.append("Модули и точные настройки:\n").append(detailed);
 
       if (history != null && history.size() > 2) {
          sb.append("Диалог:\n");
-         int from = Math.max(0, history.size() - 7);
+         int from = Math.max(0, history.size() - 5);
          for (int i = from; i < history.size() - 2; i++) {
             ChatMsg msg = history.get(i);
             if (!msg.text.startsWith("[>]") && !msg.text.startsWith("⚙")) {
-               sb.append(msg.isAi ? "AI: " : "User: ").append(msg.text).append("\n");
+               String txt = msg.text.length() > 120 ? msg.text.substring(0, 120) + "..." : msg.text;
+               sb.append(msg.isAi ? "AI: " : "U: ").append(txt).append("\n");
             }
          }
       }
 
-      sb.append("Вопрос: ").append(userQuestion);
+      sb.append("Q: ").append(userQuestion);
       return sb.toString();
+   }
+
+   private static String translitRuToLat(String s) {
+      StringBuilder out = new StringBuilder(s.length());
+      for (int i = 0; i < s.length(); i++) {
+         char c = s.charAt(i);
+         switch (c) {
+            case 'а': out.append('a'); break;
+            case 'б': out.append('b'); break;
+            case 'в': out.append("v"); break;
+            case 'г': case 'ґ': out.append('g'); break;
+            case 'д': out.append('d'); break;
+            case 'е': case 'є': case 'э': out.append('e'); break;
+            case 'ж': out.append("zh"); break;
+            case 'з': out.append('z'); break;
+            case 'и': case 'і': case 'ї': case 'й': out.append('i'); break;
+            case 'к': out.append('k'); break;
+            case 'л': out.append('l'); break;
+            case 'м': out.append('m'); break;
+            case 'н': out.append('n'); break;
+            case 'о': out.append('o'); break;
+            case 'п': out.append('p'); break;
+            case 'р': out.append('r'); break;
+            case 'с': out.append('s'); break;
+            case 'т': out.append('t'); break;
+            case 'у': out.append('u'); break;
+            case 'ф': out.append('f'); break;
+            case 'х': out.append('h'); break;
+            case 'ц': out.append("ts"); break;
+            case 'ч': out.append("ch"); break;
+            case 'ш': out.append("sh"); break;
+            case 'щ': out.append("sch"); break;
+            case 'ю': out.append("yu"); break;
+            case 'я': out.append("ya"); break;
+            case 'ь': case 'ъ': case 'ы': break;
+            default: out.append(c);
+         }
+      }
+      return out.toString();
    }
 
    private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|SET|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
@@ -658,6 +819,89 @@ public final class AiAgentPanel {
       return GSON.toJson(root);
    }
 
+   static void refreshModelStatusesIfNeeded() {
+      long now = System.currentTimeMillis();
+      if (statusChecking || (lastStatusCheckMs > 0 && now - lastStatusCheckMs < STATUS_REFRESH_MS)) {
+         return;
+      }
+      statusChecking = true;
+      lastStatusCheckMs = now;
+      new Thread(() -> {
+         try {
+            // Check Groq models list (0 tokens)
+            Set<String> groqIds = new HashSet<>();
+            boolean groqOk = false;
+            try {
+               HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.groq.com/openai/v1/models"))
+                  .timeout(Duration.ofSeconds(6))
+                  .header("Authorization", "Bearer " + GROQ_API_KEY)
+                  .GET()
+                  .build();
+               HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+               if (resp.statusCode() == 200) {
+                  groqOk = true;
+                  JsonObject obj = JsonParser.parseString(resp.body()).getAsJsonObject();
+                  if (obj.has("data") && obj.get("data").isJsonArray()) {
+                     for (JsonElement el : obj.getAsJsonArray("data")) {
+                        if (el.isJsonObject() && el.getAsJsonObject().has("id")) {
+                           groqIds.add(el.getAsJsonObject().get("id").getAsString());
+                        }
+                     }
+                  }
+               }
+            } catch (Exception ignored) {
+            }
+
+            for (ModelOption opt : MODELS) {
+               if (opt.provider == Provider.GROQ) {
+                  opt.status = (groqOk && (groqIds.isEmpty() || groqIds.contains(opt.id)))
+                     ? ModelStatus.AVAILABLE : ModelStatus.UNAVAILABLE;
+               } else {
+                  try {
+                     String url = "https://generativelanguage.googleapis.com/v1beta/models/" + opt.id + "?key=" + GEMINI_API_KEY;
+                     HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                        .timeout(Duration.ofSeconds(6))
+                        .GET()
+                        .build();
+                     HttpResponse<String> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                     opt.status = resp.statusCode() == 200 ? ModelStatus.AVAILABLE : ModelStatus.UNAVAILABLE;
+                  } catch (Exception ex) {
+                     opt.status = ModelStatus.UNAVAILABLE;
+                  }
+               }
+            }
+         } finally {
+            statusChecking = false;
+         }
+      }, "Lunarix-AI-Status").start();
+   }
+
+   private static String buildGroqPayload(String modelId, String prompt, boolean withReasoning) {
+      JsonObject root = new JsonObject();
+      root.addProperty("model", modelId);
+      JsonArray messages = new JsonArray();
+
+      JsonObject sysMsg = new JsonObject();
+      sysMsg.addProperty("role", "system");
+      sysMsg.addProperty("content", SYSTEM_PROMPT);
+      messages.add(sysMsg);
+
+      JsonObject userMsg = new JsonObject();
+      userMsg.addProperty("role", "user");
+      userMsg.addProperty("content", prompt);
+      messages.add(userMsg);
+
+      root.add("messages", messages);
+      root.addProperty("temperature", 0.5);
+      root.addProperty("max_completion_tokens", 512);
+      root.addProperty("top_p", 1);
+      root.addProperty("stream", true);
+      if (withReasoning) {
+         root.addProperty("reasoning_effort", "low");
+      }
+      return GSON.toJson(root);
+   }
+
    static void streamGemini(
       String prompt,
       Consumer<String> onTextUpdate,
@@ -667,105 +911,147 @@ public final class AiAgentPanel {
       Runnable onDone
    ) {
       try {
-         String payloadWithThinkingOff = buildPayload(prompt, true);
-         String payloadPlain = null;
          int lastCode = 0;
          String lastErrDetail = null;
          boolean success = false;
 
-         int startIdx = Math.max(0, Math.min(preferredModelIdx, MODELS.length - 1));
+         int startIdx = Math.max(0, Math.min(selectedModelIdx, MODELS.length - 1));
          for (int offset = 0; offset < MODELS.length; offset++) {
             int idx = (startIdx + offset) % MODELS.length;
-            String model = MODELS[idx];
-            boolean retriedWithoutThinking = false;
+            ModelOption opt = MODELS[idx];
+            if (offset > 0 && opt.status == ModelStatus.UNAVAILABLE) {
+               continue;
+            }
 
-            while (true) {
-               try {
-                  String bodyStr = retriedWithoutThinking
-                     ? (payloadPlain != null ? payloadPlain : (payloadPlain = buildPayload(prompt, false)))
-                     : payloadWithThinkingOff;
-                  String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse&key=" + API_KEY;
-                  HttpRequest req = HttpRequest.newBuilder(URI.create(url))
-                     .timeout(Duration.ofSeconds(15))
-                     .header("Content-Type", "application/json")
-                     .POST(HttpRequest.BodyPublishers.ofString(bodyStr, StandardCharsets.UTF_8))
-                     .build();
-                  HttpResponse<InputStream> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofInputStream());
-                  lastCode = resp.statusCode();
-                  if (lastCode != 200) {
-                     String errBody = "";
-                     try (InputStream errStream = resp.body()) {
-                        errBody = new String(errStream.readAllBytes(), StandardCharsets.UTF_8);
-                     }
-                     lastErrDetail = extractApiError(errBody);
-                     if (lastCode == 400 && !retriedWithoutThinking && errBody.contains("thinking")) {
-                        retriedWithoutThinking = true;
-                        continue;
-                     }
-                     if (lastCode == 401 || lastCode == 403) {
-                        offset = MODELS.length; // auth error won't be fixed by another model
-                     }
-                     break;
-                  }
-
-                  StringBuilder rawAcc = new StringBuilder();
-                  Set<String> executedTags = new HashSet<>();
-                  int totalTokens = 0;
-                  try (BufferedReader reader = new BufferedReader(new InputStreamReader(resp.body(), StandardCharsets.UTF_8))) {
-                     String line;
-                     while ((line = reader.readLine()) != null) {
-                        if (!line.startsWith("data:")) continue;
-                        String json = line.substring(5).trim();
-                        if (json.isEmpty() || json.equals("[DONE]")) continue;
-
-                        JsonObject obj;
-                        try {
-                           obj = JsonParser.parseString(json).getAsJsonObject();
-                        } catch (Exception parseEx) {
+            if (opt.provider == Provider.GROQ) {
+               boolean retriedPlain = false;
+               while (true) {
+                  try {
+                     String bodyStr = buildGroqPayload(opt.id, prompt, !retriedPlain);
+                     HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.groq.com/openai/v1/chat/completions"))
+                        .timeout(Duration.ofSeconds(18))
+                        .header("Content-Type", "application/json")
+                        .header("Authorization", "Bearer " + GROQ_API_KEY)
+                        .POST(HttpRequest.BodyPublishers.ofString(bodyStr, StandardCharsets.UTF_8))
+                        .build();
+                     HttpResponse<InputStream> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofInputStream());
+                     lastCode = resp.statusCode();
+                     if (lastCode != 200) {
+                        String errBody = "";
+                        try (InputStream errStream = resp.body()) {
+                           errBody = new String(errStream.readAllBytes(), StandardCharsets.UTF_8);
+                        }
+                        lastErrDetail = extractApiError(errBody);
+                        if (lastCode == 400 && !retriedPlain && errBody.contains("reasoning_effort")) {
+                           retriedPlain = true;
                            continue;
                         }
-
-                        String chunk = extractTextFromResponse(obj);
-                        if (chunk != null && !chunk.isEmpty()) {
-                           rawAcc.append(chunk);
-                           String currentRaw = rawAcc.toString();
-                           Matcher m = TAG_PATTERN.matcher(currentRaw);
-                           while (m.find()) {
-                              String fullTag = m.group(0);
-                              if (executedTags.add(fullTag)) {
-                                 String type = m.group(1);
-                                 String arg = m.group(2).trim();
-                                 class_310.method_1551().execute(() -> {
-                                    String result = executeAction(type, arg);
-                                    if (result != null) onActionLog.accept(result);
-                                 });
-                              }
-                           }
-                           String visible = cleanVisibleText(currentRaw);
-                           if (!visible.isEmpty()) {
-                              onTextUpdate.accept(visible);
-                           }
-                        }
-
-                        int tok = extractTotalTokens(obj);
-                        if (tok > 0) totalTokens = Math.max(totalTokens, tok);
+                        opt.status = ModelStatus.UNAVAILABLE;
+                        break;
                      }
+
+                     StringBuilder rawAcc = new StringBuilder();
+                     Set<String> executedTags = new HashSet<>();
+                     int totalTokens = 0;
+                     try (BufferedReader reader = new BufferedReader(new InputStreamReader(resp.body(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                           if (!line.startsWith("data:")) continue;
+                           String json = line.substring(5).trim();
+                           if (json.isEmpty() || json.equals("[DONE]")) continue;
+                           JsonObject obj;
+                           try {
+                              obj = JsonParser.parseString(json).getAsJsonObject();
+                           } catch (Exception parseEx) {
+                              continue;
+                           }
+                           String chunk = extractGroqDelta(obj);
+                           if (chunk != null && !chunk.isEmpty()) {
+                              rawAcc.append(chunk);
+                              processStreamChunk(rawAcc.toString(), executedTags, onTextUpdate, onActionLog);
+                           }
+                           int tok = extractGroqTokens(obj);
+                           if (tok > 0) totalTokens = Math.max(totalTokens, tok);
+                        }
+                     }
+                     if (totalTokens > 0) onTokens.accept(totalTokens);
+                     String finalVisible = cleanVisibleText(rawAcc.toString());
+                     onTextUpdate.accept(finalVisible.isEmpty() ? (executedTags.isEmpty() ? "Пустой ответ API" : "Готово!") : finalVisible);
+                     opt.status = ModelStatus.AVAILABLE;
+                     success = true;
+                     break;
+                  } catch (Exception ex) {
+                     lastErrDetail = ex.getClass().getSimpleName() + (ex.getMessage() != null ? ": " + ex.getMessage() : "");
+                     opt.status = ModelStatus.UNAVAILABLE;
+                     break;
                   }
-                  if (totalTokens > 0) {
-                     onTokens.accept(totalTokens);
+               }
+            } else {
+               String payloadWithThinkingOff = buildPayload(prompt, true);
+               String payloadPlain = null;
+               boolean retriedWithoutThinking = false;
+               while (true) {
+                  try {
+                     String bodyStr = retriedWithoutThinking
+                        ? (payloadPlain != null ? payloadPlain : (payloadPlain = buildPayload(prompt, false)))
+                        : payloadWithThinkingOff;
+                     String url = "https://generativelanguage.googleapis.com/v1beta/models/" + opt.id + ":streamGenerateContent?alt=sse&key=" + GEMINI_API_KEY;
+                     HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                        .timeout(Duration.ofSeconds(15))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(bodyStr, StandardCharsets.UTF_8))
+                        .build();
+                     HttpResponse<InputStream> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofInputStream());
+                     lastCode = resp.statusCode();
+                     if (lastCode != 200) {
+                        String errBody = "";
+                        try (InputStream errStream = resp.body()) {
+                           errBody = new String(errStream.readAllBytes(), StandardCharsets.UTF_8);
+                        }
+                        lastErrDetail = extractApiError(errBody);
+                        if (lastCode == 400 && !retriedWithoutThinking && errBody.contains("thinking")) {
+                           retriedWithoutThinking = true;
+                           continue;
+                        }
+                        opt.status = ModelStatus.UNAVAILABLE;
+                        break;
+                     }
+
+                     StringBuilder rawAcc = new StringBuilder();
+                     Set<String> executedTags = new HashSet<>();
+                     int totalTokens = 0;
+                     try (BufferedReader reader = new BufferedReader(new InputStreamReader(resp.body(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                           if (!line.startsWith("data:")) continue;
+                           String json = line.substring(5).trim();
+                           if (json.isEmpty() || json.equals("[DONE]")) continue;
+                           JsonObject obj;
+                           try {
+                              obj = JsonParser.parseString(json).getAsJsonObject();
+                           } catch (Exception parseEx) {
+                              continue;
+                           }
+                           String chunk = extractTextFromResponse(obj);
+                           if (chunk != null && !chunk.isEmpty()) {
+                              rawAcc.append(chunk);
+                              processStreamChunk(rawAcc.toString(), executedTags, onTextUpdate, onActionLog);
+                           }
+                           int tok = extractTotalTokens(obj);
+                           if (tok > 0) totalTokens = Math.max(totalTokens, tok);
+                        }
+                     }
+                     if (totalTokens > 0) onTokens.accept(totalTokens);
+                     String finalVisible = cleanVisibleText(rawAcc.toString());
+                     onTextUpdate.accept(finalVisible.isEmpty() ? (executedTags.isEmpty() ? "Пустой ответ API" : "Готово!") : finalVisible);
+                     opt.status = ModelStatus.AVAILABLE;
+                     success = true;
+                     break;
+                  } catch (Exception ex) {
+                     lastErrDetail = ex.getClass().getSimpleName() + (ex.getMessage() != null ? ": " + ex.getMessage() : "");
+                     opt.status = ModelStatus.UNAVAILABLE;
+                     break;
                   }
-                  String finalVisible = cleanVisibleText(rawAcc.toString());
-                  if (finalVisible.isEmpty()) {
-                     onTextUpdate.accept(executedTags.isEmpty() ? "Пустой ответ API" : "Готово!");
-                  } else {
-                     onTextUpdate.accept(finalVisible);
-                  }
-                  preferredModelIdx = idx;
-                  success = true;
-                  break;
-               } catch (Exception ex) {
-                  lastErrDetail = ex.getClass().getSimpleName() + (ex.getMessage() != null ? ": " + ex.getMessage() : "");
-                  break;
                }
             }
             if (success) break;
@@ -780,6 +1066,59 @@ public final class AiAgentPanel {
       } finally {
          onDone.run();
       }
+   }
+
+   private static void processStreamChunk(
+      String currentRaw, Set<String> executedTags, Consumer<String> onTextUpdate, Consumer<String> onActionLog
+   ) {
+      Matcher m = TAG_PATTERN.matcher(currentRaw);
+      while (m.find()) {
+         String fullTag = m.group(0);
+         if (executedTags.add(fullTag)) {
+            String type = m.group(1);
+            String arg = m.group(2).trim();
+            class_310.method_1551().execute(() -> {
+               String result = executeAction(type, arg);
+               if (result != null) onActionLog.accept(result);
+            });
+         }
+      }
+      String visible = cleanVisibleText(currentRaw);
+      if (!visible.isEmpty()) {
+         onTextUpdate.accept(visible);
+      }
+   }
+
+   private static String extractGroqDelta(JsonObject obj) {
+      if (!obj.has("choices") || !obj.get("choices").isJsonArray()) return null;
+      JsonArray choices = obj.getAsJsonArray("choices");
+      if (choices.isEmpty()) return null;
+      JsonObject c0 = choices.get(0).getAsJsonObject();
+      if (!c0.has("delta") || !c0.get("delta").isJsonObject()) return null;
+      JsonObject delta = c0.getAsJsonObject("delta");
+      if (delta.has("content") && delta.get("content").isJsonPrimitive()) {
+         return delta.get("content").getAsString();
+      }
+      return null;
+   }
+
+   private static int extractGroqTokens(JsonObject obj) {
+      if (obj.has("usage") && obj.get("usage").isJsonObject()) {
+         JsonObject u = obj.getAsJsonObject("usage");
+         if (u.has("total_tokens") && u.get("total_tokens").isJsonPrimitive()) {
+            return u.get("total_tokens").getAsInt();
+         }
+      }
+      if (obj.has("x_groq") && obj.get("x_groq").isJsonObject()) {
+         JsonObject xg = obj.getAsJsonObject("x_groq");
+         if (xg.has("usage") && xg.get("usage").isJsonObject()) {
+            JsonObject u = xg.getAsJsonObject("usage");
+            if (u.has("total_tokens") && u.get("total_tokens").isJsonPrimitive()) {
+               return u.get("total_tokens").getAsInt();
+            }
+         }
+      }
+      return 0;
    }
 
    private static String executeAction(String type, String arg) {
@@ -1017,7 +1356,10 @@ public final class AiAgentPanel {
    }
 
    private static String cleanVisibleText(String raw) {
-      return TAG_PATTERN.matcher(raw).replaceAll("")
+      String noThink = raw.replaceAll("(?s)<think>.*?</think>", "");
+      int openThink = noThink.indexOf("<think>");
+      if (openThink >= 0) noThink = noThink.substring(0, openThink);
+      return TAG_PATTERN.matcher(noThink).replaceAll("")
          .replaceAll("[ \\t]+", " ")
          .replaceAll("\\n{3,}", "\n\n")
          .trim();
