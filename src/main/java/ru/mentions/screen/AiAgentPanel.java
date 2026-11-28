@@ -20,8 +20,10 @@ import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -34,15 +36,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_11905;
 import net.minecraft.class_11908;
+import net.minecraft.class_1799;
 import net.minecraft.class_310;
+import net.minecraft.class_3283;
+import net.minecraft.class_3288;
+import net.minecraft.class_640;
 import ru.mentions.Client;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.settings.Setting;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
+import ru.mentions.module.api.settings.impl.ColorSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.module.api.settings.impl.MultiBooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.module.api.settings.impl.StringSetting;
+import ru.mentions.manager.Theme;
 import ru.mentions.utils.colors.ColorUtil;
 import ru.mentions.utils.math.MathUtil;
 import ru.mentions.utils.render.font.Font;
@@ -75,9 +83,21 @@ public final class AiAgentPanel {
 
    private float wx = -1.0F;
    private float wy = -1.0F;
+   private float extraW = 25.0F;
+   private float extraH = 20.0F;
    private boolean dragging = false;
    private float dragOffX = 0.0F;
    private float dragOffY = 0.0F;
+   private boolean resizing = false;
+   private float resizeStartX = 0.0F;
+   private float resizeStartY = 0.0F;
+   private float resizeBaseW = 0.0F;
+   private float resizeBaseH = 0.0F;
+   private int scrollLines = 0;
+
+   private static long fpsSum = 0L;
+   private static long fpsSamples = 0L;
+   private static long lastFpsSampleMs = 0L;
 
    static final class ChatMsg {
       final boolean isAi;
@@ -163,13 +183,41 @@ public final class AiAgentPanel {
       RenderUtil.Render2D.rect(x + s * 0.34F, y + s * 0.70F, s * 0.32F, s * 0.10F, ColorUtil.replAlpha(-1, alpha * 0.85F), s * 0.05F);
    }
 
+   private float panelW(float S) {
+      return (195.0F + this.extraW) * S;
+   }
+
+   private float panelH(float S) {
+      return (235.0F + this.extraH) * S;
+   }
+
+   private static void sampleFps() {
+      long now = System.currentTimeMillis();
+      if (now - lastFpsSampleMs >= 250L) {
+         lastFpsSampleMs = now;
+         int fps = class_310.method_1551().method_47599();
+         if (fps > 0) {
+            fpsSum += fps;
+            fpsSamples++;
+            if (fpsSamples > 400L) {
+               fpsSum /= 2L;
+               fpsSamples /= 2L;
+            }
+         }
+      }
+   }
+
    public void render(float S, float globalAnim, float mouseX, float mouseY, Font draw, Font regular) {
+      sampleFps();
       if (!this.open || globalAnim <= 0.02F) {
          return;
       }
 
-      float w = 195.0F * S;
-      float h = 235.0F * S;
+      float w = this.panelW(S);
+      float h = this.panelH(S);
+      float textScale = 1.0F + Math.min(0.45F, (this.extraW / 195.0F) * 0.32F);
+      float fontSize = 5.3F * S * textScale;
+      float lineStep = 10.5F * S * textScale;
       int accent = ColorUtil.client();
       int bg = ColorUtil.multDark(ColorUtil.background(), 0.82F);
 
@@ -189,7 +237,7 @@ public final class AiAgentPanel {
       float barW = w - 18.0F * S;
       int tokensNow = getUsedTokens();
       RenderUtil.Render2D.rect(barX, barY, barW, 3.0F * S, ColorUtil.replAlpha(accent, globalAnim * 0.45F), 1.5F * S);
-      regular.draw(String.format("Токены: %,d (безлимит)", tokensNow), barX, barY + 5.5F * S, 5.2F * S, ColorUtil.replAlpha(-1, globalAnim * 0.65F));
+      regular.draw("Токены: " + tokensNow + " (безлимит)", barX, barY + 5.5F * S, 5.2F * S, ColorUtil.replAlpha(-1, globalAnim * 0.65F));
 
       // Chat Area
       float chatY = this.wy + 43.0F * S;
@@ -197,30 +245,34 @@ public final class AiAgentPanel {
       RenderUtil.Render2D.rect(this.wx + 7.0F * S, chatY, w - 14.0F * S, chatH, ColorUtil.replAlpha(0xFF000000, globalAnim * 0.25F), 6.0F * S);
 
       float lineY = chatY + 5.0F * S;
-      float maxW = w - 32.0F * S;
+      float maxW = w - 34.0F * S;
       List<String> lines = new ArrayList<>();
       List<Boolean> lineIsAi = new ArrayList<>();
       List<Boolean> lineFirst = new ArrayList<>();
       for (ChatMsg m : this.history) {
          String prefix = m.isAi ? "" : "Вы: ";
-         List<String> wrapped = wrapText(prefix + m.text, maxW, s -> (double)regular.getWidth(s, 5.3F * S));
+         List<String> wrapped = wrapText(prefix + m.text, maxW, s -> (double)regular.getWidth(s, fontSize));
          for (int j = 0; j < wrapped.size(); j++) {
             lines.add(wrapped.get(j));
             lineIsAi.add(m.isAi);
             lineFirst.add(j == 0);
          }
       }
-      int maxLines = Math.max(1, (int)((chatH - 12.0F * S) / (10.5F * S)));
-      int start = Math.max(0, lines.size() - maxLines);
-      for (int i = start; i < lines.size(); i++) {
+      int maxLines = Math.max(1, (int)((chatH - 12.0F * S) / lineStep));
+      int maxScroll = Math.max(0, lines.size() - maxLines);
+      if (this.scrollLines > maxScroll) this.scrollLines = maxScroll;
+      if (this.scrollLines < 0) this.scrollLines = 0;
+      int end = lines.size() - this.scrollLines;
+      int start = Math.max(0, end - maxLines);
+      for (int i = start; i < end; i++) {
          boolean ai = lineIsAi.get(i);
          if (ai && lineFirst.get(i)) {
-            this.drawMascot(this.wx + 11.0F * S, lineY + 0.5F * S, 7.5F * S, globalAnim, accent);
+            this.drawMascot(this.wx + 11.0F * S, lineY + 0.5F * S, 7.5F * S * textScale, globalAnim, accent);
          }
-         int col = ai ? (lines.get(i).startsWith("⚙") ? ColorUtil.replAlpha(accent, globalAnim * 0.95F) : ColorUtil.replAlpha(-1, globalAnim * 0.92F))
+         int col = ai ? (lines.get(i).startsWith("[>]") ? ColorUtil.replAlpha(accent, globalAnim * 0.95F) : ColorUtil.replAlpha(-1, globalAnim * 0.92F))
                       : ColorUtil.replAlpha(accent, globalAnim * 0.95F);
-         regular.draw(lines.get(i), this.wx + (ai ? 21.0F : 11.0F) * S, lineY + 1.0F * S, 5.3F * S, col);
-         lineY += 10.5F * S;
+         regular.draw(lines.get(i), this.wx + (ai ? (11.0F + 10.0F * textScale) : 11.0F) * S, lineY + 1.0F * S, fontSize, col);
+         lineY += lineStep;
       }
 
       if (this.thinking) {
@@ -231,29 +283,45 @@ public final class AiAgentPanel {
       // Input Box + Send Button
       float inX = this.wx + 7.0F * S;
       float inY = this.wy + h - 24.0F * S;
-      float inW = w - 42.0F * S;
+      float inW = w - 45.0F * S;
       float inH = 17.0F * S;
       RenderUtil.Render2D.rect(inX, inY, inW, inH, ColorUtil.replAlpha(0xFF000000, globalAnim * 0.35F), 5.0F * S);
       RenderUtil.Render2D.outline(inX, inY, inW, inH, 0.5F * S, ColorUtil.replAlpha(accent, globalAnim * (this.typing ? 0.85F : 0.25F)), 5.0F * S);
-      String shown = this.input.isEmpty() && !this.typing ? "Спросить AI..." : (this.input.length() > 24 ? this.input.substring(this.input.length() - 24) : this.input) + (this.typing ? "_" : "");
-      regular.draw(shown, inX + 5.0F * S, inY + 5.0F * S, 5.5F * S, ColorUtil.replAlpha(-1, globalAnim * (this.input.isEmpty() && !this.typing ? 0.45F : 0.95F)));
+      String shown = this.input.isEmpty() && !this.typing ? "Спросить AI..." : this.input + (this.typing ? "_" : "");
+      while (!shown.isEmpty() && regular.getWidth(shown, 5.5F * S * textScale) > inW - 10.0F * S) {
+         shown = shown.substring(1);
+      }
+      regular.draw(shown, inX + 5.0F * S, inY + 5.0F * S, 5.5F * S * Math.min(1.2F, textScale), ColorUtil.replAlpha(-1, globalAnim * (this.input.isEmpty() && !this.typing ? 0.45F : 0.95F)));
 
       float btnX = inX + inW + 4.0F * S;
       float btnW = 24.0F * S;
       boolean btnHov = MathUtil.isHovered(mouseX, mouseY, btnX, inY, btnW, inH);
       RenderUtil.Render2D.rect(btnX, inY, btnW, inH, ColorUtil.replAlpha(accent, globalAnim * (btnHov ? 0.85F : 0.65F)), 5.0F * S);
       draw.drawCentered("OK", btnX + btnW * 0.5F, inY + 4.5F * S, 5.8F * S, ColorUtil.replAlpha(-1, globalAnim));
+
+      // Resize grip (bottom-right)
+      RenderUtil.Render2D.rect(this.wx + w - 8.5F * S, this.wy + h - 4.5F * S, 5.0F * S, 1.2F * S, ColorUtil.replAlpha(accent, globalAnim * 0.55F), 0.5F * S);
+      RenderUtil.Render2D.rect(this.wx + w - 4.5F * S, this.wy + h - 8.5F * S, 1.2F * S, 5.0F * S, ColorUtil.replAlpha(accent, globalAnim * 0.55F), 0.5F * S);
    }
 
    public boolean mouseClicked(float mouseX, float mouseY, int button, float S) {
       if (!this.open || button != 0) {
          return false;
       }
-      float w = 195.0F * S;
-      float h = 235.0F * S;
+      float w = this.panelW(S);
+      float h = this.panelH(S);
       if (!MathUtil.isHovered(mouseX, mouseY, this.wx, this.wy, w, h)) {
          this.typing = false;
          return false;
+      }
+
+      if (MathUtil.isHovered(mouseX, mouseY, this.wx + w - 16.0F * S, this.wy + h - 16.0F * S, 16.0F * S, 16.0F * S)) {
+         this.resizing = true;
+         this.resizeStartX = mouseX;
+         this.resizeStartY = mouseY;
+         this.resizeBaseW = this.extraW;
+         this.resizeBaseH = this.extraH;
+         return true;
       }
 
       if (MathUtil.isHovered(mouseX, mouseY, this.wx + w - 20.0F * S, this.wy + 4.0F * S, 16.0F * S, 16.0F * S)) {
@@ -271,7 +339,7 @@ public final class AiAgentPanel {
 
       float inX = this.wx + 7.0F * S;
       float inY = this.wy + h - 24.0F * S;
-      float inW = w - 42.0F * S;
+      float inW = w - 45.0F * S;
       float inH = 17.0F * S;
       float btnX = inX + inW + 4.0F * S;
       if (MathUtil.isHovered(mouseX, mouseY, inX, inY, inW, inH)) {
@@ -288,22 +356,51 @@ public final class AiAgentPanel {
    }
 
    public boolean mouseDragged(float mouseX, float mouseY, float S, int screenWidth, int screenHeight) {
-      if (!this.open || !this.dragging) {
+      if (!this.open) {
          return false;
       }
-      float w = 195.0F * S;
-      float h = 235.0F * S;
+      if (this.resizing) {
+         float dx = (mouseX - this.resizeStartX) / Math.max(0.25F, S);
+         float dy = (mouseY - this.resizeStartY) / Math.max(0.25F, S);
+         this.extraW = Math.max(0.0F, Math.min(280.0F, this.resizeBaseW + dx));
+         this.extraH = Math.max(0.0F, Math.min(200.0F, this.resizeBaseH + dy));
+         return true;
+      }
+      if (!this.dragging) {
+         return false;
+      }
+      float w = this.panelW(S);
+      float h = this.panelH(S);
       this.wx = Math.max(4.0F, Math.min(screenWidth - w - 4.0F, mouseX - this.dragOffX));
       this.wy = Math.max(4.0F, Math.min(screenHeight - h - 4.0F, mouseY - this.dragOffY));
       return true;
    }
 
    public boolean mouseReleased() {
+      boolean acted = false;
       if (this.dragging) {
          this.dragging = false;
-         return true;
+         acted = true;
       }
-      return false;
+      if (this.resizing) {
+         this.resizing = false;
+         acted = true;
+      }
+      return acted;
+   }
+
+   public boolean mouseScrolled(float mouseX, float mouseY, double amount, float S) {
+      if (!this.open) {
+         return false;
+      }
+      float w = this.panelW(S);
+      float h = this.panelH(S);
+      if (!MathUtil.isHovered(mouseX, mouseY, this.wx, this.wy, w, h)) {
+         return false;
+      }
+      this.scrollLines += amount > 0 ? 2 : -2;
+      if (this.scrollLines < 0) this.scrollLines = 0;
+      return true;
    }
 
    public boolean keyPressed(class_11908 keyInput) {
@@ -346,6 +443,7 @@ public final class AiAgentPanel {
       }
 
       this.input = "";
+      this.scrollLines = 0;
       this.history.add(new ChatMsg(false, q));
       ChatMsg aiMsg = new ChatMsg(true, "...");
       this.history.add(aiMsg);
@@ -357,7 +455,7 @@ public final class AiAgentPanel {
          chunkText -> class_310.method_1551().execute(() -> aiMsg.text = chunkText),
          actionLog -> class_310.method_1551().execute(() -> {
             int idx = this.history.indexOf(aiMsg);
-            ChatMsg logMsg = new ChatMsg(true, "⚙ " + actionLog);
+            ChatMsg logMsg = new ChatMsg(true, "[>] " + actionLog);
             if (idx >= 0) this.history.add(idx, logMsg);
             else this.history.add(logMsg);
          }),
@@ -407,101 +505,106 @@ public final class AiAgentPanel {
    }
 
    static String buildClientContext(List<ChatMsg> history, String userQuestion) {
+      sampleFps();
       class_310 mc = class_310.method_1551();
       String player = mc.method_1548() != null ? mc.method_1548().method_1676() : "Player";
       String server = mc.method_1558() != null ? mc.method_1558().field_3761 : (mc.method_1542() ? "Singleplayer" : "Главное меню");
-      String hp = mc.field_1724 != null ? String.format("%.1f/%.1f", mc.field_1724.method_6032(), mc.field_1724.method_6063()) : "N/A";
+      int curFps = mc.method_47599();
+      int avgFps = fpsSamples > 0 ? (int)(fpsSum / fpsSamples) : curFps;
+      int ping = -1;
+      if (mc.method_1562() != null && mc.field_1724 != null) {
+         class_640 entry = mc.method_1562().method_2871(mc.field_1724.method_5667());
+         if (entry != null) {
+            ping = entry.method_2959();
+         }
+      }
+      String hp = mc.field_1724 != null ? String.format(Locale.ROOT, "%.1f/%.1f", mc.field_1724.method_6032(), mc.field_1724.method_6063()) : "N/A";
+      String pos = mc.field_1724 != null ? String.format(Locale.ROOT, "%.1f, %.1f, %.1f", mc.field_1724.method_23317(), mc.field_1724.method_23318(), mc.field_1724.method_23321()) : "N/A";
+      String dim = mc.field_1687 != null ? mc.field_1687.method_27983().method_29177().toString() : "N/A";
+      String held = "empty";
+      if (mc.field_1724 != null) {
+         class_1799 stack = mc.field_1724.method_6047();
+         if (stack != null && !stack.method_7960()) {
+            held = stack.method_7964().getString() + " x" + stack.method_7947();
+         }
+      }
       List<String> configs = Client.get().configManager().listConfigs();
 
-      String qLower = userQuestion == null ? "" : userQuestion.toLowerCase(Locale.ROOT);
-      List<String> queryTerms = new ArrayList<>();
-      for (String token : qLower.split("[^\\p{L}\\p{N}]+")) {
-         if (token.length() >= 3) {
-            queryTerms.add(token);
-         }
-      }
-      if (qLower.contains("кил") || qLower.contains("кіл") || qLower.contains("аур") || qLower.contains("aura") || qLower.contains("бой") || qLower.contains("бій")) {
-         queryTerms.add("attackaura");
-      }
-      if (qLower.contains("аирстак") || qLower.contains("аірстак") || qLower.contains("air")) queryTerms.add("airstuck");
-      if (qLower.contains("спид") || qLower.contains("спід") || qLower.contains("speed")) queryTerms.add("speed");
-      if (qLower.contains("тотем") || qLower.contains("totem")) queryTerms.add("autototem");
-      if (qLower.contains("стрейф") || qLower.contains("strafe")) queryTerms.add("strafe");
-      if (qLower.contains("слоу") || qLower.contains("slow")) queryTerms.add("noslow");
-      if (qLower.contains("есп") || qLower.contains("esp")) queryTerms.add("esp");
-      if (qLower.contains("триг") || qLower.contains("триґ") || qLower.contains("trig")) queryTerms.add("triggerbot");
-
       StringBuilder sb = new StringBuilder();
-      sb.append("Игрок: ").append(player).append(" | Сервер: ").append(server).append(" | HP: ").append(hp).append("\n");
-      sb.append("Конфиги: ").append(configs.isEmpty() ? "нет" : String.join(", ", configs)).append("\n");
+      sb.append("=== MINECRAFT ===\n");
+      sb.append("Игрок: ").append(player).append(" | Сервер: ").append(server).append(" | Пинг: ").append(ping >= 0 ? ping + "ms" : "N/A").append("\n");
+      sb.append("FPS: ").append(curFps).append(" | Средний FPS: ").append(avgFps).append(" | HP: ").append(hp).append("\n");
+      sb.append("Координаты: ").append(pos).append(" | Мир: ").append(dim).append(" | В руке: ").append(held).append("\n");
+      sb.append("Тема клиента: ").append(Client.get().guiManager().getCurrentTheme().name()).append(" | Конфиги: ").append(configs.isEmpty() ? "нет" : String.join(", ", configs)).append("\n");
 
-      List<String> allModules = new ArrayList<>();
+      class_3283 rpMgr = mc.method_1520();
+      if (rpMgr != null) {
+         Set<String> enabledIds = new HashSet<>();
+         for (class_3288 ep : rpMgr.method_14444()) {
+            enabledIds.add(ep.method_14463());
+         }
+         List<String> rps = new ArrayList<>();
+         for (class_3288 prof : rpMgr.method_14441()) {
+            String id = prof.method_14463();
+            if ("vanilla".equals(id) || "fabric".equals(id)) continue;
+            String label = prof.method_14457().getString();
+            rps.add((enabledIds.contains(id) ? "[ON]" : "") + label + "(" + id + ")");
+         }
+         sb.append("Ресурспаки: ").append(rps.isEmpty() ? "нет" : String.join(", ", rps)).append("\n");
+      }
+
       StringBuilder detailed = new StringBuilder();
-      int detailCount = 0;
-
+      List<String> noSettingMods = new ArrayList<>();
       for (Module m : Client.get().moduleManager().values()) {
          String name = m.getName();
-         allModules.add(m.isEnabled() ? name + "[ON]" : name);
-
-         String nLow = name.toLowerCase(Locale.ROOT);
-         boolean isCore = nLow.equals("attackaura") || nLow.equals("airstuck") || nLow.equals("autototem")
-            || nLow.equals("speed") || nLow.equals("noslow") || nLow.equals("targetstrafe") || nLow.equals("triggerbot");
-         boolean matched = m.isEnabled() || isCore;
-         if (!matched && !queryTerms.isEmpty()) {
-            String dLow = m.getDesc() == null ? "" : m.getDesc().toLowerCase(Locale.ROOT);
-            for (String term : queryTerms) {
-               if (nLow.contains(term) || dLow.contains(term)) {
-                  matched = true;
-                  break;
-               }
+         List<Setting<?>> settings = m.getSettings();
+         if (settings == null || settings.isEmpty()) {
+            noSettingMods.add(m.isEnabled() ? name + "[ON]" : name);
+            continue;
+         }
+         detailed.append(name).append("[").append(m.isEnabled() ? "ON" : "OFF").append("](");
+         boolean first = true;
+         for (Setting<?> s : settings) {
+            if (s instanceof BooleanSetting bs) {
+               if (!first) detailed.append(", ");
+               detailed.append(s.getName()).append("=").append(bs.getValue());
+               first = false;
+            } else if (s instanceof SliderSetting ss) {
+               if (!first) detailed.append(", ");
+               detailed.append(s.getName()).append("=").append(ss.displayValue()).append("[").append(ss.min).append("..").append(ss.max).append("]");
+               first = false;
+            } else if (s instanceof ModeSetting ms) {
+               if (!first) detailed.append(", ");
+               detailed.append(s.getName()).append("=").append(ms.getValue()).append("{").append(String.join("|", ms.values)).append("}");
+               first = false;
+            } else if (s instanceof ColorSetting cs) {
+               if (!first) detailed.append(", ");
+               detailed.append(s.getName()).append("=#").append(String.format("%06X", cs.getValue() & 0xFFFFFF));
+               first = false;
+            } else if (s instanceof StringSetting str) {
+               if (!first) detailed.append(", ");
+               detailed.append(s.getName()).append("=\"").append(str.getValue()).append("\"");
+               first = false;
+            } else if (s instanceof MultiBooleanSetting mb) {
+               if (!first) detailed.append(", ");
+               detailed.append(s.getName()).append("=[").append(mb.getNames()).append("]");
+               first = false;
             }
          }
-
-         if (matched && detailCount < 45) {
-            List<Setting<?>> settings = m.getSettings();
-            if (settings != null && !settings.isEmpty()) {
-               detailed.append(name).append("(");
-               boolean first = true;
-               for (Setting<?> s : settings) {
-                  if (s instanceof BooleanSetting bs) {
-                     if (!first) detailed.append(", ");
-                     detailed.append(s.getName()).append("=").append(bs.getValue());
-                     first = false;
-                  } else if (s instanceof SliderSetting ss) {
-                     if (!first) detailed.append(", ");
-                     detailed.append(s.getName()).append("=").append(ss.displayValue()).append("[").append(ss.min).append("..").append(ss.max).append("]");
-                     first = false;
-                  } else if (s instanceof ModeSetting ms) {
-                     if (!first) detailed.append(", ");
-                     detailed.append(s.getName()).append("=").append(ms.getValue()).append("{").append(String.join("|", ms.values)).append("}");
-                     first = false;
-                  } else if (s instanceof StringSetting str) {
-                     if (!first) detailed.append(", ");
-                     detailed.append(s.getName()).append("=\"").append(str.getValue()).append("\"");
-                     first = false;
-                  } else if (s instanceof MultiBooleanSetting mb) {
-                     if (!first) detailed.append(", ");
-                     detailed.append(s.getName()).append("=[").append(mb.getNames()).append("]");
-                     first = false;
-                  }
-               }
-               detailed.append(")\n");
-               detailCount++;
-            }
-         }
+         detailed.append(")\n");
       }
 
-      sb.append("Модули: ").append(String.join(", ", allModules)).append("\n");
-      if (detailed.length() > 0) {
-         sb.append("Детали:\n").append(detailed);
+      if (!noSettingMods.isEmpty()) {
+         sb.append("Без настроек: ").append(String.join(", ", noSettingMods)).append("\n");
       }
+      sb.append("Модули и точные настройки:\n").append(detailed);
 
       if (history != null && history.size() > 2) {
          sb.append("Диалог:\n");
          int from = Math.max(0, history.size() - 7);
          for (int i = from; i < history.size() - 2; i++) {
             ChatMsg msg = history.get(i);
-            if (!msg.text.startsWith("⚙")) {
+            if (!msg.text.startsWith("[>]") && !msg.text.startsWith("⚙")) {
                sb.append(msg.isAi ? "AI: " : "User: ").append(msg.text).append("\n");
             }
          }
@@ -511,14 +614,15 @@ public final class AiAgentPanel {
       return sb.toString();
    }
 
-   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|SET|CFG_LOAD|CFG_SAVE):([^\\]]+)\\]");
+   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|SET|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
    private static final String SYSTEM_PROMPT =
-      "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English).\n"
-      + "Ты можешь включать/выключать модули И менять любые их настройки, вставляя теги в ответ:\n"
+      "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English). НЕ используй эмодзи (шрифт игры их не отображает).\n"
+      + "Ты видишь все параметры игры (сервер, FPS, средний FPS, пинг, координаты, РП, тему) и ВСЕ точные настройки модулей. Никогда не выдумывай названия настроек — бери только точные имена из списка.\n"
+      + "Для действий вставляй теги:\n"
       + "- [ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля]\n"
-      + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (пример: [SET:AttackAura:Дистанция=3.2], [SET:AirStuck:Режим=SkyCore], [SET:AttackAura:Только криты=true], [SET:AttackAura:Таргеты=Игроки:true])\n"
-      + "- [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига]\n"
-      + "Используй точные имена модулей и настроек из раздела Детали.";
+      + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (цвета пиши как #RRGGBB, например [SET:WorldTweaks:Цвет тумана=#FF69B4])\n"
+      + "- [RP_SET:ИмяРП] (включить только этот РП) | [RP_ENABLE:ИмяРП] | [RP_DISABLE:ИмяРП]\n"
+      + "- [THEME:ИмяТемы] | [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига] | [CHAT:команда_или_сообщение]";
 
    private static String buildPayload(String prompt, boolean disableThinking) {
       JsonObject root = new JsonObject();
@@ -705,6 +809,35 @@ public final class AiAgentPanel {
                Client.get().configManager().save(arg);
                return "Сохранён конфиг: " + arg;
             }
+            case "RP_SET":
+            case "RP_ENABLE":
+            case "RP_DISABLE": {
+               return handleResourcePack(type, arg);
+            }
+            case "THEME": {
+               for (Theme t : Theme.values()) {
+                  if (t.name().equalsIgnoreCase(arg.trim()) || t.getName().equalsIgnoreCase(arg.trim())) {
+                     Menu.preSelectedTheme = Menu.selectedTheme;
+                     Menu.selectedTheme = t;
+                     Client.get().guiManager().setGuiTheme(t);
+                     return "Тема: " + t.getName();
+                  }
+               }
+               return "Не найдена тема: " + arg;
+            }
+            case "CHAT": {
+               class_310 mc = class_310.method_1551();
+               if (mc.field_1724 != null && mc.method_1562() != null) {
+                  String msg = arg.trim();
+                  if (msg.startsWith("/")) {
+                     mc.method_1562().method_45730(msg.substring(1));
+                  } else {
+                     mc.method_1562().method_45729(msg);
+                  }
+                  return "Чат: " + msg;
+               }
+               return null;
+            }
             case "SET": {
                int colon = arg.indexOf(':');
                int eq = arg.indexOf('=');
@@ -733,6 +866,13 @@ public final class AiAgentPanel {
                      }
                   }
                   return "Нет режима " + valStr + " в " + m.getName();
+               } else if (s instanceof ColorSetting cs) {
+                  Integer parsed = parseColor(valStr);
+                  if (parsed != null) {
+                     cs.set(parsed);
+                     return m.getName() + "." + s.getName() + " = #" + String.format("%06X", parsed & 0xFFFFFF);
+                  }
+                  return "Неверный цвет: " + valStr;
                } else if (s instanceof StringSetting str) {
                   str.set(valStr);
                   return m.getName() + "." + s.getName() + " = " + valStr;
@@ -760,6 +900,82 @@ public final class AiAgentPanel {
       } catch (Exception ex) {
          return "Ошибка действия: " + ex.getMessage();
       }
+      return null;
+   }
+
+   private static String handleResourcePack(String type, String arg) {
+      class_310 mc = class_310.method_1551();
+      class_3283 mgr = mc.method_1520();
+      if (mgr == null) return "Нет менеджера РП";
+      mgr.method_14445();
+      String q = arg.trim().toLowerCase(Locale.ROOT);
+      class_3288 matched = null;
+      for (class_3288 prof : mgr.method_14441()) {
+         String id = prof.method_14463().toLowerCase(Locale.ROOT);
+         String disp = prof.method_14457().getString().toLowerCase(Locale.ROOT);
+         if (id.equals(q) || disp.equals(q) || id.contains(q) || disp.contains(q)) {
+            if (!"vanilla".equals(id) && !"fabric".equals(id)) {
+               matched = prof;
+               break;
+            }
+         }
+      }
+      if (matched == null) return "РП не найден: " + arg;
+
+      Set<String> enabled = new LinkedHashSet<>();
+      for (class_3288 ep : mgr.method_14444()) {
+         enabled.add(ep.method_14463());
+      }
+      if ("RP_SET".equals(type)) {
+         enabled.clear();
+         enabled.add("vanilla");
+         enabled.add("fabric");
+         enabled.add(matched.method_14463());
+      } else if ("RP_ENABLE".equals(type)) {
+         enabled.add(matched.method_14463());
+      } else if ("RP_DISABLE".equals(type)) {
+         enabled.remove(matched.method_14463());
+      }
+      mgr.method_14447(enabled);
+      mc.field_1690.method_1640();
+      mc.method_1521();
+      return "РП " + ("RP_DISABLE".equals(type) ? "выкл: " : "вкл: ") + matched.method_14457().getString();
+   }
+
+   private static Integer parseColor(String s) {
+      String v = s.trim().toLowerCase(Locale.ROOT);
+      if (v.startsWith("#")) v = v.substring(1);
+      else if (v.startsWith("0x")) v = v.substring(2);
+      if (v.length() == 6 || v.length() == 8) {
+         try {
+            int val = (int)Long.parseLong(v, 16);
+            return v.length() == 6 ? (0xFF000000 | val) : val;
+         } catch (Exception ignored) {
+         }
+      }
+      if (v.contains(",")) {
+         String[] p = v.split(",");
+         if (p.length >= 3) {
+            try {
+               int r = Math.max(0, Math.min(255, Integer.parseInt(p[0].trim())));
+               int g = Math.max(0, Math.min(255, Integer.parseInt(p[1].trim())));
+               int b = Math.max(0, Math.min(255, Integer.parseInt(p[2].trim())));
+               int a = p.length >= 4 ? Math.max(0, Math.min(255, Integer.parseInt(p[3].trim()))) : 255;
+               return new Color(r, g, b, a).getRGB();
+            } catch (Exception ignored) {
+            }
+         }
+      }
+      if (v.contains("роз") || v.contains("pink")) return new Color(255, 105, 180).getRGB();
+      if (v.contains("крас") || v.contains("черв") || v.contains("red")) return new Color(255, 60, 60).getRGB();
+      if (v.contains("син") || v.contains("blue")) return new Color(65, 135, 255).getRGB();
+      if (v.contains("голуб") || v.contains("блак") || v.contains("cyan") || v.contains("aqua")) return new Color(0, 225, 255).getRGB();
+      if (v.contains("зел") || v.contains("green")) return new Color(75, 235, 115).getRGB();
+      if (v.contains("фиол") || v.contains("фіол") || v.contains("purple")) return new Color(175, 85, 255).getRGB();
+      if (v.contains("бел") || v.contains("біл") || v.contains("white")) return new Color(255, 255, 255).getRGB();
+      if (v.contains("черн") || v.contains("чорн") || v.contains("black")) return new Color(20, 20, 25).getRGB();
+      if (v.contains("желт") || v.contains("жовт") || v.contains("yellow")) return new Color(255, 225, 65).getRGB();
+      if (v.contains("оранж") || v.contains("помаран") || v.contains("orange")) return new Color(255, 145, 45).getRGB();
       return null;
    }
 

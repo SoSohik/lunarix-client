@@ -3791,6 +3791,9 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
    public boolean method_25401(double mouseXRaw, double mouseYRaw, double horizontalAmount, double verticalAmount) {
       float mouseX = (float)(mouseXRaw / (double)this.scaleFix);
       float mouseY = (float)(mouseYRaw / (double)this.scaleFix);
+      if (this.aiPanel.mouseScrolled(mouseX, mouseY, verticalAmount, S)) {
+         return true;
+      }
       OverlayEditor editor = OverlayEditors.active();
       if (editor != null) {
          return editor.mouseScrolled(mouseX, mouseY, verticalAmount);
