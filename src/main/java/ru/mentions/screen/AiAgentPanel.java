@@ -60,7 +60,6 @@ public final class AiAgentPanel {
       "gemini-flash-latest"
    };
    private static volatile int preferredModelIdx = 0;
-   private static final int DAILY_LIMIT = 200_000;
    private static final Gson GSON = new Gson();
    private static final HttpClient HTTP = HttpClient.newBuilder()
       .version(HttpClient.Version.HTTP_2)
@@ -142,7 +141,7 @@ public final class AiAgentPanel {
       if (delta <= 0) {
          return;
       }
-      usedTokens = Math.min(DAILY_LIMIT, usedTokens + delta);
+      usedTokens = usedTokens + delta;
       try {
          Path f = getTokenFile();
          Files.createDirectories(f.getParent());
@@ -184,18 +183,13 @@ public final class AiAgentPanel {
       regular.draw("Маскот", this.wx + 27.0F * S, this.wy + 16.5F * S, 5.2F * S, ColorUtil.replAlpha(accent, globalAnim * 0.9F));
       draw.draw("X", this.wx + w - 15.0F * S, this.wy + 10.0F * S, 7.0F * S, ColorUtil.replAlpha(-1, globalAnim * 0.75F));
 
-      // Daily 200k Token Bar
+      // Unlimited status
       float barX = this.wx + 9.0F * S;
       float barY = this.wy + 27.0F * S;
       float barW = w - 18.0F * S;
       int tokensNow = getUsedTokens();
-      float pct = Math.min(1.0F, (float)tokensNow / (float)DAILY_LIMIT);
-      int barCol = pct < 0.6F ? accent : (pct < 0.85F ? new Color(255, 195, 60).getRGB() : new Color(255, 75, 75).getRGB());
-      RenderUtil.Render2D.rect(barX, barY, barW, 4.0F * S, ColorUtil.replAlpha(-1, globalAnim * 0.12F), 2.0F * S);
-      if (pct > 0.0F) {
-         RenderUtil.Render2D.rect(barX, barY, Math.max(4.0F * S, barW * pct), 4.0F * S, ColorUtil.replAlpha(barCol, globalAnim), 2.0F * S);
-      }
-      regular.draw(String.format("Токены: %,d / 200k", tokensNow), barX, barY + 6.0F * S, 5.2F * S, ColorUtil.replAlpha(-1, globalAnim * 0.65F));
+      RenderUtil.Render2D.rect(barX, barY, barW, 3.0F * S, ColorUtil.replAlpha(accent, globalAnim * 0.45F), 1.5F * S);
+      regular.draw(String.format("Токены: %,d (безлимит)", tokensNow), barX, barY + 5.5F * S, 5.2F * S, ColorUtil.replAlpha(-1, globalAnim * 0.65F));
 
       // Chat Area
       float chatY = this.wy + 43.0F * S;
@@ -350,10 +344,6 @@ public final class AiAgentPanel {
       if (q.isEmpty()) {
          return;
       }
-      if (getUsedTokens() >= DAILY_LIMIT) {
-         this.history.add(new ChatMsg(true, "Лимит 200k токенов исчерпан!"));
-         return;
-      }
 
       this.input = "";
       this.history.add(new ChatMsg(false, q));
@@ -430,6 +420,16 @@ public final class AiAgentPanel {
             queryTerms.add(token);
          }
       }
+      if (qLower.contains("кил") || qLower.contains("кіл") || qLower.contains("аур") || qLower.contains("aura") || qLower.contains("бой") || qLower.contains("бій")) {
+         queryTerms.add("attackaura");
+      }
+      if (qLower.contains("аирстак") || qLower.contains("аірстак") || qLower.contains("air")) queryTerms.add("airstuck");
+      if (qLower.contains("спид") || qLower.contains("спід") || qLower.contains("speed")) queryTerms.add("speed");
+      if (qLower.contains("тотем") || qLower.contains("totem")) queryTerms.add("autototem");
+      if (qLower.contains("стрейф") || qLower.contains("strafe")) queryTerms.add("strafe");
+      if (qLower.contains("слоу") || qLower.contains("slow")) queryTerms.add("noslow");
+      if (qLower.contains("есп") || qLower.contains("esp")) queryTerms.add("esp");
+      if (qLower.contains("триг") || qLower.contains("триґ") || qLower.contains("trig")) queryTerms.add("triggerbot");
 
       StringBuilder sb = new StringBuilder();
       sb.append("Игрок: ").append(player).append(" | Сервер: ").append(server).append(" | HP: ").append(hp).append("\n");
@@ -443,9 +443,11 @@ public final class AiAgentPanel {
          String name = m.getName();
          allModules.add(m.isEnabled() ? name + "[ON]" : name);
 
-         boolean matched = m.isEnabled();
+         String nLow = name.toLowerCase(Locale.ROOT);
+         boolean isCore = nLow.equals("attackaura") || nLow.equals("airstuck") || nLow.equals("autototem")
+            || nLow.equals("speed") || nLow.equals("noslow") || nLow.equals("targetstrafe") || nLow.equals("triggerbot");
+         boolean matched = m.isEnabled() || isCore;
          if (!matched && !queryTerms.isEmpty()) {
-            String nLow = name.toLowerCase(Locale.ROOT);
             String dLow = m.getDesc() == null ? "" : m.getDesc().toLowerCase(Locale.ROOT);
             for (String term : queryTerms) {
                if (nLow.contains(term) || dLow.contains(term)) {
@@ -455,7 +457,7 @@ public final class AiAgentPanel {
             }
          }
 
-         if (matched && detailCount < 24) {
+         if (matched && detailCount < 45) {
             List<Setting<?>> settings = m.getSettings();
             if (settings != null && !settings.isEmpty()) {
                detailed.append(name).append("(");
@@ -512,9 +514,11 @@ public final class AiAgentPanel {
    private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|SET|CFG_LOAD|CFG_SAVE):([^\\]]+)\\]");
    private static final String SYSTEM_PROMPT =
       "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English).\n"
-      + "Для управления клиентом вставляй в ответ теги (выполнятся автоматически):\n"
-      + "[ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля] | [SET:ИмяМодуля:ИмяНастройки=Значение] | [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига]\n"
-      + "Используй только точные имена модулей и настроек из контекста.";
+      + "Ты можешь включать/выключать модули И менять любые их настройки, вставляя теги в ответ:\n"
+      + "- [ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля]\n"
+      + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (пример: [SET:AttackAura:Дистанция=3.2], [SET:AirStuck:Режим=SkyCore], [SET:AttackAura:Только криты=true], [SET:AttackAura:Таргеты=Игроки:true])\n"
+      + "- [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига]\n"
+      + "Используй точные имена модулей и настроек из раздела Детали.";
 
    private static String buildPayload(String prompt, boolean disableThinking) {
       JsonObject root = new JsonObject();
@@ -713,7 +717,7 @@ public final class AiAgentPanel {
                Setting<?> s = findSetting(m, setName);
                if (s == null) return "Нет настройки " + modName + "." + setName;
                if (s instanceof BooleanSetting bs) {
-                  boolean b = valStr.equalsIgnoreCase("true") || valStr.equalsIgnoreCase("on") || valStr.equals("1") || valStr.equalsIgnoreCase("да");
+                  boolean b = parseBool(valStr, !bs.getValue());
                   bs.set(b);
                   return m.getName() + "." + s.getName() + " = " + b;
                } else if (s instanceof SliderSetting ss) {
@@ -723,7 +727,7 @@ public final class AiAgentPanel {
                   return m.getName() + "." + s.getName() + " = " + ss.displayValue();
                } else if (s instanceof ModeSetting ms) {
                   for (String opt : ms.values) {
-                     if (opt.equalsIgnoreCase(valStr)) {
+                     if (opt.equalsIgnoreCase(valStr) || ru.mentions.utils.RussianUi.text(opt).equalsIgnoreCase(valStr)) {
                         ms.set(opt);
                         return m.getName() + "." + s.getName() + " = " + opt;
                      }
@@ -733,11 +737,20 @@ public final class AiAgentPanel {
                   str.set(valStr);
                   return m.getName() + "." + s.getName() + " = " + valStr;
                } else if (s instanceof MultiBooleanSetting mb) {
-                  String[] parts = valStr.split(":", 2);
+                  String[] parts = valStr.split("[:=]", 2);
                   String optName = parts[0].trim();
                   BooleanSetting opt = mb.get(optName);
+                  if (opt == null) {
+                     for (BooleanSetting candidate : mb.getValues()) {
+                        if (candidate.getName().equalsIgnoreCase(optName)
+                           || (candidate.getDisplayName() != null && candidate.getDisplayName().equalsIgnoreCase(optName))) {
+                           opt = candidate;
+                           break;
+                        }
+                     }
+                  }
                   if (opt != null) {
-                     boolean b = parts.length > 1 ? (parts[1].equalsIgnoreCase("true") || parts[1].equalsIgnoreCase("on")) : !opt.getValue();
+                     boolean b = parts.length > 1 ? parseBool(parts[1].trim(), !opt.getValue()) : !opt.getValue();
                      opt.set(b);
                      return m.getName() + "." + s.getName() + "[" + opt.getName() + "] = " + b;
                   }
@@ -750,16 +763,37 @@ public final class AiAgentPanel {
       return null;
    }
 
+   private static boolean parseBool(String v, boolean fallback) {
+      if (v.equalsIgnoreCase("true") || v.equalsIgnoreCase("on") || v.equals("1")
+         || v.equalsIgnoreCase("да") || v.equalsIgnoreCase("так") || v.equalsIgnoreCase("вкл")) {
+         return true;
+      }
+      if (v.equalsIgnoreCase("false") || v.equalsIgnoreCase("off") || v.equals("0")
+         || v.equalsIgnoreCase("нет") || v.equalsIgnoreCase("ні") || v.equalsIgnoreCase("выкл")) {
+         return false;
+      }
+      return fallback;
+   }
+
    private static Module findModule(String name) {
+      String norm = name.trim().replace(" ", "");
       for (Module m : Client.get().moduleManager().values()) {
-         if (m.getName().equalsIgnoreCase(name)) return m;
+         if (m.getName().equalsIgnoreCase(name.trim())
+            || m.getBigName().equalsIgnoreCase(name.trim())
+            || m.getName().equalsIgnoreCase(norm)) {
+            return m;
+         }
       }
       return null;
    }
 
    private static Setting<?> findSetting(Module m, String name) {
+      String trimmed = name.trim();
+      String norm = trimmed.replace(" ", "");
       for (Setting<?> s : m.getSettings()) {
-         if (s.getName().equalsIgnoreCase(name) || (s.getDisplayName() != null && s.getDisplayName().equalsIgnoreCase(name))) {
+         if (s.getName().equalsIgnoreCase(trimmed)
+            || (s.getDisplayName() != null && s.getDisplayName().equalsIgnoreCase(trimmed))
+            || s.getName().replace(" ", "").equalsIgnoreCase(norm)) {
             return s;
          }
       }
