@@ -669,10 +669,17 @@ public final class AiAgentPanel {
       }
       String qLower = termSrc.toString().toLowerCase(Locale.ROOT);
       String qTranslit = translitRuToLat(qLower);
-      String qNorm = normalizeFuzzy(qLower + " " + qTranslit);
       List<String> terms = new ArrayList<>();
-      for (String t : (qLower + " " + qTranslit + " " + qNorm).split("[^\\p{L}\\p{N}]+")) {
+      List<String> rawWords = new ArrayList<>();
+      for (String t : (qLower + " " + qTranslit).split("[^\\p{L}\\p{N}]+")) {
          if (t.length() >= 3 && !terms.contains(t)) terms.add(t);
+         String pt = phoneticNorm(t);
+         if (pt.length() >= 3 && !terms.contains(pt)) terms.add(pt);
+         if (pt.length() >= 2) rawWords.add(pt);
+      }
+      for (int i = 0; i + 1 < rawWords.size(); i++) {
+         String joined = rawWords.get(i) + rawWords.get(i + 1);
+         if (joined.length() >= 4 && !terms.contains(joined)) terms.add(joined);
       }
       boolean wantsRp = qLower.contains("рп") || qLower.contains("rp") || qLower.contains("пак") || qLower.contains("pack") || qLower.contains("ресурс");
       boolean wantsTheme = qLower.contains("тем") || qLower.contains("theme") || qLower.contains("стил");
@@ -718,12 +725,13 @@ public final class AiAgentPanel {
 
          String nLow = name.toLowerCase(Locale.ROOT);
          String bigLow = m.getBigName() == null ? "" : m.getBigName().toLowerCase(Locale.ROOT);
-         String nNorm = normalizeFuzzy(nLow);
+         String nNorm = phoneticNorm(nLow);
          String dLow = m.getDesc() == null ? "" : m.getDesc().toLowerCase(Locale.ROOT);
          boolean matched = false;
          if (!terms.isEmpty()) {
             for (String term : terms) {
-               if (nLow.contains(term) || bigLow.contains(term) || nNorm.contains(term) || dLow.contains(term)) {
+               if (nLow.contains(term) || bigLow.contains(term) || nNorm.contains(term) || dLow.contains(term)
+                  || (term.length() >= 4 && diceSimilarity(nNorm, term) >= 0.58F)) {
                   matched = true;
                   break;
                }
@@ -852,14 +860,40 @@ public final class AiAgentPanel {
       return out.toString();
    }
 
-   private static String normalizeFuzzy(String s) {
+   private static String phoneticNorm(String s) {
       return s.replace(" ", "")
          .replace("_", "")
          .replace("-", "")
+         .replace("ea", "i")
+         .replace("ee", "i")
+         .replace("ey", "i")
+         .replace("ay", "ai")
          .replace("ck", "k")
-         .replace("c", "k")
+         .replace("qu", "kw")
+         .replace("sh", "s")
+         .replace("ch", "c")
          .replace("ph", "f")
+         .replace("ks", "x")
+         .replace("c", "k")
+         .replace("v", "w")
+         .replace("e", "i")
          .replace("y", "i");
+   }
+
+   private static String normalizeFuzzy(String s) {
+      return phoneticNorm(s);
+   }
+
+   private static float diceSimilarity(String a, String b) {
+      if (a.length() < 2 || b.length() < 2) return 0.0F;
+      Set<String> ba = new HashSet<>();
+      for (int i = 0; i < a.length() - 1; i++) ba.add(a.substring(i, i + 2));
+      int matches = 0;
+      int totalB = b.length() - 1;
+      for (int i = 0; i < totalB; i++) {
+         if (ba.contains(b.substring(i, i + 2))) matches++;
+      }
+      return (2.0F * matches) / (ba.size() + totalB);
    }
 
    private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|TOGGLE|BIND|SET|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
@@ -869,7 +903,7 @@ public final class AiAgentPanel {
       + "СТРОГИЕ ПРАВИЛА:\n"
       + "1. Используй ТОЛЬКО точные имена модулей из 'Все модули' и ТОЛЬКО точные имена настроек/режимов из 'Детали'. НИКОГДА не выдумывай несуществующие модули или настройки.\n"
       + "2. Если нужного модуля нет в 'Детали', ты НЕ знаешь его настроек — можешь только [ENABLE:Имя], [DISABLE:Имя], [TOGGLE:Имя] или [BIND:Имя=Клавиша], но не выдумывай [SET:...].\n"
-      + "3. НИКОГДА не пиши что ты что-то включил/выключил/забиндил/изменил, если не вставил соответствующий тег действия в ответ. Если модуля или настройки нет — честно скажи об этом.\n"
+      + "3. НИКОГДА не пиши что ты что-то включил/выключил/забиндил/изменил, если не вставил соответствующий тег действия в ответ. И НИКОГДА не пиши теги [...] как примеры в тексте — любой тег сразу выполняется в игре!\n"
       + "Теги действий (пиши вне <think>):\n"
       + "- [ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля] | [TOGGLE:ИмяМодуля]\n"
       + "- [BIND:ИмяМодуля=Клавиша] (напр. [BIND:KillAura=r] или [BIND:HitColor=none] чтобы снять бинд)\n"
