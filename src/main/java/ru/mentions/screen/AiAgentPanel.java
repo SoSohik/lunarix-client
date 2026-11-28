@@ -896,15 +896,16 @@ public final class AiAgentPanel {
       return (2.0F * matches) / (ba.size() + totalB);
    }
 
-   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|TOGGLE|BIND|SET|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
+   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|TOGGLE|BIND|SET|INSPECT|CFG_LOAD|CFG_SAVE|RP_SET|RP_ENABLE|RP_DISABLE|THEME|CHAT):([^\\]]+)\\]");
    private static final String SYSTEM_PROMPT =
       "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English). НЕ используй эмодзи (шрифт игры их не отображает).\n"
       + "Ты видишь всю информацию о Minecraft (игрок, сервер, пинг, TPS, FPS, HP, броня, еда, координаты, мир, предметы, бинды, тема, конфиги, РП, модули).\n"
       + "СТРОГИЕ ПРАВИЛА:\n"
-      + "1. Используй ТОЛЬКО точные имена модулей из 'Все модули' и ТОЛЬКО точные имена настроек/режимов из 'Детали'. НИКОГДА не выдумывай несуществующие модули или настройки.\n"
-      + "2. Если нужного модуля нет в 'Детали', ты НЕ знаешь его настроек — можешь только [ENABLE:Имя], [DISABLE:Имя], [TOGGLE:Имя] или [BIND:Имя=Клавиша], но не выдумывай [SET:...].\n"
+      + "1. Используй ТОЛЬКО точные имена модулей из 'Все модули' и ТОЛЬКО точные имена настроек/режимов из 'Детали' или 'INSPECTED'. НИКОГДА не выдумывай названия настроек.\n"
+      + "2. Если нужного модуля нет в 'Детали' и тебе нужно узнать или изменить его настройки — выведи ТОЛЬКО тег [INSPECT:ИмяМодуля] (без текста), и ты сразу получишь все его точные настройки.\n"
       + "3. НИКОГДА не пиши что ты что-то включил/выключил/забиндил/изменил, если не вставил соответствующий тег действия в ответ. И НИКОГДА не пиши теги [...] как примеры в тексте — любой тег сразу выполняется в игре!\n"
       + "Теги действий (пиши вне <think>):\n"
+      + "- [INSPECT:ИмяМодуля] (посмотреть все настройки модуля)\n"
       + "- [ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля] | [TOGGLE:ИмяМодуля]\n"
       + "- [BIND:ИмяМодуля=Клавиша] (напр. [BIND:KillAura=r] или [BIND:HitColor=none] чтобы снять бинд)\n"
       + "- [SET:ИмяМодуля:ИмяНастройки=Значение] (цвета как #RRGGBB, напр. [SET:WorldTweaks:Цвет тумана=#FF69B4], без кавычек)\n"
@@ -1063,6 +1064,19 @@ public final class AiAgentPanel {
       Consumer<String> onError,
       Runnable onDone
    ) {
+      streamGeminiInternal(prompt, onTextUpdate, onActionLog, onTokens, onError, onDone, 0);
+   }
+
+   private static void streamGeminiInternal(
+      String prompt,
+      Consumer<String> onTextUpdate,
+      Consumer<String> onActionLog,
+      IntConsumer onTokens,
+      Consumer<String> onError,
+      Runnable onDone,
+      int depth
+   ) {
+      boolean chained = false;
       try {
          int lastCode = 0;
          String lastErrDetail = null;
@@ -1136,6 +1150,13 @@ public final class AiAgentPanel {
                         }
                      }
                      if (totalTokens > 0) onTokens.accept(totalTokens);
+                     String inspectData = collectInspectedModules(rawAcc.toString());
+                     if (inspectData != null && depth < 2) {
+                        onTextUpdate.accept("Проверяю настройки...");
+                        chained = true;
+                        streamGeminiInternal(prompt + "\n\n=== INSPECTED ===\n" + inspectData, onTextUpdate, onActionLog, onTokens, onError, onDone, depth + 1);
+                        return;
+                     }
                      String finalVisible = cleanVisibleText(rawAcc.toString());
                      onTextUpdate.accept(finalVisible.isEmpty() ? (executedTags.isEmpty() ? "Пустой ответ API" : "Готово!") : finalVisible);
                      opt.status = ModelStatus.AVAILABLE;
@@ -1205,6 +1226,13 @@ public final class AiAgentPanel {
                         }
                      }
                      if (totalTokens > 0) onTokens.accept(totalTokens);
+                     String inspectData = collectInspectedModules(rawAcc.toString());
+                     if (inspectData != null && depth < 2) {
+                        onTextUpdate.accept("Проверяю настройки...");
+                        chained = true;
+                        streamGeminiInternal(prompt + "\n\n=== INSPECTED ===\n" + inspectData, onTextUpdate, onActionLog, onTokens, onError, onDone, depth + 1);
+                        return;
+                     }
                      String finalVisible = cleanVisibleText(rawAcc.toString());
                      onTextUpdate.accept(finalVisible.isEmpty() ? (executedTags.isEmpty() ? "Пустой ответ API" : "Готово!") : finalVisible);
                      opt.status = ModelStatus.AVAILABLE;
@@ -1227,8 +1255,74 @@ public final class AiAgentPanel {
       } catch (Throwable ex) {
          onError.accept("Ошибка: " + ex.getMessage());
       } finally {
-         onDone.run();
+         if (!chained) {
+            onDone.run();
+         }
       }
+   }
+
+   private static String collectInspectedModules(String raw) {
+      String withoutThink = raw.replaceAll("(?s)<think>.*?</think>", "");
+      int openThink = withoutThink.indexOf("<think>");
+      if (openThink >= 0) withoutThink = withoutThink.substring(0, openThink);
+      Matcher m = TAG_PATTERN.matcher(withoutThink);
+      StringBuilder out = new StringBuilder();
+      while (m.find()) {
+         if ("INSPECT".equals(m.group(1))) {
+            for (String part : m.group(2).split(",")) {
+               String name = stripQuotes(part.trim());
+               Module mod = findModule(name);
+               if (mod == null) {
+                  out.append(name).append(": не найден\n");
+               } else {
+                  out.append(formatModuleSettings(mod)).append("\n");
+               }
+            }
+         }
+      }
+      return out.length() > 0 ? out.toString() : null;
+   }
+
+   private static String formatModuleSettings(Module m) {
+      StringBuilder sb = new StringBuilder();
+      sb.append(m.getName()).append("[").append(m.isEnabled() ? "ON" : "OFF");
+      if (m.getKey() > 0) {
+         sb.append(", key=").append(keyDisplayName(m.getKey()));
+      }
+      sb.append("](");
+      List<Setting<?>> settings = m.getSettings();
+      if (settings != null) {
+         boolean first = true;
+         for (Setting<?> s : settings) {
+            if (s instanceof BooleanSetting bs) {
+               if (!first) sb.append(", ");
+               sb.append(s.getName()).append("=").append(bs.getValue());
+               first = false;
+            } else if (s instanceof SliderSetting ss) {
+               if (!first) sb.append(", ");
+               sb.append(s.getName()).append("=").append(ss.displayValue()).append("[").append(ss.min).append("..").append(ss.max).append("]");
+               first = false;
+            } else if (s instanceof ModeSetting ms) {
+               if (!first) sb.append(", ");
+               sb.append(s.getName()).append("=").append(ms.getValue()).append("{").append(String.join("|", ms.values)).append("}");
+               first = false;
+            } else if (s instanceof ColorSetting cs) {
+               if (!first) sb.append(", ");
+               sb.append(s.getName()).append("=#").append(String.format("%06X", cs.getValue() & 0xFFFFFF));
+               first = false;
+            } else if (s instanceof StringSetting str) {
+               if (!first) sb.append(", ");
+               sb.append(s.getName()).append("=\"").append(str.getValue()).append("\"");
+               first = false;
+            } else if (s instanceof MultiBooleanSetting mb) {
+               if (!first) sb.append(", ");
+               sb.append(s.getName()).append("=[").append(mb.getNames()).append("]");
+               first = false;
+            }
+         }
+      }
+      sb.append(")");
+      return sb.toString();
    }
 
    private static void processStreamChunk(
@@ -1306,6 +1400,9 @@ public final class AiAgentPanel {
                   return "Выкл: " + m.getName();
                }
                return "Не найден модуль: " + arg;
+            }
+            case "INSPECT": {
+               return null;
             }
             case "TOGGLE": {
                Module m = findModule(arg);
