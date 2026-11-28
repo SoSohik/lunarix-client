@@ -469,7 +469,7 @@ public final class ManagementPanel implements IMinecraft {
       }
 
       float bw = (this.width - 24.0F) / 3.0F;
-      float by = 52.0F;
+      float by = 54.0F;
       this.button(Lang.pick("Новий", "Новый", "New"), 8.0F, by, bw, true, this::createScript, 7.0F, true);
       this.button(Lang.pick("Оновити", "Обновить", "Refresh"), 12.0F + bw, by, bw, true, () -> {}, 7.0F, false);
       this.button(Lang.pick("Редактор", "Редактор", "Editor"), 16.0F + 2.0F * bw, by, bw, true, () -> {
@@ -527,7 +527,15 @@ public final class ManagementPanel implements IMinecraft {
                ColorUtil.replAlpha(running ? ColorUtil.getColor(90, 220, 120, 255) : ColorUtil.getColor(255, 255, 255, 255), 0.85F * this.alpha),
                2.5F * this.unit
             );
-            Fonts.sf_medium.draw(name + ".js", this.x + (x + 20.0F) * this.unit, this.y + (rowY + 4.0F) * this.unit, 7.0F * this.unit, this.color(-920843));
+            Fonts.sf_medium
+               .drawFadingText(
+                  name + ".js",
+                  this.x + (x + 20.0F) * this.unit,
+                  this.y + (rowY + 4.0F) * this.unit,
+                  (w - 160.0F) * this.unit,
+                  this.color(-920843),
+                  7.0F * this.unit
+               );
             this.text(running ? Lang.pick("Працює", "Работает", "Running") : Lang.pick("Вимкнено", "Выключен", "Off"), x + 20.0F, rowY + 15.0F, 6.0F, running ? -16733936 : -7695450);
 
             float clippedY = Math.max(y, rowY);
