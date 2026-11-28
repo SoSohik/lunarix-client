@@ -42,10 +42,10 @@ public class AutoGapple extends Module {
          int slot = this.findGappleSlot();
          if (slot != -1) {
             if (!this.eating) {
-               this.prevSlot = mc.field_1724.method_31548().field_7545;
+               this.prevSlot = mc.field_1724.method_31548().method_67532();
                this.eating = true;
             }
-            mc.field_1724.method_31548().field_7545 = slot;
+            mc.field_1724.method_31548().method_61496(slot);
             mc.field_1690.field_1904.method_23481(true);
             return;
          }
@@ -63,7 +63,7 @@ public class AutoGapple extends Module {
             mc.field_1690.field_1904.method_23481(false);
          }
          if (this.swapBack.getValue() && this.prevSlot != -1 && mc.field_1724 != null) {
-            mc.field_1724.method_31548().field_7545 = this.prevSlot;
+            mc.field_1724.method_31548().method_61496(this.prevSlot);
          }
          this.prevSlot = -1;
       }

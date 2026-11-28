@@ -19,9 +19,9 @@ import ru.mentions.utils.other.Instance;
 @Environment(EnvType.CLIENT)
 public class HitColor extends Module {
    public final ModeSetting mode = new ModeSetting(this, "Режим", "Оба", "Заливка", "Неон обводка", "Оба");
-   public final ColorSetting fillColor = new ColorSetting(this, "Цвет заливки", new Color(255, 60, 110, 120))
+   public final ColorSetting fillColor = new ColorSetting(this, "Цвет заливки", new Color(255, 60, 110, 120).getRGB())
       .setVisible(() -> !this.mode.is("Неон обводка"));
-   public final ColorSetting outlineColor = new ColorSetting(this, "Цвет неона", new Color(0, 255, 220, 255))
+   public final ColorSetting outlineColor = new ColorSetting(this, "Цвет неона", new Color(0, 255, 220, 255).getRGB())
       .setVisible(() -> !this.mode.is("Заливка"));
    public final SliderSetting neonJitter = new SliderSetting(this, "Кривизна неона", 0.35F, 0.0F, 1.0F, 0.05F)
       .setVisible(() -> !this.mode.is("Заливка"));

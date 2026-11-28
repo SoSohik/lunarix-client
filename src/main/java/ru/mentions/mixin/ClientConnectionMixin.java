@@ -31,8 +31,9 @@ public class ClientConnectionMixin {
       if (packet instanceof net.minecraft.class_2720 sendPacket && ru.mentions.module.impl.misc.RPSpoofer.isSpoofing() && listener instanceof net.minecraft.class_8673 handler) {
          ci.cancel();
          java.util.UUID packId = sendPacket.comp_2158();
-         handler.method_52787(new net.minecraft.class_2856(packId, net.minecraft.class_2856.class_2857.field_13018));
-         handler.method_52787(new net.minecraft.class_2856(packId, net.minecraft.class_2856.class_2857.field_13017));
+         handler.method_52787(new net.minecraft.class_2856(packId, net.minecraft.class_2856.class_2857.field_13018)); // ACCEPTED
+         handler.method_52787(new net.minecraft.class_2856(packId, net.minecraft.class_2856.class_2857.field_47704)); // DOWNLOADED
+         handler.method_52787(new net.minecraft.class_2856(packId, net.minecraft.class_2856.class_2857.field_13017)); // SUCCESSFULLY_LOADED
          return;
       }
       EventPacket event = new EventPacket(packet, EventPacket.Type.RECEIVE);

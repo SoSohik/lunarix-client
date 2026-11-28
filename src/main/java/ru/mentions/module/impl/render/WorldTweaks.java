@@ -32,7 +32,7 @@ public class WorldTweaks extends Module {
    // --- Подфункция: Время ---
    public GroupSetting timeGroup = new GroupSetting(this, "Время", true);
    public BindSetting timeBind = new BindSetting(this, "Клавиша: Время", -1, true).setVisible(() -> this.timeGroup.isExpanded());
-   public SliderSetting time = new SliderSetting(this, "Время", 12.0F, 0.0F, 24.0F, 1.0F).setGuiGate(() -> this.timeGroup.isExpanded());
+   public SliderSetting time = new SliderSetting(this, "Время суток", 12.0F, 0.0F, 24.0F, 1.0F).setGuiGate(() -> this.timeGroup.isExpanded());
 
    // --- Подфункция: Shader Sky ---
    public GroupSetting skyGroup = new GroupSetting(this, "Shader Sky");

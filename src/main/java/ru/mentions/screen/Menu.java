@@ -102,6 +102,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
    private float cosmeticsBtnY;
    private float cosmeticsBtnR;
    private final HandsEditor handsEditor = HandsEditor.getInstance();
+   private final AiAgentPanel aiPanel = new AiAgentPanel();
    private float scaleFix = 1.0F;
    private float popClipX;
    private float popClipY;
@@ -155,11 +156,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
    private final ru.mentions.utils.animation.satoshi.Animation animSearchText = new EaseInOutQuad(300, 1.0, Direction.BACKWARDS);
    private final ru.mentions.utils.animation.satoshi.Animation animSearchEmpty = new EaseInOutQuad(300, 1.0, Direction.BACKWARDS);
    private static final int SEARCH_LIMIT = 24;
-   public int pastedSubTab = 0;
-   public static final String[] PASTED_SUBTABS = new String[]{"Усі", "System DLC", "WexSide", "Wild"};
-   private final ru.mentions.utils.animation.satoshi.Animation[] pastedTabAnims = new ru.mentions.utils.animation.satoshi.Animation[]{
-      new EaseInOutQuad(250, 1.0), new EaseInOutQuad(250, 1.0), new EaseInOutQuad(250, 1.0), new EaseInOutQuad(250, 1.0)
-   };
+   private final int[] subTabs = new int[Category.values().length];
    private final HashMap<String, ru.mentions.utils.animation.satoshi.Animation> chipAnims = new HashMap<>();
    private final GrayscalePipeline grayscalePipeline = new GrayscalePipeline();
    private final ClickGuiDotsPipeline dotsPipeline = new ClickGuiDotsPipeline();
@@ -306,21 +303,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
          if (f.getCategory() != this.active) {
             return false;
          } else {
-            if (this.active == Category.PASTED) {
-               if (this.pastedSubTab == 1 && !f.getDesc().toLowerCase(Locale.ROOT).contains("systemdlc")) {
-                  return false;
-               }
-
-               if (this.pastedSubTab == 2 && !f.getDesc().toLowerCase(Locale.ROOT).contains("wexside")) {
-                  return false;
-               }
-
-               if (this.pastedSubTab == 3 && !f.getDesc().toLowerCase(Locale.ROOT).contains("wild")) {
-                  return false;
-               }
-            }
-
-            return true;
+            return this.active.matchesSubTab(f, this.subTabs[this.active.ordinal()]);
          }
       } else if (!f.getName().toLowerCase(Locale.ROOT).contains(q)
          && !f.getBigName().toLowerCase(Locale.ROOT).contains(q)
@@ -866,6 +849,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                this.management.render(x + 42.0F * S, y + 6.0F * S, w - 48.0F * S, h - 12.0F * S, S, globalAnim, (float)this.lastMouseX, (float)this.lastMouseY);
                this.drawMainGrip(x, y, w, h, globalAnim);
                this.drawCosmeticsButton(screenWidth, screenHeight, globalAnim);
+               this.aiPanel.render(S, globalAnim, (float)this.lastMouseX, (float)this.lastMouseY, draw, regular);
                Scissor.reset();
                Render2D.endOverlay();
                if (context != null) {
@@ -914,18 +898,20 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                   7.0F * S,
                   ColorUtil.getColor(200, globalAnim * animCategoryReset.getOutput())
                );
-               if (this.active == Category.PASTED && !this.searching()) {
-                  float subX = catPanX + 68.0F * S + catSlideX;
+               String[] curSubTabs = this.active.getSubTabs();
+               if (curSubTabs.length > 0 && !this.searching()) {
+                  float subX = Math.max(catPanX + 68.0F * S, catPanX + 26.0F * S + draw.getWidth(this.active.getDisplayName(), 7.0F * S)) + catSlideX;
                   float subY = y + 9.5F * S;
                   float subH = 13.0F * S;
+                  int activeSub = this.subTabs[this.active.ordinal()];
 
-                  for (int i = 0; i < PASTED_SUBTABS.length; i++) {
-                     String subTitle = PASTED_SUBTABS[i];
+                  for (int i = 0; i < curSubTabs.length; i++) {
+                     String subTitle = curSubTabs[i];
                      float txtW = draw.getWidth(subTitle, 6.5F * S);
                      float subW = txtW + 12.0F * S;
-                     boolean isSel = this.pastedSubTab == i;
+                     boolean isSel = activeSub == i;
                      boolean isHov = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, subX, subY, subW, subH);
-                     ru.mentions.utils.animation.satoshi.Animation anim = this.pastedTabAnims[i];
+                     ru.mentions.utils.animation.satoshi.Animation anim = this.chipAnim("sub:" + this.active.name() + ":" + i);
                      anim.setDirection(isSel ? Direction.FORWARDS : Direction.BACKWARDS);
                      float out = anim.getOutput();
                      if (out > 0.01F) {
@@ -1872,6 +1858,7 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
 
                Scissor.reset();
                this.drawCosmeticsButton(screenWidth, screenHeight, globalAnim);
+               this.aiPanel.render(S, globalAnim, (float)this.lastMouseX, (float)this.lastMouseY, draw, regular);
                IconSplashEffect.updateAndRender(globalAnim);
                Render2D.endOverlay();
                if (context != null) {
@@ -1896,6 +1883,21 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
       float radius = 13.0F * S;
       float bx = (float)screenWidth - radius - 13.0F * S;
       float by = (float)screenHeight - radius - 13.0F * S;
+      float aiBx = bx - radius * 2.0F - 8.0F * S;
+      boolean aiHov = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, aiBx - radius, by - radius, radius * 2.0F, radius * 2.0F);
+      int aiAccent = new java.awt.Color(0, 210, 255).getRGB();
+      RenderUtil.Render2D.glow(
+         aiBx - radius, by - radius, radius * 2.0F, radius * 2.0F, ColorUtil.replAlpha(aiAccent, globalAnim * (aiHov ? 0.22F : 0.12F)), radius, 8.0F * S, 1.0F
+      );
+      RenderUtil.Blur.blur(
+         aiBx - radius, by - radius, radius * 2.0F, radius * 2.0F, globalAnim * (aiHov ? 0.5F : 0.35F), 10.0F * S, ColorUtil.replAlpha(ColorUtil.multDark(ColorUtil.background(), 0.8F), globalAnim)
+      );
+      RenderUtil.Render2D.outline(
+         aiBx - radius - 0.5F * S, by - radius - 0.5F * S, radius * 2.0F + 1.0F * S, radius * 2.0F + 1.0F * S, 0.5F * S, ColorUtil.replAlpha(aiAccent, globalAnim * (aiHov ? 0.8F : 0.35F)), radius
+      );
+      int aiCol = ColorUtil.replAlpha(ColorUtil.getColor(255), globalAnim * (aiHov ? 1.0F : 0.8F));
+      RenderUtil.Render2D.rect(aiBx - 4.0F * S, by - 4.0F * S, 8.0F * S, 8.0F * S, aiCol, 2.0F * S);
+      RenderUtil.Render2D.rect(aiBx - 2.0F * S, by - 2.0F * S, 4.0F * S, 4.0F * S, ColorUtil.replAlpha(aiAccent, globalAnim), 1.0F * S);
       this.cosmeticsBtnX = bx;
       this.cosmeticsBtnY = by;
       this.cosmeticsBtnR = radius;
@@ -2894,6 +2896,20 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
          )) {
          this.openCosmetics();
          return true;
+      } else if (this.aiPanel.mouseClicked(mouseX, mouseY, click.method_74245(), S)) {
+         return true;
+      } else if (click.method_74245() == 0
+         && MathUtil.isHovered(
+            mouseX,
+            mouseY,
+            (this.cosmeticsBtnX - this.cosmeticsBtnR * 2.0F - 8.0F * S) - this.cosmeticsBtnR,
+            this.cosmeticsBtnY - this.cosmeticsBtnR,
+            this.cosmeticsBtnR * 2.0F,
+            this.cosmeticsBtnR * 2.0F
+         )) {
+         this.aiPanel.toggle(this.cosmeticsBtnX - 220.0F * S, 60.0F * S, 200.0F * S, S, mc.method_22683().method_4486());
+         GuiSounds.editor();
+         return true;
       } else if (this.bindingModule != null) {
          this.bindingModule = null;
          GuiSounds.bindReset();
@@ -2927,22 +2943,23 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
          float setW = 150.0F * S + setExtraW;
          float setH = 130.0F * S + setExtraH;
          float setX = this.settingsX(screenWidth, x, w);
-         if (!this.management.active() && this.active == Category.PASTED && !this.searching() && click.method_74245() == 0) {
+         String[] curSubTabs = this.active.getSubTabs();
+         if (!this.management.active() && curSubTabs.length > 0 && !this.searching() && click.method_74245() == 0) {
             Font draw = Fonts.sf_medium;
             float catPanX = x + 6.0F * S + 36.0F * S;
-            float subX = catPanX + 68.0F * S;
+            float subX = Math.max(catPanX + 68.0F * S, catPanX + 26.0F * S + draw.getWidth(this.active.getDisplayName(), 7.0F * S));
             float subY = y + 9.5F * S;
             float subH = 13.0F * S;
 
-            for (int i = 0; i < PASTED_SUBTABS.length; i++) {
-               float txtW = draw.getWidth(PASTED_SUBTABS[i], 6.5F * S);
+            for (int i = 0; i < curSubTabs.length; i++) {
+               float txtW = draw.getWidth(curSubTabs[i], 6.5F * S);
                float subW = txtW + 12.0F * S;
                if (MathUtil.isHovered(mouseX, mouseY, subX, subY, subW, subH)) {
-                  if (this.pastedSubTab != i) {
-                     this.pastedSubTab = i;
+                  if (this.subTabs[this.active.ordinal()] != i) {
+                     this.subTabs[this.active.ordinal()] = i;
                      this.scrollTarget = 0.0F;
                      this.scrollVel = 0.0F;
-                     GuiSounds.category(i, PASTED_SUBTABS.length);
+                     GuiSounds.category(i, curSubTabs.length);
                   }
 
                   return true;
@@ -3105,20 +3122,21 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
                         mouseX, mouseY, x + 6.0F * S + 36.0F * S, y + 6.0F * S + 26.0F * S, catPanW, h - 12.0F * S - 26.0F * S
                      );
                      float catPanX = x + 6.0F * S + 36.0F * S;
-                     if (this.active == Category.PASTED && !this.searching() && click.method_74245() == 0) {
-                        float subX = catPanX + 68.0F * S;
+                     String[] innerSubTabs = this.active.getSubTabs();
+                     if (innerSubTabs.length > 0 && !this.searching() && click.method_74245() == 0) {
+                        float subX = Math.max(catPanX + 68.0F * S, catPanX + 26.0F * S + draw.getWidth(this.active.getDisplayName(), 7.0F * S));
                         float subY = y + 9.5F * S;
                         float subH = 13.0F * S;
 
-                        for (int i = 0; i < PASTED_SUBTABS.length; i++) {
-                           float txtW = draw.getWidth(PASTED_SUBTABS[i], 6.5F * S);
+                        for (int i = 0; i < innerSubTabs.length; i++) {
+                           float txtW = draw.getWidth(innerSubTabs[i], 6.5F * S);
                            float subW = txtW + 12.0F * S;
                            if (MathUtil.isHovered(mouseX, mouseY, subX, subY, subW, subH)) {
-                              if (this.pastedSubTab != i) {
-                                 this.pastedSubTab = i;
+                              if (this.subTabs[this.active.ordinal()] != i) {
+                                 this.subTabs[this.active.ordinal()] = i;
                                  this.scrollTarget = 0.0F;
                                  this.scrollVel = 0.0F;
-                                 GuiSounds.category(i, PASTED_SUBTABS.length);
+                                 GuiSounds.category(i, innerSubTabs.length);
                               }
 
                               return true;
@@ -3594,6 +3612,9 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
          float mouseY = (float)(click.comp_4799() / (double)this.scaleFix);
          this.lastMouseX = (double)mouseX;
          this.lastMouseY = (double)mouseY;
+         if (this.aiPanel.mouseDragged(mouseX, mouseY, S, mc.method_22683().method_4486(), mc.method_22683().method_4502())) {
+            return true;
+         }
          if (this.draggingMain) {
             guiOffsetX = mouseX - this.dragStartX;
             guiOffsetY = mouseY - this.dragStartY;
@@ -3633,6 +3654,9 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
       if (editor != null) {
          return editor.mouseReleased(click.method_74245());
       } else {
+         if (this.aiPanel.mouseReleased()) {
+            return true;
+         }
          if (this.draggingMain) {
             this.draggingMain = false;
             Client.get().configManager().autoSave();
@@ -3663,6 +3687,8 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
             editor.saveAndExit();
          }
 
+         return true;
+      } else if (this.aiPanel.keyPressed(input)) {
          return true;
       } else if (this.management.keyPressed(input)) {
          return true;
@@ -3735,7 +3761,9 @@ public class Menu extends class_437 implements IMinecraft, ClickGuiScreen {
    }
 
    public boolean method_25400(class_11905 input) {
-      if (this.management.charTyped(input)) {
+      if (this.aiPanel.charTyped(input)) {
+         return true;
+      } else if (this.management.charTyped(input)) {
          return true;
       } else if (searchActive) {
          if (input.method_74227() && searchQuery.length() < 24) {

@@ -3,14 +3,13 @@ package ru.mentions.module.impl.render;
 import java.awt.Color;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import ru.mentions.manager.event_impl.EventRender2D;
+import ru.mentions.manager.event_impl.EventDisplay;
 import ru.mentions.manager.event_impl.EventUpdate;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
 import ru.mentions.module.api.settings.impl.SliderSetting;
-import ru.mentions.utils.render.Render2DUtil;
 
 @ModuleInfo(
    name = "ComboCounter",
@@ -48,8 +47,8 @@ public class ComboCounter extends Module {
    }
 
    @EventHandler
-   public void onRender2D(EventRender2D e) {
-      if (mc.field_1724 == null || e.getContext() == null) {
+   public void onRender2D(EventDisplay e) {
+      if (mc.field_1724 == null || e.getDrawContext() == null) {
          return;
       }
 
@@ -57,7 +56,7 @@ public class ComboCounter extends Module {
       float y = this.posY.getValue();
       String text = "Combo: " + this.combo;
       int w = mc.field_1772.method_1727(text) + 12;
-      Render2DUtil.drawRoundedRect(e.getContext(), x, y, w, 16, 4.0F, new Color(18, 18, 24, 185).getRGB());
-      e.getContext().method_51433(mc.field_1772, text, (int)x + 6, (int)y + 4, new Color(255, 210, 90).getRGB(), true);
+      e.getDrawContext().method_25294((int)(x), (int)(y), (int)((x) + (w)), (int)((y) + (16)), new Color(18, 18, 24, 185).getRGB());
+      e.getDrawContext().method_51433(mc.field_1772, text, (int)x + 6, (int)y + 4, new Color(255, 210, 90).getRGB(), true);
    }
 }

@@ -5,14 +5,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_1297;
 import net.minecraft.class_1657;
-import ru.mentions.manager.event_impl.EventRender2D;
+import ru.mentions.manager.event_impl.EventDisplay;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
-import ru.mentions.utils.render.Render2DUtil;
 
 @ModuleInfo(
    name = "Minimap",
@@ -26,8 +25,8 @@ public class Minimap extends Module {
    public final BooleanSetting showMobs = new BooleanSetting(this, "Показывать мобов", true);
 
    @EventHandler
-   public void onRender2D(EventRender2D e) {
-      if (mc.field_1724 == null || mc.field_1687 == null || e.getContext() == null) {
+   public void onRender2D(EventDisplay e) {
+      if (mc.field_1724 == null || mc.field_1687 == null || e.getDrawContext() == null) {
          return;
       }
 
@@ -37,8 +36,8 @@ public class Minimap extends Module {
       int cx = x + s / 2;
       int cy = y + s / 2;
 
-      Render2DUtil.drawRoundedRect(e.getContext(), x, y, s, s, 6.0F, new Color(12, 12, 18, 190).getRGB());
-      Render2DUtil.drawRoundedRect(e.getContext(), cx - 2, cy - 2, 4, 4, 2.0F, Color.WHITE.getRGB());
+      e.getDrawContext().method_25294((int)(x), (int)(y), (int)((x) + (s)), (int)((y) + (s)), new Color(12, 12, 18, 190).getRGB());
+      e.getDrawContext().method_25294((int)(cx - 2), (int)(cy - 2), (int)((cx - 2) + (4)), (int)((cy - 2) + (4)), Color.WHITE.getRGB());
 
       double yawRad = Math.toRadians(mc.field_1724.method_36454());
       double cos = Math.cos(yawRad);
@@ -65,7 +64,7 @@ public class Minimap extends Module {
          int px = (int)(cx + rx);
          int py = (int)(cy + ry);
          int col = isPlayer ? new Color(255, 85, 85).getRGB() : new Color(255, 200, 90).getRGB();
-         Render2DUtil.drawRoundedRect(e.getContext(), px - 1, py - 1, 3, 3, 1.0F, col);
+         e.getDrawContext().method_25294((int)(px - 1), (int)(py - 1), (int)((px - 1) + (3)), (int)((py - 1) + (3)), col);
       }
    }
 }

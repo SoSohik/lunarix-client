@@ -1,56 +1,57 @@
-# Graph Report - lunarix client  (2026-11-27)
+# Graph Report - lunarix client  (2026-11-28)
 
 ## Corpus Check
-- 1642 files · ~5,250,672 words
+- 1645 files · ~5,257,212 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 513 file(s) not represented in the graph (top: .class 255, .mcmeta 102, .fsh 72)
+- Unclassified: 602 file(s) not represented in the graph (top: .class 344, .mcmeta 102, .fsh 72)
 
 ## Summary
-- 10701 nodes · 39295 edges · 510 communities (117 shown, 393 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 3608 edges (avg confidence: 0.85)
+- 10774 nodes · 39592 edges · 488 communities (120 shown, 368 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 3656 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5554fde0`
+- Built from commit: `9565875a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Module
-- Particle
-- .calculatePlayer2
-- Animation
-- org.spongepowered.asm.mixin.Unique
+- AttackAura
+- Particles
+- .get
+- Menu.java
 - AttackAura.java
 - ItemRender
 - AutoWarden
 - MainMenuScreen
 - Trajectories
 - class_2338
-- .getColor
+- EventDisplay
+- Animation
 - lombok.Generated
 - FontPipeline
-- AutoWarden
+- .getColor
 - Theme
-- .getValue
-- .is
-- GlowEsp
-- MemoryJarIndex
-- class_310
+- ClientPlayerEntityMixin.java
+- .isCleanPass
+- PlasmaPinch.java
+- WetWorldPipeline
+- com.mojang.blaze3d.pipeline.RenderPipeline
 - DualWindowInput.java
 - Particles
 - HandsEditor
-- ModuleState
-- SwapState
+- com.mojang.blaze3d.pipeline.RenderPipeline
+- AutoWarden
 - list
-- StyleDeRotation
+- MathUtil
+- DragComponent
+- GlassOutlinePipeline
+- org.joml.Matrix4f
+- AltManager
+- NotificationManager
+- WorldRenderBatcher.java
 - GlassBlock
-- GlassBlockRenderer
-- ClientPlayerEntityMixin.java
-- .method_25394
-- PotionHelper
-- WorldRenderBatcher
-- BackGroundRendererMixin.java
 - .get
 - ReportHelper
 - Script
@@ -59,25 +60,25 @@
 - AutoSwap
 - FakePlayer.java
 - ReportHelper
-- ChangelogScreen
+- .onTick
 - SquarePlayerPanel
 - SimulatedPlayer
-- ru.mentions.manager.events.orbit.EventHandler
+- ClickPearlModule
 - ShaderEspOutlinePipeline
-- org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
+- list
 - AutoTotem
 - SafeMode
 - Trails
-- TexturePipeline
+- CosmeticsScreen
 - ChatScreenMixin.java
 - GlassFarmer
-- Rotation
-- MaceHelper
+- SettingsPanel
+- FakePlayer.java
 - UAttack
 - StopWatchP
-- org.spongepowered.asm.mixin.injection.Inject
+- AiAgentPanel
 - FontAtlas
-- DiagLog
+- .onRotation
 - Trajectories
 - Trails
 - WorldTweaks
@@ -89,204 +90,197 @@
 - ConfigManager
 - AutoBuyScreen
 - PotionFarmer
-- ProjectileAim
-- BuiltinStyleSource
-- HandledScreenMixin.java
-- com.mojang.blaze3d.pipeline.RenderPipeline
+- EventTick
+- GlassBlockRenderer
+- org.spongepowered.asm.mixin.gen.Accessor
+- TargetEsp
 - AutoReconnect
 - AdvancedRotationProcess
 - .randomInt
 - com.mojang.blaze3d.buffers.GpuBuffer
 - AutoEventsService
-- AutoBuyScreen
-- TargetEsp
-- InventoryMove
+- AutoBuyRule
+- LivingEntityRendererScaleMixin.java
 - .get
+- LightningTargetESP
 - EventBus
 - Images
 - SimulatedPlayerInput
 - NeuroModel
 - PreviewSettings
 - JumpCube
-- NeuroManager
+- LivingEntityMixin.java
 - CosmeticsScreen
 - CustomBuffs
-- AutoParser
-- FreeLook
-- CosmeticsScreen
+- org.spongepowered.asm.mixin.injection.Inject
+- Easing
 - InventoryPresetManager
+- PreviewEditor
 - DiscordRPC
 - Emotions
 - LambdaListener.java
-- org.spongepowered.asm.mixin.gen.Accessor
-- Echo.java
-- .r2d
+- .onRotation
+- BackGroundRendererMixin.java
 - BlockListSetting
 - .method_25402
-- PearlTracer.java
+- PearlTracer
 - NeuroModel
-- UBoxPoints
+- UBoxPoints.java
 - GlassBlockRenderer
 - PenguinCompanion
 - Pet
-- PotionWheelScreen
-- LightningTargetESP
+- MouseMixin.java
+- CosmeticEntry
 - CleanupScreen
-- org.spongepowered.asm.mixin.Mixin
-- InterFace
+- BlurPipeline
+- element
 - TriplePickerScreen
-- .attackEntity
-- PreviewContext
-- AutoTool
+- DanjHelper
+- .onRender
+- MusicHud
+- RectPipeline
+- ShaderLoaderMixin.java
 - ChinaHatFeatureRenderer.java
-- EmoteLibrary
-- Easing
-- FakePlayer
+- HandAnimationEvent
+- ModuleState
 - TargetPearl
-- EmotePlayback
+- EmoteLibrary
 - CosmeticsManager
 - AutoParser
-- HandAnimationEvent
-- NotificationManager
+- MemoryModeConfig
 - ChatHudMixin.java
-- MusicHud
-- Actions
-- EventDisplay
+- ChatHudMixin.java
+- InterFace
+- MousePressEvent
 - ScriptManager
-- LivingEntityMixin.java
-- class_476
-- EmotionRegistry
+- CombatTargeting
+- UrlImageTexture
+- MoneyFarm
+- .onRotation
 - LunarixNet
-- com.mojang.blaze3d.pipeline.RenderPipeline
+- .r2d
 - MoveEvent
-- WardenHelper
-- Emotions
+- WardenHelper.java
 - .method_25394
 - UBoxPoints
-- com.google.gson.JsonObject
+- GeoBone
 - .attackEntity
 - GeoAnimation
-- PixelGridSetting
-- EntityEsp.java
+- PositionedSoundInstanceMixin.java
+- FriendManager
 - .fail
-- ModNameFilter
+- .invoke20
+- com.sun.jna.Structure
+- PreLaunch.java
 - Optimization
 - CameraMixin.java
-- CrystalAura
+- Cooldowns
 - AttackAura.java
-- ShaderSkyRenderer
-- BaseFinder
-- ShaderEsp
+- MemoryJarIndex
+- EmotionRegistry
 - AttackUtil
-- .setEnabled
+- class_1293
 - AutoEndPathfinder
 - AutoResell
-- .execute
-- ParticleType
+- Echo.java
+- AutoEZ
 - Lang
 - MacroManager
-- FriendManager
-- PreLaunch.java
-- SimulatedPlayerInput
+- .isEnabled
+- SpookyTimeLimitRotation
+- ColorSetting
 - SoundUtil.java
-- .onInitializeClient
-- ConfigManager
+- PlayerListEntryMixin.java
+- WayCommand
 - AutoBuy
-- Easing
-- NameProtect
+- LogTidier
+- TextFactoryEvent
 - com.sun.jna.platform.win32.WinNT.HANDLE
 - AutoResell
 - Projection
-- .get
+- IListener
 - SquarePlayerPanel.java
 - StateCleaner
-- .moduleManager
+- org.spongepowered.asm.mixin.Mixin
 - PreviewSettings
-- .onRotation
+- org.spongepowered.asm.mixin.Unique
 - ClickHelper
 - .close
 - .onRotation
-- .onSetVisible
-- AutoWardenLootTracker
+- HandledScreenMixin.java
+- SwingAnimation.java
 - CommandManager
-- Focus.java
+- ListSetting
 - IEventBus
+- .onEnable
 - InputEvent
-- SpookyTimeLimitRotation
-- StopWatch
+- .onRotation
+- Prism
+- MoveEvent
 - UseCooldowns
 - PotionTracker
-- JumpCircle
+- FiniteLoopStrategy
 - AutoReconnect
-- .getVisible
-- Animation
-- MemoryModeConfig
-- AlertHelper
+- PixelGridSetting
+- Actions
+- DiagLog
+- AutoPotion.java
 - WayCommand
-- PositionedSoundInstanceMixin.java
-- ItemEsp
+- MenuRaysPipeline
 - AutoEnd.java
-- HitBubble
-- ClientTheme
-- ClickGui
-- MoveEvent
-- KeyBinds
-- class_1293
-- SoundUtil.java
-- GameRenderMixin.java
-- Prism
-- AutoPotion
-- WayCommand
+- GlassHandsRenderEvent
+- AimBot.java
+- class_2338
+- .mentions$getBossBars
+- MainMenuShaderRenderer
+- AutoGapple
+- .eventHandler
+- State
+- MediaKeys
+- EventScreenRender
+- IconSplashEffect
+- ModeSettingHud
+- .addChatMessage
 - Easing
-- EventLook
+- com.google.gson.JsonObject
 - SpookyTimeLimitRotation
-- WetWorldPipeline
+- ClickGuiDotsPipeline
 - AutoBuyScreen
-- ListSetting
-- DualWindowService
-- Prediction
-- .isEnabled
-- HitRefraction
+- RussianItemNames
+- ScreenMirror
+- ReplayScreen.java
+- RotationTask
+- .getValue
 - compile_potion.py
 - Pose
-- ShaderStore
-- NeuroNet
+- MaintenanceInit.java
+- IrisCompat
 - .traceBlock
-- net.fabricmc.api.Environment
+- ru.mentions.module.api.Module
 - LyricParticle3D
-- .getValue
+- CrossHair
 - KineticLyrics.java
-- DragComponent
-- LavaFogModifierMixin.java
-- AutoArmor
-- PlayerChams.java
-- ClickGuiDotsPipeline
-- CosmeticRenderLayers.java
+- NameProtect
+- Rotation
+- JitterPreset
+- SpeedPreset
 - ModeSettingHud
 - launcher
-- AutoDuel
-- MaintenanceInit.java
-- .missingItems
-- CameraPositionEvent
-- .onUpdate
-- LyricLineSplitter
+- GlowBlurPipeline
+- BooleanSettingHud
+- GpsHud
+- KineticLyrics.java
+- JoinAction
 - class_5908
-- class_5908
-- MenuRaysPipeline
-- StopWatchShadow
-- BodyGlow
-- StyleSource
 - Override
-- HalftoneDotsPipeline
-- MainMenuShaderRenderer
-- FiniteLoopStrategy
+- HotbarAnimatorMixin.java
 - net.fabricmc.api.Environment
 - ScanWorldRenderer
-- ItemReplacer
-- ScanLinesPipeline
-- State
+- LyricLineSplitter
+- InventoryPresetOverlay
+- MoneyFarmState
 - EASE_IN_BOUNCE
-- com.sun.jna.Structure
+- CameraPositionEvent
 - GlobalsCommand
 - EASE_IN_CIRC
 - EASE_IN_CUBIC
@@ -309,34 +303,26 @@
 - EASE_OUT_QUAD
 - EASE_OUT_QUART
 - EASE_OUT_QUINT
-- Vec3f
-- DisconnectedScreenAccessor.java
-- NotificationSound
+- SimulatedPlayerInput
+- MotionBlur
+- MediaTextureUtil
 - RenderItemEvent
-- State
-- EventPacket
-- MessageAccessor.java
-- ModeSettingHud
-- State
-- AutoPenisBuilder
-- MoneyFarmState
-- Speed
-- LunarixWatermarkRenderer.java
-- MediaKeys
-- PlasmaPinch
-- .thumbnail
-- ScreenCloseEvent
-- DashSpark
-- WorldCubes
-- .onUpdate
-- ChatScreenAccessor.java
+- EventHandler
+- Focus.java
+- AimAssistSystem
+- SupplyKind
+- AutoWardenLootTracker
+- CosmeticRenderLayers.java
+- .scanSpotifyWindow
+- WorldRendererMixin.java
+- DiscordRPC
+- CosmeticFeatureRenderer.java
 - MotionBlurPipeline
-- ChestStealer
 
 ## God Nodes (most connected - your core abstractions)
-1. `Module` - 363 edges
-2. `EventHandler` - 302 edges
-3. `ModuleInfo` - 230 edges
+1. `Module` - 362 edges
+2. `EventHandler` - 298 edges
+3. `ModuleInfo` - 228 edges
 4. `AutoWarden` - 224 edges
 5. `AutoEnd` - 199 edges
 6. `SliderSetting` - 175 edges
@@ -360,267 +346,275 @@
 ## Import Cycles
 - None detected.
 
-## Communities (510 total, 393 thin omitted)
+## Communities (488 total, 368 thin omitted)
 
 ### Community 0 - "Module"
+Cohesion: 0.06
+Nodes (45): Category, COMBAT, MACROS, MOVEMENT, OTHER, PASTED, PLAYER, RENDER (+37 more)
+
+### Community 3 - ".get"
 Cohesion: 0.04
-Nodes (57): Client, CleanupModule, EventTick, EventUpdate, EventHandler, Category, COMBAT, MACROS (+49 more)
+Nodes (5): BindCommand, ConfigManager, ModuleManager, EditorButton, Operation
 
-### Community 3 - "Animation"
+### Community 4 - "Menu.java"
 Cohesion: 0.05
-Nodes (11): ArrayListHud, Row, element, Potions, EffectData, UseTrackerHud, Row, InventoryPresetScreen (+3 more)
-
-### Community 4 - "org.spongepowered.asm.mixin.Unique"
-Cohesion: 0.08
-Nodes (4): ItemStackTooltipMixin, KeyboardInputMixin, MinecraftClientResourcePackMixin, SplashOverlayMixin
+Nodes (14): ButtonSetting, ISetting, Setting, UseTrackerHud, Row, PanelRow, Animation, Counter (+6 more)
 
 ### Community 5 - "AttackAura.java"
-Cohesion: 0.05
-Nodes (4): AutoEnd, PvpCooldown, TargetScanResult, TargetSelection
+Cohesion: 0.04
+Nodes (5): AutoEnd, LootRecord, PvpCooldown, TargetScanResult, TargetSelection
 
 ### Community 7 - "AutoWarden"
 Cohesion: 0.01
 Nodes (135): Keyboard, KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6 (+127 more)
 
 ### Community 8 - "MainMenuScreen"
-Cohesion: 0.02
-Nodes (15): GameMenuScreenMixin, MentionsPauseLayout, TripleWheelScreen, EditorButton, MainMenuScreen, MenuButton, MenuParticle, TimeOfDay (+7 more)
+Cohesion: 0.03
+Nodes (12): TripleWheelScreen, Particle, AltManagerScreen, RowAnims, MainMenuScreen, MenuButton, MenuParticle, TimeOfDay (+4 more)
 
 ### Community 9 - "Trajectories"
-Cohesion: 0.15
-Nodes (4): Trajectories, Prediction, RibbonData, SmoothedState
+Cohesion: 0.11
+Nodes (6): ItemReplacer, CachedModel, Trajectories, Prediction, RibbonData, SmoothedState
 
-### Community 12 - ".getColor"
-Cohesion: 0.04
-Nodes (9): InventoryPresetOverlay, DragSetting, DynamicIsland, HealthHud, Information, ScoreLine, WaterMark, Font (+1 more)
+### Community 12 - "EventDisplay"
+Cohesion: 0.11
+Nodes (4): EventDisplay, Potions, EffectData, TargetHud
 
 ### Community 14 - "lombok.Generated"
-Cohesion: 0.03
-Nodes (6): ActionEvent, EventScreenRender, MotionEvent, VisualRotEvent, ColorSetting, GlassHands
+Cohesion: 0.04
+Nodes (5): ActionEvent, MotionEvent, ScreenCloseEvent, VisualRotEvent, GlassHands
 
 ### Community 15 - "FontPipeline"
 Cohesion: 0.06
 Nodes (7): ColorFormatting, ColorTag, FontAtlas, FontPipeline, ColorAdvance, FontRenderer, Glyph
 
-### Community 16 - "AutoWarden"
+### Community 16 - ".getColor"
+Cohesion: 0.04
+Nodes (8): Information, ScoreLine, WaterMark, EditorWidgets, InventoryPresetScreen, Row, Font, RollingText
+
+### Community 17 - "Theme"
+Cohesion: 0.06
+Nodes (18): GuiManager, Theme, AKAR, BLUE, EMERALD, GOLD, MIDNIGHT, NIGHT (+10 more)
+
+### Community 18 - "ClientPlayerEntityMixin.java"
+Cohesion: 0.10
+Nodes (3): UsingItemEvent, ClientPlayerEntityMixin, ClientPlayerInteractionManagerMixin
+
+### Community 20 - "PlasmaPinch.java"
+Cohesion: 0.08
+Nodes (7): AttackEvent, HitBoxes, UseTracker, RefractionWave, PlasmaPinch, PinchEffect, PlasmaSpark
+
+### Community 22 - "com.mojang.blaze3d.pipeline.RenderPipeline"
+Cohesion: 0.12
+Nodes (8): Grybochki, ColorGradePipeline, FontChunk, removeEldestEntry(), GrayscalePipeline, HalftoneDotsPipeline, KawaseBlurPipeline, ScanLinesPipeline
+
+### Community 23 - "DualWindowInput.java"
+Cohesion: 0.05
+Nodes (9): ClientPlayerInteractionManagerAccessor, DualWindowFocusInputMixin, DualWindowInputUtilMixin, DualWindowKeyboardInputAccessor, DualWindowKeyboardInputMixin, DualWindowMouseInputAccessor, DualWindowMouseInputMixin, DualWindowInput (+1 more)
+
+### Community 24 - "Particles"
+Cohesion: 0.08
+Nodes (10): Particle, ParticleType, BLOOM, CIRCLE, DOLLAR, HEART, PUMPKIN, SNOOW (+2 more)
+
+### Community 25 - "HandsEditor"
+Cohesion: 0.09
+Nodes (4): Hands, Rect, HandsEditor, HandBounds
+
+### Community 26 - "com.mojang.blaze3d.pipeline.RenderPipeline"
+Cohesion: 0.04
+Nodes (5): EventRender3D, JumpCircle, Circle, WorldCubes, RenderPipelineHelper
+
+### Community 27 - "AutoWarden"
 Cohesion: 0.05
 Nodes (10): SupplyKind, FOOD, INVISIBILITY, SPEED, AutoWarden, FarmAnarchyPlan, HomePurpose, FARM_RETURN (+2 more)
 
-### Community 17 - "Theme"
-Cohesion: 0.08
-Nodes (15): GuiManager, Theme, AKAR, BLUE, EMERALD, GOLD, MIDNIGHT, NIGHT (+7 more)
+### Community 31 - "GlassOutlinePipeline"
+Cohesion: 0.09
+Nodes (4): BurningHandsPipeline, GlassCompositePipeline, GlassOutlinePipeline, MaskDiffPipeline
 
-### Community 18 - ".getValue"
-Cohesion: 0.10
-Nodes (3): AimBot, Sprint, AimSmoothing
-
-### Community 21 - "MemoryJarIndex"
+### Community 32 - "org.joml.Matrix4f"
 Cohesion: 0.06
-Nodes (6): FabricEntrypoints, MemoryClassLoader, MemoryJarIndex, MemoryConnection, MemoryMode, MemoryResourceHandler
+Nodes (10): PreviewTransform, KillEffect, KillBeam, KillPoint, TotemGhost, Dust, Ghost, Shard (+2 more)
 
-### Community 22 - "class_310"
-Cohesion: 0.15
-Nodes (5): ColorGradePipeline, FontChunk, removeEldestEntry(), GlowBlurPipeline, GrayscalePipeline
+### Community 33 - "AltManager"
+Cohesion: 0.18
+Nodes (4): Account, Type, OFFLINE, AltManager
 
-### Community 23 - "DualWindowInput.java"
-Cohesion: 0.04
-Nodes (11): ClientPlayerInteractionManagerAccessor, DualWindowFocusInputMixin, DualWindowInputUtilMixin, DualWindowKeyBindingInputAccessor, DualWindowKeyboardInputAccessor, DualWindowMouseInputAccessor, DualWindowMouseInputMixin, LivingEntityRendererAccessor (+3 more)
-
-### Community 25 - "HandsEditor"
-Cohesion: 0.04
-Nodes (8): CrosshairEditor, EditorWidgets, Rect, SettingsPanel, PanelRow, HandsEditor, HandBounds, PreviewEditor
-
-### Community 26 - "ModuleState"
-Cohesion: 0.04
-Nodes (12): CleanupPipeline, Mode, LIVE, OFFLINE, StepTracker, LogTidier, MaintenanceInit, ModuleState (+4 more)
-
-### Community 27 - "SwapState"
-Cohesion: 0.13
-Nodes (14): SwapState, CLOSING, IDLE, RETURNING, SWAPPED, SWAPPING, USING, UseState (+6 more)
-
-### Community 28 - "list"
-Cohesion: 0.03
-Nodes (8): Command, GlobalsCommand, MacroCommand, PrefixCommand, DiagCommand, ChatUtils, FontInitializer, FrameTextures
-
-### Community 29 - "StyleDeRotation"
-Cohesion: 0.17
-Nodes (4): CursorTrajectoryLibrary, Trajectory, TrajectoryMatch, StyleDeRotation
-
-### Community 31 - "GlassBlockRenderer"
-Cohesion: 0.05
-Nodes (5): BurningHandsPipeline, GlassBlockRenderer, GlassCompositePipeline, GlassOutlinePipeline, MaskDiffPipeline
-
-### Community 32 - "ClientPlayerEntityMixin.java"
+### Community 34 - "NotificationManager"
 Cohesion: 0.06
-Nodes (5): UsingItemEvent, ClientPlayerEntityMixin, ClientPlayerInteractionManagerMixin, MouseMixin, ZoomSystem
-
-### Community 33 - ".method_25394"
-Cohesion: 0.08
-Nodes (6): Account, Type, OFFLINE, AltManager, AltManagerScreen, RowAnims
-
-### Community 34 - "PotionHelper"
-Cohesion: 0.16
-Nodes (3): PotionHelper, PotionEntry, SlotRef
+Nodes (11): PotionHelper, PotionEntry, SlotRef, PotionWheelScreen, NotificationManager, Entry, Type, EFFECT (+3 more)
 
 ### Community 37 - ".get"
 Cohesion: 0.05
-Nodes (14): ManagementPanel, Hit, Operation, Tab, CONFIGS, EVENTS, FRIENDS, GPS (+6 more)
+Nodes (13): ManagementPanel, Hit, Tab, CONFIGS, EVENTS, FRIENDS, GPS, MACROS (+5 more)
 
 ### Community 38 - "ReportHelper"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (9): DecoyRenamer, FileUnlinker, Outcome, DELETED, FAILED, RENAMED, FsOps, Op (+1 more)
 
 ### Community 39 - "Script"
 Cohesion: 0.06
 Nodes (6): Script, LoopStrategy, ScriptStep, ScriptTickStep, ScriptAction, StopWatch
 
+### Community 40 - ".onRotation"
+Cohesion: 0.08
+Nodes (4): BuiltinStyleSource, StyleSource, StyleSpec, AbstractStyleRotation
+
 ### Community 41 - "ColorUtil"
 Cohesion: 0.04
-Nodes (20): ArmorHud, ScoreBoardHud, EmotionPickerScreen, Easings, Direction, BACKWARDS, FORWARDS, EaseInOutQuad (+12 more)
+Nodes (16): SplashOverlayMixin, DragSetting, ScoreBoardHud, EmotionPickerScreen, ThemeColor, Easings, IMinecraft, ColorUtil (+8 more)
 
 ### Community 42 - "AutoSwap"
-Cohesion: 0.08
-Nodes (4): AutoGapple, AutoSwap, ItemTarget, SpearSwap
+Cohesion: 0.09
+Nodes (3): AutoSwap, ItemTarget, StopWatchShadow
 
-### Community 43 - "FakePlayer.java"
-Cohesion: 0.11
-Nodes (3): AutoEndNavigator, RoutePlan, AutoWardenNavigator
+### Community 44 - "ReportHelper"
+Cohesion: 0.05
+Nodes (3): InventoryMove, QueuedPacket, ReportHelper
 
 ### Community 46 - "SquarePlayerPanel"
-Cohesion: 0.07
-Nodes (7): SquarePlayerPanel, PlayerState, IDLE, PAUSED, PLAYING, STOPPED, SquarePlayerScreen
+Cohesion: 0.09
+Nodes (6): SquarePlayerPanel, PlayerState, IDLE, PAUSED, PLAYING, STOPPED
 
-### Community 48 - "ru.mentions.manager.events.orbit.EventHandler"
+### Community 50 - "list"
 Cohesion: 0.05
-Nodes (4): HistoricalPosition, StaffAlert, ScanWorld, WaypointEntry
-
-### Community 50 - "org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable"
-Cohesion: 0.08
-Nodes (6): BlockColorsMixin, ChatScreenMixin, RenderTickCounterDynamicMixin, ShaderLoaderMixin, SoundSystemMixin, StatusEffectFogModifierMixin
-
-### Community 52 - "SafeMode"
-Cohesion: 0.10
-Nodes (3): Theme, ThemeColor, ThemeManager
+Nodes (11): Client, Command, CommandManager, CfgCommand, MacroCommand, NeuroCommand, PrefixCommand, DiagCommand (+3 more)
 
 ### Community 53 - "Trails"
 Cohesion: 0.11
 Nodes (4): FireFlies, FirePart, SparkPart, TrailPart
 
-### Community 54 - "TexturePipeline"
-Cohesion: 0.06
-Nodes (6): BlurPipeline, DrawBatcher, Batched, FocusBlurPipeline, TexturePipeline, TexDraw
-
 ### Community 56 - "GlassFarmer"
 Cohesion: 0.15
 Nodes (4): GlassFarmer, State, BUILDING, DIGGING
 
-### Community 57 - "Rotation"
-Cohesion: 0.03
-Nodes (25): FreeLookUtil, Rotation, RotationProcess, AttackAura, DeRotUtil, FocusedDeRotation, FunTimeBypassRotation, FuntimeNewRotation (+17 more)
-
 ### Community 61 - "StopWatchP"
-Cohesion: 0.11
-Nodes (3): AntiAFK, AutoFish, StopWatchP
-
-### Community 62 - "org.spongepowered.asm.mixin.injection.Inject"
-Cohesion: 0.04
-Nodes (11): ClientMixin, CosmeticFeatureMixin, DualWindowKeyboardInputMixin, HotbarAnimatorMixin, InGameHudMixin, InGameOverlayRendererMixin, LivingEntityRendererScaleMixin, MinecraftClientDisconnectMixin (+3 more)
+Cohesion: 0.08
+Nodes (5): AutoArmor, CrystalAura, AntiAFK, AutoFish, StopWatchP
 
 ### Community 63 - "FontAtlas"
 Cohesion: 0.09
 Nodes (3): SafeMode, SafeModeOverlay, Control
 
-### Community 64 - "DiagLog"
-Cohesion: 0.13
-Nodes (3): DiagEntry, DiagLog, MixinMemoryBootstrap
+### Community 64 - ".onRotation"
+Cohesion: 0.09
+Nodes (5): DeRotUtil, NeuralDeRotation, NewDeRotation, PolarDeRotation, GCDUtil
 
 ### Community 66 - "Trails"
-Cohesion: 0.10
-Nodes (4): Trails, DashBase, DashCubic, DashTexture
+Cohesion: 0.09
+Nodes (5): Trails, DashBase, DashCubic, DashSpark, DashTexture
 
 ### Community 71 - "LrcLibClient"
 Cohesion: 0.22
 Nodes (3): LrcLibClient, LrcParser, LyricLine
 
-### Community 73 - "ConfigManager"
-Cohesion: 0.06
-Nodes (5): GlassHandsRenderEvent, Phase, POST, PRE, GlassHandsRenderer
+### Community 72 - "TimerUtil"
+Cohesion: 0.05
+Nodes (7): Speed, Spider, AutoClanUpgrade, AutoDuel, BaseFinder, Region, TimerUtil
 
 ### Community 74 - "AutoBuyScreen"
 Cohesion: 0.12
 Nodes (3): SpecCommand, BiomeEffectSoundPlayerMixin, Spectator
 
-### Community 79 - "com.mojang.blaze3d.pipeline.RenderPipeline"
-Cohesion: 0.07
-Nodes (10): PreviewTransform, KillEffect, KillBeam, KillPoint, TotemGhost, Dust, Ghost, Shard (+2 more)
+### Community 76 - "EventTick"
+Cohesion: 0.04
+Nodes (15): EventKey, EventTick, BindSetting, ClickGui, NoSlow, FreeLook, AutoInvest, AutoStorage (+7 more)
+
+### Community 78 - "org.spongepowered.asm.mixin.gen.Accessor"
+Cohesion: 0.08
+Nodes (7): ChatScreenAccessor, DisconnectedScreenAccessor, DualWindowKeyBindingInputAccessor, DualWindowScrollInputAccessor, DualWindowToggleKeyInputAccessor, MessageAccessor, MinecraftClientAccessor
 
 ### Community 81 - "AdvancedRotationProcess"
-Cohesion: 0.06
-Nodes (8): AdvancedRotationProcess, AdvancedRotationConfig, RotationTask, AIM, IDLE, RESET, DanjHelper, DanjBlockData
+Cohesion: 0.09
+Nodes (7): AdvancedRotationProcess, AdvancedRotationConfig, RotationTask, AIM, IDLE, RESET, Rotation
 
 ### Community 82 - ".randomInt"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (7): ChestTimer, AutoWardenSequenceTracker, AnarchyChest, CoordinateStats, LiveTimer, PredictedTimer, TimerPrediction
 
 ### Community 83 - "com.mojang.blaze3d.buffers.GpuBuffer"
+Cohesion: 0.06
+Nodes (8): CircleProgressPipeline, DrawBatcher, Batched, OutlinePipeline, TexturePipeline, TexDraw, UniformArrayPipeline, Chunk
+
+### Community 85 - "AutoBuyRule"
 Cohesion: 0.08
-Nodes (5): CircleProgressPipeline, OutlinePipeline, RectPipeline, UniformArrayPipeline, Chunk
+Nodes (6): EventScreenKey, AutoBuyPresets, AutoBuyRule, AutoBuyRules, AutoParser, FoundLot
+
+### Community 86 - "LivingEntityRendererScaleMixin.java"
+Cohesion: 0.11
+Nodes (3): EntityRendererMixin, LivingEntityRendererScaleMixin, SpinBotMixin
 
 ### Community 88 - ".get"
-Cohesion: 0.10
-Nodes (6): LambdaFactoryInfo, LambdaListener, Factory, LookupFactory, of(), IrisCompat
+Cohesion: 0.19
+Nodes (4): LambdaListener, Factory, LookupFactory, of()
 
-### Community 90 - "EventBus"
-Cohesion: 0.13
-Nodes (3): EventBus, IListener, ListOperations
+### Community 97 - "LivingEntityMixin.java"
+Cohesion: 0.12
+Nodes (3): SwingDurationEvent, LivingEntityMixin, StatusEffectFogModifierMixin
 
 ### Community 98 - "CosmeticsScreen"
-Cohesion: 0.12
-Nodes (5): Structures, ActiveStructure, BlockChange, PendingSound, PlacementBatch
+Cohesion: 0.16
+Nodes (3): Structures, PendingSound, PlacementBatch
 
 ### Community 99 - "CustomBuffs"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (6): CustomBuffs, BuffType, ARROW, POTION, CustomBuff, EffectRequirement
 
-### Community 100 - "AutoParser"
-Cohesion: 0.14
-Nodes (3): AutoBuyRule, AutoParser, FoundLot
+### Community 100 - "org.spongepowered.asm.mixin.injection.Inject"
+Cohesion: 0.05
+Nodes (10): BipedEmotionMixin, ClientMixin, GameRenderMixin, InGameHudMixin, InGameOverlayRendererMixin, LavaFogModifierMixin, MinecraftClientDisconnectMixin, PotionCollisionMixin (+2 more)
 
-### Community 104 - "InventoryPresetManager"
+### Community 101 - "Easing"
+Cohesion: 0.09
+Nodes (13): Ease, BACK_OUT, BOUNCE_OUT, CIRC_OUT, CUBIC_OUT, ELASTIC_OUT, EXPO_OUT, LINEAR (+5 more)
+
+### Community 103 - "InventoryPresetManager"
 Cohesion: 0.06
 Nodes (11): InventoryPreset, Entry, InventoryPresetManager, ClickStep, MissingItem, SlotState, CORRECT, MISSING (+3 more)
 
 ### Community 105 - "DiscordRPC"
 Cohesion: 0.11
-Nodes (4): DiscordRichPresence, DiscordRPC, Loader, DiscordRPCManager
+Nodes (5): DiscordRichPresence, DiscordRPC, Loader, DiscordRPCManager, RPC
 
 ### Community 106 - "Emotions"
 Cohesion: 0.06
 Nodes (33): MoneyFarmState2, AIMING_CRAFTING_TABLE, BUY_CLICK_LIME_PANE, BUY_CLOSING_SHOP, BUY_FIND_EMERALD, BUY_FIND_GOLD_INGOT, BUY_OPENING_SHOP, BUY_WAITING_CONFIRM (+25 more)
 
-### Community 108 - "org.spongepowered.asm.mixin.gen.Accessor"
-Cohesion: 0.15
-Nodes (3): DualWindowScrollInputAccessor, EntityAccessor, LivingEntityAccessor
+### Community 108 - ".onRotation"
+Cohesion: 0.17
+Nodes (4): CursorTrajectoryLibrary, Trajectory, TrajectoryMatch, StyleDeRotation
 
 ### Community 112 - ".method_25402"
 Cohesion: 0.03
 Nodes (7): OverlayEditor, OverlayEditors, Menu2, Hit, Menu, GuiParticle, GuiSounds
 
+### Community 114 - "NeuroModel"
+Cohesion: 0.05
+Nodes (4): NeuroManager, NeuroModel, Prediction, NeuroNet
+
 ### Community 118 - "PenguinCompanion"
 Cohesion: 0.20
 Nodes (3): PenguinCompanion, MeshGroup, NanalyMesh
 
-### Community 124 - "org.spongepowered.asm.mixin.Mixin"
-Cohesion: 0.04
-Nodes (16): AtmosphericFogModifierMixin, ChatAnimatorMixin, ClientConnectionMixin, ClientWorldMixin, ClientWorldPropertiesMixin, DualWindowToggleKeyInputAccessor, ItemEntityRendererMixin, ItemReplacerMixin (+8 more)
+### Community 125 - "element"
+Cohesion: 0.10
+Nodes (8): ArmorHud, ArrayListHud, Row, element, HealthHud, HudModuleOrder, KeyBinds, Notify
 
 ### Community 126 - "TriplePickerScreen"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (3): Wings, WingPoint, WingPose
 
-### Community 134 - "Easing"
-Cohesion: 0.14
-Nodes (12): Ease, BACK_OUT, BOUNCE_OUT, CIRC_OUT, CUBIC_OUT, ELASTIC_OUT, EXPO_OUT, LINEAR (+4 more)
+### Community 129 - "MusicHud"
+Cohesion: 0.23
+Nodes (6): MusicHud, Control, NEXT, PLAY_PAUSE, PREVIOUS, MediaState
+
+### Community 135 - "ModuleState"
+Cohesion: 0.06
+Nodes (9): CleanupPipeline, Mode, LIVE, OFFLINE, StepTracker, ModuleState, FileLockState, FREE (+1 more)
+
+### Community 137 - "EmoteLibrary"
+Cohesion: 0.10
+Nodes (3): EmoteLibrary, EmoteMetadata, EmotePlayback
 
 ### Community 138 - "CosmeticsManager"
 Cohesion: 0.10
@@ -630,53 +624,41 @@ Nodes (8): CosmeticEntry, CosmeticsManager, CosmeticType, BACKPACK, CAPE, HAT, P
 Cohesion: 0.08
 Nodes (22): RotationType, CUSTOMAURA, FOCUSED_DE, FUNTIME, FUNTIME_BYPASS, FUNTIME_NEW, HVH, MATRIX (+14 more)
 
-### Community 141 - "NotificationManager"
-Cohesion: 0.19
-Nodes (7): NotificationManager, Entry, Type, EFFECT, INFO, MODULE, WARNING
-
-### Community 143 - "MusicHud"
-Cohesion: 0.12
-Nodes (7): MousePressEvent, MusicHud, Control, NEXT, PLAY_PAUSE, PREVIOUS, MediaState
-
-### Community 145 - "EventDisplay"
+### Community 140 - "MemoryModeConfig"
 Cohesion: 0.09
-Nodes (3): EventDisplay, Notify, TargetHud
+Nodes (6): PayloadSource, Origin, NONE, RESOURCE, TLS, MemoryModeConfig
 
-### Community 149 - "EmotionRegistry"
-Cohesion: 0.32
-Nodes (4): EmotionRegistry, Emotion, Section, ALL
-
-### Community 151 - "com.mojang.blaze3d.pipeline.RenderPipeline"
-Cohesion: 0.04
-Nodes (6): EventRender3D, WorldLoadEvent, EntityEsp, Svetoch, Particle, RenderPipelineHelper
+### Community 149 - ".onRotation"
+Cohesion: 0.35
+Nodes (3): ShardACRotation, Angles, Axis
 
 ### Community 152 - "MoveEvent"
 Cohesion: 0.09
 Nodes (22): Mode, AUTO_WAIT_BUDGET, AUTO_WAIT_JOIN, BUY_CONFIRM, BUY_OPEN, BUY_READ, CRAFT, CRAFT_FILL (+14 more)
 
-### Community 158 - "com.google.gson.JsonObject"
-Cohesion: 0.09
-Nodes (7): GeoBone, GeoCube, GeoModel, GeoModelParser, GeoQuad, GeoRenderer, GeoTransforms
-
 ### Community 160 - "GeoAnimation"
-Cohesion: 0.21
+Cohesion: 0.23
 Nodes (4): GeoAnimation, BoneTrack, Keyframes, GeoAnimationParser
 
-### Community 164 - "EntityEsp.java"
-Cohesion: 0.07
-Nodes (5): AutoEZ, PendingMessage, AimAssistSystem, AutoAccept, NameTag
-
 ### Community 165 - ".fail"
-Cohesion: 0.08
-Nodes (7): PreLaunch, StateCleaner, UnsafeHolder, JarLockReleaser, UnsafeHolder, Cooldowns, CooldownEntry
+Cohesion: 0.10
+Nodes (5): PreLaunch, StateCleaner, UnsafeHolder, JarLockReleaser, UnsafeHolder
+
+### Community 168 - "PreLaunch.java"
+Cohesion: 0.09
+Nodes (3): LogSuppressor, ModNameFilter, AutoWardenPaths
 
 ### Community 169 - "Optimization"
-Cohesion: 0.09
+Cohesion: 0.11
 Nodes (3): Optimization, MinecraftCaps, RenderOptionOverride
 
-### Community 173 - "ShaderSkyRenderer"
-Cohesion: 0.09
-Nodes (4): Grybochki, FogBlurPipeline, KawaseBlurPipeline, ShaderSkyRenderer
+### Community 173 - "MemoryJarIndex"
+Cohesion: 0.06
+Nodes (7): FabricEntrypoints, MemoryClassLoader, MemoryJarIndex, MemoryConnection, MemoryMode, MemoryResourceHandler, MixinMemoryBootstrap
+
+### Community 174 - "EmotionRegistry"
+Cohesion: 0.29
+Nodes (4): EmotionRegistry, Emotion, Section, ALL
 
 ### Community 178 - "AutoEndPathfinder"
 Cohesion: 0.11
@@ -686,77 +668,101 @@ Nodes (18): CycleState, ANARCHY_WAIT, DARENA_WAIT, DEPOSIT, ENTER_PORTAL, FARM_R
 Cohesion: 0.11
 Nodes (18): CycleState, DEPOSIT, FARM_ANARCHY_WAIT, FIND_DEPOSIT, FIND_SUPPLY, HOME_WAIT, LOOTING, OPEN_DEPOSIT (+10 more)
 
-### Community 182 - "ParticleType"
-Cohesion: 0.15
-Nodes (9): ParticleType, BLOOM, CIRCLE, DOLLAR, HEART, PUMPKIN, SNOOW, STAR (+1 more)
-
 ### Community 183 - "Lang"
 Cohesion: 0.17
 Nodes (5): Lang, Language, ENGLISH, RUSSIAN, UKRAINIAN
 
-### Community 189 - ".onInitializeClient"
-Cohesion: 0.09
-Nodes (3): CommandManager, ComponentManager, AutoBuyKeys
+### Community 185 - ".isEnabled"
+Cohesion: 0.04
+Nodes (9): GpsCommand, EntityMixin, HandledScreenAccessor, InventoryScreenMixin, MixinHandledScreen, RenderTickCounterDynamicMixin, SoundSystemMixin, TitleScreenMixin (+1 more)
 
-### Community 190 - "ConfigManager"
-Cohesion: 0.08
-Nodes (4): BindCommand, CfgCommand, ConfigManager, ModuleManager
+### Community 187 - "ColorSetting"
+Cohesion: 0.06
+Nodes (5): ColorSetting, GlowEsp, ItemEsp, ShaderEsp, ShaderEspRenderer
 
-### Community 194 - "com.sun.jna.platform.win32.WinNT.HANDLE"
-Cohesion: 0.09
-Nodes (6): NtApi, Win32Api, WNDENUMPROC, DarkUtils, DwmApi, User32
+### Community 200 - "org.spongepowered.asm.mixin.Mixin"
+Cohesion: 0.04
+Nodes (16): AtmosphericFogModifierMixin, ChatAnimatorMixin, ClientConnectionMixin, ClientWorldMixin, ClientWorldPropertiesMixin, CosmeticFeatureMixin, DualWindowRenderMixin, ItemEntityRendererMixin (+8 more)
 
-### Community 200 - ".moduleManager"
-Cohesion: 0.05
-Nodes (6): GpsCommand, EntryListBackgroundMixin, HandledScreenAccessor, InventoryScreenMixin, MixinHandledScreen, LockSlot
+### Community 201 - "PreviewSettings"
+Cohesion: 0.06
+Nodes (3): PreviewSettings, DelimiterSetting, GroupSetting
 
-### Community 204 - ".onRotation"
-Cohesion: 0.35
-Nodes (3): ShardACRotation, Angles, Axis
+### Community 204 - "org.spongepowered.asm.mixin.Unique"
+Cohesion: 0.07
+Nodes (5): EntryListBackgroundMixin, GameMenuScreenMixin, MentionsPauseLayout, ItemStackTooltipMixin, MinecraftClientResourcePackMixin
 
 ### Community 206 - "ClickHelper"
-Cohesion: 0.04
-Nodes (4): ClickPearlModule, ClickHelper, ElytraHelper, AutoStorage
+Cohesion: 0.03
+Nodes (28): AutoTool, State, IDLE, MINING, PREPARE_RESTORE, PREPARE_SWAP, ClickHelper, ElytraHelper (+20 more)
 
-### Community 210 - "AutoWardenLootTracker"
-Cohesion: 0.36
-Nodes (3): AutoWardenLootTracker, LootStats, ObservedLoot
+### Community 214 - ".onEnable"
+Cohesion: 0.10
+Nodes (3): CleanupModule, AntiBot, Gamma
 
-### Community 215 - "InputEvent"
-Cohesion: 0.14
-Nodes (3): CameraPositionEvent, InputEvent, FreeCamera
+### Community 216 - ".onRotation"
+Cohesion: 0.29
+Nodes (3): FunTimeRotation, JitterPreset, SpeedPreset
 
 ### Community 219 - "UseCooldowns"
-Cohesion: 0.06
-Nodes (18): UseTracker, UseCooldowns, Buff, ABSORPTION, FIRE_RESISTANCE, REGENERATION, RESISTANCE, SPEED (+10 more)
+Cohesion: 0.08
+Nodes (17): UseCooldowns, Buff, ABSORPTION, FIRE_RESISTANCE, REGENERATION, RESISTANCE, SPEED, STRENGTH (+9 more)
 
 ### Community 220 - "PotionTracker"
 Cohesion: 0.23
 Nodes (3): PotionTracker, Attribution, Impact
 
-### Community 226 - "MemoryModeConfig"
-Cohesion: 0.09
-Nodes (6): PayloadSource, Origin, NONE, RESOURCE, TLS, MemoryModeConfig
+### Community 222 - "AutoReconnect"
+Cohesion: 0.11
+Nodes (3): ScreenAccessor, ScreenRenderMixin, AutoReconnect
+
+### Community 226 - "DiagLog"
+Cohesion: 0.05
+Nodes (7): DiagEntry, DiagLog, Dormancy, PackScreenMixin, AiAgentScreen, DarkUtils, DwmApi
+
+### Community 227 - "AutoPotion.java"
+Cohesion: 0.07
+Nodes (6): MultiBooleanSetting, AlertHelper, Alert, AutoAccept, WorldTracker, AutoPotion
 
 ### Community 231 - "AutoEnd.java"
-Cohesion: 0.03
-Nodes (5): BossBarHudAccessor, StringSetting, NoSlow, ClientInteractionAccess, ServerUtil
+Cohesion: 0.04
+Nodes (4): EventUpdate, BossBarHudAccessor, StringSetting, SPJoiner
 
-### Community 237 - "KeyBinds"
-Cohesion: 0.47
-Nodes (3): HudModuleOrder, KeyBinds, Row
+### Community 232 - "GlassHandsRenderEvent"
+Cohesion: 0.31
+Nodes (4): GlassHandsRenderEvent, Phase, POST, PRE
+
+### Community 233 - "AimBot.java"
+Cohesion: 0.04
+Nodes (4): AimBot, TriggerBot, EntityEsp, TriggerTiming
+
+### Community 239 - "State"
+Cohesion: 0.33
+Nodes (6): State, CLICK_RELIST, CLICK_STORAGE, CLOSE, IDLE, OPEN_AH
+
+### Community 244 - ".addChatMessage"
+Cohesion: 0.05
+Nodes (5): ChatTranslate, Replay, ReplayFrame, Emotions, WaypointEntry
 
 ### Community 245 - "Easing"
 Cohesion: 0.20
 Nodes (5): Easing, EASE_IN_EXPO, EASE_IN_OUT_QUAD, EASE_IN_QUINT, EASE_OUT_SINE
 
-### Community 253 - "DualWindowService"
-Cohesion: 0.09
-Nodes (3): DualWindowRenderMixin, ScreenMirror, FramebufferBridge
+### Community 246 - "com.google.gson.JsonObject"
+Cohesion: 0.12
+Nodes (6): GeoBone, GeoCube, GeoModel, GeoModelParser, GeoQuad, Vec3f
 
-### Community 255 - ".isEnabled"
+### Community 251 - "AutoBuyScreen"
 Cohesion: 0.07
-Nodes (3): EntityMixin, EntityRendererMixin, SkyRenderingMixin
+Nodes (4): AutoBuyScreen, ChangelogScreen, ChangeItem, MenuStyle
+
+### Community 255 - "RotationTask"
+Cohesion: 0.50
+Nodes (4): RotationTask, AIM, IDLE, RESET
+
+### Community 256 - ".getValue"
+Cohesion: 0.03
+Nodes (7): EventLook, SpearSwap, ClientTheme, GradientPreset, ItemRenderData, ViewModel, AimSmoothing
 
 ### Community 258 - "Pose"
 Cohesion: 0.26
@@ -766,13 +772,13 @@ Nodes (8): CosmeticAnimator, Playback, Pose, ELYTRA, IDLE, SNEAKING, SWIMMING, W
 Cohesion: 0.25
 Nodes (8): SellState, IDLE, LOOKING_AT_AUCTION, NEXT_PAGE, READING_PRICES, SEND, WAIT_BEFORE_SELL, WAITING_AH_OPEN
 
-### Community 262 - "net.fabricmc.api.Environment"
-Cohesion: 0.04
-Nodes (52): AutoCart, AutoDodge, AutoPearlCatch, AutoSoup, AutoTrap, Backtrack, CriticalsPlus, NoEntityTrace (+44 more)
+### Community 262 - "ru.mentions.module.api.Module"
+Cohesion: 0.02
+Nodes (55): AutoCart, AutoDodge, AutoPearlCatch, AutoSoup, AutoTrap, Backtrack, HistoricalPosition, CriticalsPlus (+47 more)
 
-### Community 264 - ".getValue"
-Cohesion: 0.04
-Nodes (6): PinchEffect, PlasmaSpark, CrossHair, PixelConsumer, ViewModel, AutoInvest
+### Community 268 - "Rotation"
+Cohesion: 0.16
+Nodes (11): RotationProcess, AttackAura, FocusedDeRotation, FuntimeNewRotation, HvHRotation, MatrixRotation, SpaceTimeRotation, SpookyTimeNewRotation (+3 more)
 
 ### Community 273 - "ModeSettingHud"
 Cohesion: 0.33
@@ -782,13 +788,9 @@ Nodes (6): FarmState, BONEMEAL, BREAKING, FIND_SPOT, PLACE, SCAN_TREE
 Cohesion: 0.18
 Nodes (10): client_version, fabric_loader, files, launcher, filename, sha1, size, url (+2 more)
 
-### Community 287 - ".onUpdate"
-Cohesion: 0.15
+### Community 287 - "JoinAction"
+Cohesion: 0.29
 Nodes (4): JoinAction, CRAFT, NONE, SEARCH
-
-### Community 288 - "LyricLineSplitter"
-Cohesion: 0.50
-Nodes (4): SupplyKind, FOOD, INVISIBILITY, SPEED
 
 ### Community 303 - "Override"
 Cohesion: 0.22
@@ -796,59 +798,55 @@ Nodes (4): EASE_IN_BACK, EASE_IN_OUT_QUINT, EASE_IN_QUART, EASE_OUT_ELASTIC
 
 ### Community 312 - "net.fabricmc.api.Environment"
 Cohesion: 0.02
-Nodes (52): FlagRenderer, Translations, AttackEvent, EventJump, EventKey, EventType, KeepSprintEvent, CancellableEvent (+44 more)
+Nodes (39): FlagRenderer, Translations, EventJump, EventType, KeepSprintEvent, CancellableEvent, Event, EventPriority (+31 more)
 
 ### Community 315 - "ScanWorldRenderer"
-Cohesion: 0.12
-Nodes (3): ScanWorldCompositePipeline, ScanWorldRenderer, Scan
+Cohesion: 0.08
+Nodes (4): ScanWorldCompositePipeline, ScanWorldRenderer, Scan, ShaderSkyRenderer
 
-### Community 326 - "State"
-Cohesion: 0.33
-Nodes (6): State, CLICK_RELIST, CLICK_STORAGE, CLOSE, IDLE, OPEN_AH
-
-### Community 409 - "State"
-Cohesion: 0.40
-Nodes (5): State, IDLE, MINING, PREPARE_RESTORE, PREPARE_SWAP
-
-### Community 410 - "EventPacket"
-Cohesion: 0.10
-Nodes (4): EventPacket, Type, RECEIVE, SEND
-
-### Community 426 - "State"
-Cohesion: 0.40
-Nodes (5): State, CLOSING, IDLE, MOVING_ITEMS, WAITING_FOR_OPEN
-
-### Community 450 - "MoneyFarmState"
+### Community 326 - "MoneyFarmState"
 Cohesion: 0.50
 Nodes (4): MoneyFarmState, ITEM, PLANKS, STICKS
 
-### Community 491 - ".thumbnail"
-Cohesion: 0.11
-Nodes (4): CapeRenderer, Shape, CosmeticFeatureRenderer, CosmeticsPreview
+### Community 410 - "EventHandler"
+Cohesion: 0.04
+Nodes (10): EventPacket, Type, RECEIVE, SEND, WorldLoadEvent, EventHandler, FreeLookUtil, MaceHelper (+2 more)
 
-### Community 510 - "ChestStealer"
-Cohesion: 0.14
-Nodes (6): ChestStealer, EcState, CLOSING_EC, IDLE, MOVING_TO_EC, WAITING_EC
+### Community 419 - "SupplyKind"
+Cohesion: 0.50
+Nodes (4): SupplyKind, FOOD, INVISIBILITY, SPEED
+
+### Community 421 - "AutoWardenLootTracker"
+Cohesion: 0.36
+Nodes (3): AutoWardenLootTracker, LootStats, ObservedLoot
+
+### Community 456 - "WorldRendererMixin.java"
+Cohesion: 0.06
+Nodes (5): BlockColorsMixin, SkyRenderingMixin, WetWorldCaptureMixin, WorldRendererMixin, LevelProjection
+
+### Community 491 - "CosmeticFeatureRenderer.java"
+Cohesion: 0.13
+Nodes (3): CapeRenderer, Shape, CosmeticFeatureRenderer
 
 ## Knowledge Gaps
 - **417 isolated node(s):** `COMBAT`, `MACROS`, `MOVEMENT`, `OTHER`, `PASTED` (+412 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 1478 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **393 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 1471 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **368 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AutoWarden` connect `AutoWarden` to `Module`, `LyricLineSplitter`, `net.fabricmc.api.Environment`, `AutoEnd.java`, `.onRender`, `ColorUtil`, `class_2338`, `FakePlayer.java`, `AutoEndPathfinder`, `.randomInt`, `AutoResell`, `AutoWardenLootTracker`, `net.fabricmc.api.Environment`, `EventPacket`, `list`, `NeuroModel`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `AutoEnd` connect `AttackAura.java` to `Module`, `ru.mentions.module.api.Module`, `AutoEnd.java`, `.mentions$getBossBars`, `FakePlayer.java`, `AutoEndPathfinder`, `EventHandler`, `AutoWarden`, `list`, `NeuroModel`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **What connects `COMBAT`, `MACROS`, `MOVEMENT` to the rest of the system?**
   _417 weakly-connected nodes found - possible missing edges._
 - **Should `Module` be split into smaller, more focused modules?**
-  _Cohesion score 0.03702928870292887 - nodes in this community are weakly interconnected._
-- **Why does `AutoBuyScreen` connect `AutoBuyScreen` to `Module`, `ColorUtil`, `.getColor`, `.setEnabled`, `AutoBuyScreen`, `net.fabricmc.api.Environment`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
-- **Should `Particle` be split into smaller, more focused modules?**
-  _Cohesion score 0.12648221343873517 - nodes in this community are weakly interconnected._
-- **Why does `Module` connect `Module` to `AttackAura.java`, `.getColor`, `lombok.Generated`, `AutoWarden`, `.getValue`, `.is`, `GlowEsp`, `class_310`, `HandsEditor`, `list`, `GlassBlock`, `ClientPlayerEntityMixin.java`, `PotionHelper`, `ColorUtil`, `ReportHelper`, `Trails`, `ChatScreenMixin.java`, `GlassFarmer`, `Rotation`, `FakePlayer.java`, `MaceHelper`, `StopWatchP`, `FontAtlas`, `Trails`, `BlockEsp`, `PreviewContext`, `TimerUtil`, `PotionFarmer`, `AdvancedRotationProcess`, `InventoryMove`, `SimulatedPlayerInput`, `PreviewSettings`, `JumpCube`, `CosmeticsScreen`, `AutoParser`, `FreeLook`, `LambdaListener.java`, `Echo.java`, `BlockListSetting`, `.method_25402`, `PearlTracer.java`, `PenguinCompanion`, `TriplePickerScreen`, `.attackEntity`, `AutoTool`, `ChinaHatFeatureRenderer.java`, `FakePlayer`, `TargetPearl`, `class_476`, `com.mojang.blaze3d.pipeline.RenderPipeline`, `WardenHelper`, `PixelGridSetting`, `EntityEsp.java`, `CrystalAura`, `AttackAura.java`, `ShaderSkyRenderer`, `BaseFinder`, `ShaderEsp`, `.setEnabled`, `.onInitializeClient`, `ConfigManager`, `AutoBuy`, `NameProtect`, `AutoResell`, `.get`, `.moduleManager`, `PreviewSettings`, `ClickHelper`, `.onDisable`, `InputEvent`, `UseCooldowns`, `JumpCircle`, `AutoReconnect`, `.getVisible`, `Animation`, `AlertHelper`, `ItemEsp`, `AutoEnd.java`, `ClickGui`, `KeyBinds`, `Prism`, `AutoPotion`, `ListSetting`, `.isEnabled`, `HitRefraction`, `.getValue`, `DragComponent`, `AutoArmor`, `PlayerChams.java`, `AutoDuel`, `net.fabricmc.api.Environment`, `GlobalsCommand`, `ModeSettingHud`, `Speed`, `org.joml.Vector2f`, `PlasmaPinch`, `WorldCubes`, `ChestStealer`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
-- **Should `.calculatePlayer2` be split into smaller, more focused modules?**
-  _Cohesion score 0.0957983193277311 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06427015250544663 - nodes in this community are weakly interconnected._
+- **Why does `AutoWarden` connect `AutoWarden` to `Module`, `SupplyKind`, `AutoWardenLootTracker`, `ru.mentions.module.api.Module`, `AutoEnd.java`, `ColorUtil`, `class_2338`, `AutoEndPathfinder`, `.randomInt`, `AutoResell`, `net.fabricmc.api.Environment`, `EventHandler`, `list`, `NeuroModel`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Should `AttackAura` be split into smaller, more focused modules?**
+  _Cohesion score 0.0647342995169082 - nodes in this community are weakly interconnected._
+- **Why does `Module` connect `Module` to `.get`, `Menu.java`, `AttackAura.java`, `Animation`, `lombok.Generated`, `.getColor`, `PlasmaPinch.java`, `com.mojang.blaze3d.pipeline.RenderPipeline`, `HandsEditor`, `com.mojang.blaze3d.pipeline.RenderPipeline`, `AutoWarden`, `list`, `DragComponent`, `NotificationManager`, `GlassBlock`, `ColorUtil`, `ReportHelper`, `list`, `Trails`, `ChatScreenMixin.java`, `GlassFarmer`, `SettingsPanel`, `FakePlayer.java`, `StopWatchP`, `FontAtlas`, `Trails`, `BlockEsp`, `TimerUtil`, `PotionFarmer`, `EventTick`, `AutoBuyRule`, `SimulatedPlayerInput`, `PreviewSettings`, `JumpCube`, `CosmeticsScreen`, `org.spongepowered.asm.mixin.injection.Inject`, `PreviewEditor`, `LambdaListener.java`, `BlockListSetting`, `.method_25402`, `PearlTracer`, `PenguinCompanion`, `element`, `TriplePickerScreen`, `DanjHelper`, `ChinaHatFeatureRenderer.java`, `TargetPearl`, `ChatHudMixin.java`, `MoneyFarm`, `WardenHelper.java`, `.onDisable`, `AttackAura.java`, `Echo.java`, `.isEnabled`, `ColorSetting`, `AutoBuy`, `AutoResell`, `PreviewSettings`, `ClickHelper`, `SwingAnimation.java`, `ListSetting`, `.onEnable`, `Prism`, `AutoReconnect`, `PixelGridSetting`, `DiagLog`, `AutoPotion.java`, `AutoEnd.java`, `AimBot.java`, `.eventHandler`, `ModeSettingHud`, `.addChatMessage`, `.getValue`, `NameProtect`, `BooleanSettingHud`, `GpsHud`, `net.fabricmc.api.Environment`, `GlobalsCommand`, `EventHandler`, `AimAssistSystem`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Should `Particles` be split into smaller, more focused modules?**
+  _Cohesion score 0.1039136302294197 - nodes in this community are weakly interconnected._

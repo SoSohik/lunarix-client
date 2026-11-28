@@ -30,8 +30,8 @@ public class Strafe extends Module {
          return;
       }
 
-      float forward = mc.field_1724.field_3913.field_3905;
-      float strafe = mc.field_1724.field_3913.field_3907;
+      float forward = (mc.field_1690.field_1894.method_1434() ? 1.0F : 0.0F) - (mc.field_1690.field_1881.method_1434() ? 1.0F : 0.0F);
+      float strafe = (mc.field_1690.field_1913.method_1434() ? 1.0F : 0.0F) - (mc.field_1690.field_1849.method_1434() ? 1.0F : 0.0F);
       if (forward == 0.0F && strafe == 0.0F) {
          return;
       }

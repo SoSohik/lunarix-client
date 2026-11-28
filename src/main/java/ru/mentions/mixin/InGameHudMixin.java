@@ -70,7 +70,7 @@ public abstract class InGameHudMixin {
    private void removeVanillaCrosshair(class_332 context, class_9779 tickCounter, CallbackInfo ci) {
       try {
          CrossHair crosshairModule = CrossHair.getInstance();
-         if (crosshairModule.isEnabled()) {
+         if (crosshairModule.isEnabled() && !ru.mentions.window.DualWindowService.isCleanPass()) {
             ci.cancel();
          }
       } catch (Exception var5) {

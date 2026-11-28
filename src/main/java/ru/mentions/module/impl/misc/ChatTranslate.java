@@ -33,7 +33,7 @@ public class ChatTranslate extends Module {
       if (!this.isEnabled() || text == null || text.isBlank()) {
          return;
       }
-      String lang = this.targetLang.getMode();
+      String lang = this.targetLang.getValue();
       new Thread(() -> {
          try {
             String q = URLEncoder.encode(text, StandardCharsets.UTF_8);

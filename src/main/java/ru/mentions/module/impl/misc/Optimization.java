@@ -3,16 +3,14 @@ package ru.mentions.module.impl.misc;
 import java.util.function.BinaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.ClientStopping;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
 import net.minecraft.class_310;
 import net.minecraft.class_315;
 import net.minecraft.class_4061;
 import net.minecraft.class_4063;
 import net.minecraft.class_4066;
 import net.minecraft.class_7172;
+import ru.mentions.manager.event_impl.EventTick;
+import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
@@ -111,19 +109,12 @@ public final class Optimization extends Module {
       }
 
       instance = this;
-      if (!lifecycleRegistered) {
-         lifecycleRegistered = true;
-         ClientTickEvents.END_CLIENT_TICK.register((EndTick)client -> {
-            if (instance != null) {
-               instance.pollMinecraft(client);
-            }
-         });
-         ClientLifecycleEvents.CLIENT_STOPPING.register((ClientStopping)client -> {
-            if (instance != null) {
-               instance.stopping = true;
-               instance.restoreMinecraft();
-            }
-         });
+   }
+
+   @EventHandler
+   public void onTick(EventTick e) {
+      if (mc != null) {
+         this.pollMinecraft(mc);
       }
    }
 

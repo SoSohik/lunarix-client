@@ -297,6 +297,11 @@ public class AimBot extends Module {
                   float pitchDelta = class_3532.method_15393(targetPitch - currentPitch);
                   float absYaw = Math.abs(yawDelta);
                   float absPitch = Math.abs(pitchDelta);
+                  float verticalDeadZone = Math.max(0.6F, this.aimDeadZone.getValue() * 2.0F);
+                  if (absPitch < verticalDeadZone) {
+                     pitchDelta = 0.0F;
+                     absPitch = 0.0F;
+                  }
                   float easeYaw = 1.0F;
                   float easePitch = 1.0F;
                   float jitterYaw = 0.0F;
@@ -320,7 +325,7 @@ public class AimBot extends Module {
                         }
 
                         jitterYaw = this.heldJitterYaw;
-                        jitterPitch = this.heldJitterPitch;
+                        jitterPitch = 0.0F;
                      }
                   }
 

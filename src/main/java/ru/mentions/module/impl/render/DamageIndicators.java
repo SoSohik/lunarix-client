@@ -10,7 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_1297;
 import net.minecraft.class_1309;
-import ru.mentions.manager.event_impl.EventRender2D;
+import ru.mentions.manager.event_impl.EventDisplay;
 import ru.mentions.manager.event_impl.EventUpdate;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
@@ -71,8 +71,8 @@ public class DamageIndicators extends Module {
    }
 
    @EventHandler
-   public void onRender2D(EventRender2D e) {
-      if (mc.field_1724 == null || e.getContext() == null || this.popups.isEmpty()) {
+   public void onRender2D(EventDisplay e) {
+      if (mc.field_1724 == null || e.getDrawContext() == null || this.popups.isEmpty()) {
          return;
       }
 
@@ -82,7 +82,7 @@ public class DamageIndicators extends Module {
       for (int i = 0; i < this.popups.size(); i++) {
          DamagePopup p = this.popups.get(i);
          float offset = (now - p.createdAt) / 45.0F;
-         e.getContext().method_51433(mc.field_1772, p.text, cx, (int)(cy - offset - i * 11), p.color, true);
+         e.getDrawContext().method_51433(mc.field_1772, p.text, cx, (int)(cy - offset - i * 11), p.color, true);
       }
    }
 }

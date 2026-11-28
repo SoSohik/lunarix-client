@@ -27,7 +27,7 @@ public class NoCobweb extends Module {
 
       if (mc.field_1687.method_8320(mc.field_1724.method_24515()).method_26204() == class_2246.field_10343) {
          double yaw = Math.toRadians(mc.field_1724.method_36454());
-         float forward = mc.field_1724.field_3913.field_3905;
+         float forward = (mc.field_1690.field_1894.method_1434() ? 1.0F : 0.0F) - (mc.field_1690.field_1881.method_1434() ? 1.0F : 0.0F);
          if (forward != 0.0F) {
             double spd = this.speed.getValue() * Math.signum(forward);
             mc.field_1724.method_18800(-Math.sin(yaw) * spd, mc.field_1724.method_18798().field_1351, Math.cos(yaw) * spd);

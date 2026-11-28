@@ -324,11 +324,9 @@ public class AutoSwap extends Module {
             } else {
                int slotB = this.findLegitSlotEx(firstTarget.item, firstTarget.onlyEnchanted, slotA);
                class_1799 offhandStack = mc.field_1724.method_6079();
-               int primary = this.duoUseSecond && slotB != -1 ? slotB : slotA;
-               int secondary = primary == slotA ? slotB : slotA;
                int chosen = -1;
 
-               for (int candidate : new int[]{primary, secondary}) {
+               for (int candidate : new int[]{slotA, slotB}) {
                   if (candidate == -1) {
                      continue;
                   }
@@ -341,7 +339,6 @@ public class AutoSwap extends Module {
                   }
                }
 
-               this.duoUseSecond = !this.duoUseSecond;
                if (chosen == -1) {
                   if (this.swaprender.getValue()) {
                      NotificationManager.send(firstTarget.name + " уже в руке", NotificationManager.Type.INFO, 1500L);
@@ -718,20 +715,8 @@ public class AutoSwap extends Module {
             int handlerSlot = i < 9 ? i + 36 : i;
             if (handlerSlot != excludeSlot) {
                class_1799 s = mc.field_1724.method_31548().method_5438(i);
-               if (s.method_7909() == class_1802.field_8288 && s.method_7958()) {
+               if (s.method_7909() == class_1802.field_8288 && (!onlyEnchanted || s.method_7958())) {
                   return handlerSlot;
-               }
-            }
-         }
-
-         if (!onlyEnchanted) {
-            for (int var5 = 0; var5 < 36; var5++) {
-               int handlerSlot = var5 < 9 ? var5 + 36 : var5;
-               if (handlerSlot != excludeSlot) {
-                  class_1799 s = mc.field_1724.method_31548().method_5438(var5);
-                  if (s.method_7909() == class_1802.field_8288) {
-                     return handlerSlot;
-                  }
                }
             }
          }

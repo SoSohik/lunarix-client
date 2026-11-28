@@ -116,7 +116,7 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
    private final List<Menu2.Hit> hits = new ArrayList<>();
    private final ManagementPanel management = new ManagementPanel();
    private Category active = Category.COMBAT;
-   public int pastedSubTab = 0;
+   private final int[] subTabs = new int[Category.values().length];
    private Module expanded = null;
    private float scrollTarget = 0.0F;
    private float scrollAnim = 0.0F;
@@ -294,21 +294,7 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
          if (f.getCategory() != this.active) {
             return false;
          } else {
-            if (this.active == Category.PASTED) {
-               if (this.pastedSubTab == 1 && !f.getDesc().toLowerCase(Locale.ROOT).contains("systemdlc")) {
-                  return false;
-               }
-
-               if (this.pastedSubTab == 2 && !f.getDesc().toLowerCase(Locale.ROOT).contains("wexside")) {
-                  return false;
-               }
-
-               if (this.pastedSubTab == 3 && !f.getDesc().toLowerCase(Locale.ROOT).contains("wild")) {
-                  return false;
-               }
-            }
-
-            return true;
+            return this.active.matchesSubTab(f, this.subTabs[this.active.ordinal()]);
          }
       } else if (!f.getName().toLowerCase(Locale.ROOT).contains(q)
          && !f.getBigName().toLowerCase(Locale.ROOT).contains(q)
@@ -900,7 +886,46 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
    private void drawCards(float g) {
       List<Module> modules = this.visibleModules();
       float unit = this.u;
-      Scissor.enable(this.contentX, this.contentY, this.contentW, this.contentH, 2.0F);
+      String[] curSubTabs = this.searching() ? new String[0] : this.active.getSubTabs();
+      float subHeaderH = 0.0F;
+      if (curSubTabs.length > 0) {
+         Font subFont = Fonts.sf_medium;
+         float subX = this.contentX;
+         float subY = this.contentY + 2.0F * unit;
+         float subH = 14.0F * unit;
+         int activeSub = this.subTabs[this.active.ordinal()];
+         for (int i = 0; i < curSubTabs.length; i++) {
+            String subTitle = curSubTabs[i];
+            float subW = subFont.getWidth(subTitle, 6.5F * unit) + 12.0F * unit;
+            boolean isSel = activeSub == i;
+            boolean isHov = MathUtil.isHovered((float)this.lastMouseX, (float)this.lastMouseY, subX, subY, subW, subH);
+            ru.mentions.utils.animation.satoshi.Animation anim = this.chipAnim("sub:" + this.active.name() + ":" + i);
+            anim.setDirection(isSel ? Direction.FORWARDS : Direction.BACKWARDS);
+            float out = anim.getOutput();
+            if (out > 0.01F) {
+               RenderUtil.Render2D.rect(subX, subY, subW, subH, ColorUtil.replAlpha(ColorUtil.client(), g * out * 0.25F), 4.0F * unit);
+               RenderUtil.Render2D.outline(subX, subY, subW, subH, 0.5F * unit, ColorUtil.replAlpha(ColorUtil.client(), g * out * 0.7F), 4.0F * unit);
+            } else {
+               RenderUtil.Render2D.rect(subX, subY, subW, subH, ColorUtil.getColor(255, (isHov ? 0.08F : 0.035F) * g), 4.0F * unit);
+            }
+            int txtCol = isSel ? ColorUtil.getColor(255, g) : ColorUtil.getColor(200, (isHov ? 0.95F : 0.6F) * g);
+            subFont.drawCentered(subTitle, subX + subW / 2.0F, subY + 3.5F * unit, 6.5F * unit, txtCol);
+            int capturedIdx = i;
+            this.hit(subX, subY, subW, subH, 0, () -> {
+               if (this.subTabs[this.active.ordinal()] != capturedIdx) {
+                  this.subTabs[this.active.ordinal()] = capturedIdx;
+                  this.scrollTarget = 0.0F;
+                  this.scrollVel = 0.0F;
+                  GuiSounds.category(capturedIdx, curSubTabs.length);
+               }
+            });
+            subX += subW + 4.0F * unit;
+         }
+         subHeaderH = 19.0F * unit;
+      }
+
+      float cardsTop = this.contentY + subHeaderH;
+      Scissor.enable(this.contentX, cardsTop, this.contentW, Math.max(1.0F, this.contentH - subHeaderH), 2.0F);
       float scrollFactor = 1.0F - (float)Math.exp((double)(-15.0F * this.lastDeltaTime));
       this.scrollAnim = this.scrollAnim + (this.scrollTarget - this.scrollAnim) * scrollFactor;
       if (Math.abs(this.scrollTarget - this.scrollAnim) < 0.1F) {
@@ -911,7 +936,7 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
       float[] columnY = new float[3];
 
       for (int c = 0; c < 3; c++) {
-         columnY[c] = this.contentY + 4.0F * unit - this.scrollAnim;
+         columnY[c] = cardsTop + 4.0F * unit - this.scrollAnim;
       }
 
       int index = 0;
@@ -921,7 +946,7 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
          float x = this.contentX + (float)col * (this.colW + 7.0F * unit);
          float y = columnY[col];
          float h = this.cardHeight(f);
-         if (y + h >= this.contentY - 40.0F * unit && y <= this.contentY + this.contentH + 40.0F * unit) {
+         if (y + h >= cardsTop - 40.0F * unit && y <= this.contentY + this.contentH + 40.0F * unit) {
             this.drawCard(f, x, y, h, g);
          }
 
@@ -935,7 +960,7 @@ public class Menu2 extends class_437 implements IMinecraft, ClickGuiScreen {
          tallest = Math.max(tallest, columnY[c]);
       }
 
-      this.maxScroll = Math.max(0.0F, tallest + this.scrollAnim - (this.contentY + 4.0F * unit) - (this.contentH - 4.0F * unit));
+      this.maxScroll = Math.max(0.0F, tallest + this.scrollAnim - (cardsTop + 4.0F * unit) - (this.contentH - subHeaderH - 4.0F * unit));
       if (this.scrollTarget > this.maxScroll) {
          this.scrollTarget = this.maxScroll;
       }

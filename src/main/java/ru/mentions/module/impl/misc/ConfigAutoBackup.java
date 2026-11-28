@@ -17,7 +17,6 @@ import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.utils.math.ChatUtils;
-import ru.mentions.utils.math.TimerUtil;
 
 @ModuleInfo(
    name = "ConfigAutoBackup",
@@ -27,19 +26,19 @@ import ru.mentions.utils.math.TimerUtil;
 @Environment(EnvType.CLIENT)
 public class ConfigAutoBackup extends Module {
    public final SliderSetting intervalMinutes = new SliderSetting(this, "Интервал (мин)", 10.0F, 1.0F, 60.0F, 1.0F);
-   private final TimerUtil timer = new TimerUtil();
+   private long timer = 0L;
 
    @Override
    public void onEnable() {
-      this.timer.reset();
+      this.timer = System.currentTimeMillis();
       super.onEnable();
    }
 
    @EventHandler
    public void onUpdate(EventUpdate e) {
       long ms = (long)(this.intervalMinutes.getValue() * 60_000.0F);
-      if (this.timer.finished(ms)) {
-         this.timer.reset();
+      if ((System.currentTimeMillis() - this.timer >= ms)) {
+         this.timer = System.currentTimeMillis();
          new Thread(this::performBackup, "Lunarix-Backup").start();
       }
    }

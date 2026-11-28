@@ -83,9 +83,9 @@
     "ast_empty": true
   },
   "manifest.json": {
-    "mtime": 1795544986.443239,
-    "seen": 1795548364.0972002,
-    "ast_hash": "fede33b809e302446556f20a7b205728",
+    "mtime": 1795815594.7662003,
+    "seen": 1795815649.2378323,
+    "ast_hash": "22f025958c81045c3c0d8348a5fe656f",
     "semantic_hash": ""
   },
   "mappings/build_args.py": {
@@ -3381,10 +3381,10 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/Client.java": {
-    "mtime": 1794944316.1888642,
-    "seen": 1795338589.0789716,
-    "ast_hash": "e126a9ff86a52b4d1ce55895de2d3588",
-    "semantic_hash": "e126a9ff86a52b4d1ce55895de2d3588"
+    "mtime": 1795799665.5705729,
+    "seen": 1795813248.3576112,
+    "ast_hash": "650111654d386ba241f61b14a0092aaf",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/FontGenerator.java": {
     "mtime": 1794944316.1888642,
@@ -3411,10 +3411,10 @@
     "semantic_hash": "58259cf6c8d8f024153433931e5806c0"
   },
   "src/main/java/ru/mentions/command/CommandManager.java": {
-    "mtime": 1794944316.1923823,
-    "seen": 1795338589.0808866,
-    "ast_hash": "63309c6b83a73b142689f436c42e2323",
-    "semantic_hash": "63309c6b83a73b142689f436c42e2323"
+    "mtime": 1795799665.5705729,
+    "seen": 1795813248.3576224,
+    "ast_hash": "634727e5273f084784606c72a5c24788",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/command/impl/BindCommand.java": {
     "mtime": 1794944316.193384,
@@ -3573,10 +3573,10 @@
     "semantic_hash": "e074b307c15193c485b4c3122e751b24"
   },
   "src/main/java/ru/mentions/cosmetics/render/CosmeticsPreview.java": {
-    "mtime": 1794944316.218948,
-    "seen": 1795338589.0888681,
-    "ast_hash": "fe11ce362976baeb40c8742bc098c501",
-    "semantic_hash": "fe11ce362976baeb40c8742bc098c501"
+    "mtime": 1795799665.574595,
+    "seen": 1795813248.3576849,
+    "ast_hash": "80fd4ab070658243aa32dad2276dece6",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/cosmetics/render/GeoRenderer.java": {
     "mtime": 1794944316.2199557,
@@ -4251,16 +4251,16 @@
     "semantic_hash": "2e9151b22c85175c3e1f4fbbb6638406"
   },
   "src/main/java/ru/mentions/mixin/ClientConnectionMixin.java": {
-    "mtime": 1794944316.328571,
-    "seen": 1795338589.1243057,
-    "ast_hash": "b7c58e1066ea6ad0a4b0699638fd5031",
-    "semantic_hash": "b7c58e1066ea6ad0a4b0699638fd5031"
+    "mtime": 1795814308.2169604,
+    "seen": 1795814387.3226845,
+    "ast_hash": "86f1a2efad05403875ebeb18c4a7bad6",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ClientMixin.java": {
-    "mtime": 1795192498.8308017,
-    "seen": 1795338589.1246178,
-    "ast_hash": "66cdf3d0fb933640791c0ade592ab6b1",
-    "semantic_hash": "66cdf3d0fb933640791c0ade592ab6b1"
+    "mtime": 1795799665.5771098,
+    "seen": 1795813248.3580039,
+    "ast_hash": "e6241730d3a7a3e794db35072c7db642",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ClientPlayerEntityMixin.java": {
     "mtime": 1794944316.33017,
@@ -4287,9 +4287,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ClientWorldPropertiesMixin.java": {
-    "mtime": 1795551138.199836,
-    "seen": 1795551560.4426641,
-    "ast_hash": "841c6f39ef86f9cc7f31727b31ee5f13",
+    "mtime": 1795799665.578118,
+    "seen": 1795813248.3580236,
+    "ast_hash": "2dba93d74742c418241b0914fc89829a",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/CosmeticFeatureMixin.java": {
@@ -4425,9 +4425,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/InGameHudMixin.java": {
-    "mtime": 1795551220.529817,
-    "seen": 1795551560.4427154,
-    "ast_hash": "ce32b81dc870ef47a75ea55d3c51b048",
+    "mtime": 1795801473.9747217,
+    "seen": 1795813248.358111,
+    "ast_hash": "4c855992c81c90407ac77b47665c67f5",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/InGameOverlayRendererMixin.java": {
@@ -4503,10 +4503,10 @@
     "semantic_hash": "51c75f233791b312da1925170a9743ae"
   },
   "src/main/java/ru/mentions/mixin/LivingEntityRendererScaleMixin.java": {
-    "mtime": 1794944316.3592508,
-    "seen": 1795338589.1381202,
-    "ast_hash": "b885f3a9575b8c89f5d6bda91be374c0",
-    "semantic_hash": "b885f3a9575b8c89f5d6bda91be374c0"
+    "mtime": 1795799665.5801961,
+    "seen": 1795813248.3581553,
+    "ast_hash": "0dd371875b5d961d6dce116f25ace707",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/MenuScreenBackgroundMixin.java": {
     "mtime": 1794944316.3597848,
@@ -4545,10 +4545,10 @@
     "semantic_hash": "a1914fcc0d868572ee21b624dcc09189"
   },
   "src/main/java/ru/mentions/mixin/MixinPlayerEntityRenderer.java": {
-    "mtime": 1794944316.3634865,
-    "seen": 1795338589.1405547,
-    "ast_hash": "868b9af758fc7badabd5f8e7b595914f",
-    "semantic_hash": "868b9af758fc7badabd5f8e7b595914f"
+    "mtime": 1795799665.5812724,
+    "seen": 1795813248.3581805,
+    "ast_hash": "df6afbb6642efd14ef46453628fde8f1",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/MouseMixin.java": {
     "mtime": 1794944316.364565,
@@ -4563,10 +4563,10 @@
     "semantic_hash": "229e6c524dd09684eff37685ec47a877"
   },
   "src/main/java/ru/mentions/mixin/PlayerListEntryMixin.java": {
-    "mtime": 1794944316.3656883,
-    "seen": 1795338589.1416168,
-    "ast_hash": "e40977f962e3512421f31368a1721ff2",
-    "semantic_hash": "e40977f962e3512421f31368a1721ff2"
+    "mtime": 1795801601.1071353,
+    "seen": 1795813248.3581917,
+    "ast_hash": "3d6c34c559ba757499ce7dd7ffca663b",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/PositionedSoundInstanceMixin.java": {
     "mtime": 1794944316.3666952,
@@ -4641,16 +4641,16 @@
     "semantic_hash": "2cb12ee92d19f0c18bbf2bdf8d2eced5"
   },
   "src/main/java/ru/mentions/mixin/WorldRendererMixin.java": {
-    "mtime": 1794944316.3747385,
-    "seen": 1795338589.1466782,
-    "ast_hash": "3aec1088f84b78280269c230e6193e61",
-    "semantic_hash": "3aec1088f84b78280269c230e6193e61"
+    "mtime": 1795799665.5836205,
+    "seen": 1795813248.3582628,
+    "ast_hash": "a9a3362dec7220d2173ca1e4036b0ca9",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/api/Category.java": {
-    "mtime": 1794944316.375739,
-    "seen": 1795338589.1469934,
-    "ast_hash": "026c72affef3dc58626f0c64d3348df2",
-    "semantic_hash": "026c72affef3dc58626f0c64d3348df2"
+    "mtime": 1795856770.818471,
+    "seen": 1795856859.9171433,
+    "ast_hash": "58b8f7bdaba0f9adfa2fbf191e42ded2",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/api/Module.java": {
     "mtime": 1794944316.376738,
@@ -4665,9 +4665,9 @@
     "semantic_hash": "94ca7906f1dd7c380f53aa8d06453ce5"
   },
   "src/main/java/ru/mentions/module/api/ModuleManager.java": {
-    "mtime": 1795551208.24051,
-    "seen": 1795551560.4428158,
-    "ast_hash": "389340def545300cea1623f4edf09857",
+    "mtime": 1795802565.412145,
+    "seen": 1795813248.3582776,
+    "ast_hash": "d67dd56edf11467f1a0be5c43a53ccb5",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/api/preview/ModulePreview.java": {
@@ -4791,9 +4791,9 @@
     "semantic_hash": "525782ce751d2e2304a55b4f069de8c8"
   },
   "src/main/java/ru/mentions/module/impl/combat/AimBot.java": {
-    "mtime": 1795551823.2885017,
-    "seen": 1795552856.853638,
-    "ast_hash": "175e3f6e575b1eae81c9d099c3bd3a45",
+    "mtime": 1795801921.1025493,
+    "seen": 1795813248.3583717,
+    "ast_hash": "c268c2d526f25a16cd4bea7ac72d2d02",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/AntiBot.java": {
@@ -4803,8 +4803,8 @@
     "semantic_hash": "4d33c3bad5b4f7cb27925a4b38b1545d"
   },
   "src/main/java/ru/mentions/module/impl/combat/AttackAura.java": {
-    "mtime": 1795551902.64741,
-    "seen": 1795552856.8536427,
+    "mtime": 1795721200.3881779,
+    "seen": 1795721308.4185357,
     "ast_hash": "66a97d58c337894ebf27120393d201fc",
     "semantic_hash": ""
   },
@@ -4815,22 +4815,22 @@
     "semantic_hash": "7ab8824cccf0b7d5600606fc71c9c305"
   },
   "src/main/java/ru/mentions/module/impl/combat/AutoSwap.java": {
-    "mtime": 1795376980.8558214,
-    "seen": 1795468568.2597187,
-    "ast_hash": "b6daa7c0038c0ad5cc381918a7618f20",
+    "mtime": 1795815566.749351,
+    "seen": 1795815649.2403138,
+    "ast_hash": "cc06b1efd895dc2c9d5939d09d4c1bd9",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/AutoTotem.java": {
-    "mtime": 1795458456.23263,
-    "seen": 1795468568.2597227,
-    "ast_hash": "44177eea2a3b7b21b0fc4beee1f7d372",
+    "mtime": 1795799665.5911655,
+    "seen": 1795813248.3584087,
+    "ast_hash": "6459d0d684c70fd3e52ab9899b5247df",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/ClickPearlModule.java": {
-    "mtime": 1794944316.3998444,
-    "seen": 1795338589.1579318,
-    "ast_hash": "b908f397b7930c9b02c9196d88d9a6a2",
-    "semantic_hash": "b908f397b7930c9b02c9196d88d9a6a2"
+    "mtime": 1795815564.5647898,
+    "seen": 1795815649.2403355,
+    "ast_hash": "51c36017cc0d1927ff675c1f39422197",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/combat/Criticals.java": {
     "mtime": 1794944316.40135,
@@ -5073,10 +5073,10 @@
     "semantic_hash": "c063b72d743e6cabad6dfde21be09eaa"
   },
   "src/main/java/ru/mentions/module/impl/display/ClientTheme.java": {
-    "mtime": 1794944316.4317982,
-    "seen": 1795338589.1707664,
-    "ast_hash": "b3a69f6510f605d8de706f7b44bfba3f",
-    "semantic_hash": "b3a69f6510f605d8de706f7b44bfba3f"
+    "mtime": 1795799665.5965798,
+    "seen": 1795813248.3586144,
+    "ast_hash": "f23dd448b082b0f7168fb4b7e21658ce",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/display/GpsHud.java": {
     "mtime": 1794944316.4333036,
@@ -5091,9 +5091,9 @@
     "semantic_hash": "65c54ff50f45e160052d0a057fba4f64"
   },
   "src/main/java/ru/mentions/module/impl/display/InterFace.java": {
-    "mtime": 1795545078.4554305,
-    "seen": 1795548364.0996091,
-    "ast_hash": "50ca0480d1999d0703d6ea1575e0fa90",
+    "mtime": 1795799665.598344,
+    "seen": 1795813248.3586211,
+    "ast_hash": "a59fd6edd594cce9a116504aed0ed3f6",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/display/Profiles.java": {
@@ -5109,16 +5109,16 @@
     "semantic_hash": "662acfa76a31a92e340efd3b5e984409"
   },
   "src/main/java/ru/mentions/module/impl/display/interfaceimpl/ArrayListHud.java": {
-    "mtime": 1794944316.4373114,
-    "seen": 1795338589.1722581,
-    "ast_hash": "5b034f21d157c179cc500fd6eea637c0",
-    "semantic_hash": "5b034f21d157c179cc500fd6eea637c0"
+    "mtime": 1795799665.5994701,
+    "seen": 1795813248.358628,
+    "ast_hash": "9dc31dcc0eaa7be81fba97deb01b0289",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/display/interfaceimpl/DynamicIsland.java": {
-    "mtime": 1794944316.4383116,
-    "seen": 1795338589.1725836,
-    "ast_hash": "8e8fa44f35c9be70d9b72c0563fff8f7",
-    "semantic_hash": "8e8fa44f35c9be70d9b72c0563fff8f7"
+    "mtime": 1795799665.6011286,
+    "seen": 1795813248.3586335,
+    "ast_hash": "a02534fd3a89be01d8ed53322345d1ce",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/display/interfaceimpl/HudModuleOrder.java": {
     "mtime": 1794944316.4393103,
@@ -5187,10 +5187,10 @@
     "semantic_hash": "5252eb0bc7b57a23fe2ccf5ef796de65"
   },
   "src/main/java/ru/mentions/module/impl/misc/Actions.java": {
-    "mtime": 1794944316.4473357,
-    "seen": 1795338589.1763008,
-    "ast_hash": "041ec345162e5143f39597678df452bb",
-    "semantic_hash": "041ec345162e5143f39597678df452bb"
+    "mtime": 1795799665.6016698,
+    "seen": 1795813248.3586743,
+    "ast_hash": "298d54e392345e309365e16c385e3a90",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/misc/AlertHelper.java": {
     "mtime": 1794944316.448334,
@@ -5235,10 +5235,10 @@
     "semantic_hash": "798218003b7b6fc6fd10a038e27f8782"
   },
   "src/main/java/ru/mentions/module/impl/misc/Optimization.java": {
-    "mtime": 1794944316.45336,
-    "seen": 1795338589.1787128,
-    "ast_hash": "11d3eb35d1632d5d5669f81cef06f360",
-    "semantic_hash": "11d3eb35d1632d5d5669f81cef06f360"
+    "mtime": 1795799931.4497473,
+    "seen": 1795813248.3587124,
+    "ast_hash": "1b0014ca0a36b8fff1a3b81fff4bb2f7",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/misc/RenderOptionOverride.java": {
     "mtime": 1794944316.4543617,
@@ -5253,10 +5253,10 @@
     "semantic_hash": "1f608eeeb5b109889c80030e6b4e8bb0"
   },
   "src/main/java/ru/mentions/module/impl/movement/AirStuck.java": {
-    "mtime": 1794944316.4563634,
-    "seen": 1795338589.179567,
-    "ast_hash": "763e1aa7ac79003c3588d782ba6fe33f",
-    "semantic_hash": "763e1aa7ac79003c3588d782ba6fe33f"
+    "mtime": 1795857015.360532,
+    "seen": 1795857059.1296816,
+    "ast_hash": "60e5beb54d546a63f640e69fa1f62afa",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/movement/NoSlow.java": {
     "mtime": 1794944316.4573605,
@@ -5367,9 +5367,9 @@
     "semantic_hash": "a6e8aea6cb915129f45e6b6b16fba78f"
   },
   "src/main/java/ru/mentions/module/impl/player/ClickHelper.java": {
-    "mtime": 1795359089.690988,
-    "seen": 1795468568.2600176,
-    "ast_hash": "bc43fef491406d01f26c0000662555c9",
+    "mtime": 1795799665.6120744,
+    "seen": 1795813248.358837,
+    "ast_hash": "4f3d463c7ac263fe1ecd45d013ecd76e",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/player/ElytraHelper.java": {
@@ -5463,10 +5463,10 @@
     "semantic_hash": "887947c6dab537bd67a77cc07bfd34e3"
   },
   "src/main/java/ru/mentions/module/impl/render/CrossHair.java": {
-    "mtime": 1794944316.4850593,
-    "seen": 1795338589.1894476,
-    "ast_hash": "92c813c848df69b83138f4233426007c",
-    "semantic_hash": "92c813c848df69b83138f4233426007c"
+    "mtime": 1795799665.6168768,
+    "seen": 1795813248.358926,
+    "ast_hash": "d6b5f10e18696ca0efaf3d5a6bae96cc",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Echo.java": {
     "mtime": 1794944316.4855871,
@@ -5475,16 +5475,16 @@
     "semantic_hash": "9e2d9df0579ce9fc05f30b68ba10492e"
   },
   "src/main/java/ru/mentions/module/impl/render/Emotions.java": {
-    "mtime": 1795364243.5684195,
-    "seen": 1795468568.26006,
-    "ast_hash": "c1924c5f364da91100c56af4ca803493",
+    "mtime": 1795801463.1338346,
+    "seen": 1795813248.358937,
+    "ast_hash": "2ae48ecdba6aec73d607401df7b476b3",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/EntityEsp.java": {
-    "mtime": 1794944316.486652,
-    "seen": 1795338589.1908462,
+    "mtime": 1795720201.8478067,
+    "seen": 1795720452.9111035,
     "ast_hash": "3509db2ddd973a3d4ecf72512332598f",
-    "semantic_hash": "3509db2ddd973a3d4ecf72512332598f"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Esp.java": {
     "mtime": 1794944316.4871912,
@@ -5559,9 +5559,9 @@
     "semantic_hash": "a21ec85e13df7a39084b277e85eff60b"
   },
   "src/main/java/ru/mentions/module/impl/render/ItemReplacer.java": {
-    "mtime": 1795550760.539514,
-    "seen": 1795551560.4432344,
-    "ast_hash": "af50640c1d28f0b4c6f4b902d452dad7",
+    "mtime": 1795799665.6227548,
+    "seen": 1795813248.3590066,
+    "ast_hash": "42e5fa79e8bf5cb56153548573c00f41",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/JumpCircle.java": {
@@ -5577,16 +5577,16 @@
     "semantic_hash": "8bd3b620e9ff85a0387f3860b1344f10"
   },
   "src/main/java/ru/mentions/module/impl/render/KillEffect.java": {
-    "mtime": 1795551577.3780072,
-    "seen": 1795551619.8595085,
-    "ast_hash": "980537abf408d262398fd9a1be73a47a",
+    "mtime": 1795799665.6227548,
+    "seen": 1795813248.3590183,
+    "ast_hash": "85112a2a4faca22e3fb9140de1811ca0",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/LightningTargetESP.java": {
-    "mtime": 1794944316.5002103,
-    "seen": 1795338589.197339,
+    "mtime": 1795720201.8499212,
+    "seen": 1795720452.9111876,
     "ast_hash": "5716316e6587f8e01a1195e09a2a99f2",
-    "semantic_hash": "5716316e6587f8e01a1195e09a2a99f2"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/MaceAlert.java": {
     "mtime": 1795376372.072392,
@@ -5595,10 +5595,10 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/NameTag.java": {
-    "mtime": 1794944316.5012455,
-    "seen": 1795338589.1978927,
+    "mtime": 1795720201.8509095,
+    "seen": 1795720452.9112358,
     "ast_hash": "5dd44dcb9346cf60bba430532441a3bf",
-    "semantic_hash": "5dd44dcb9346cf60bba430532441a3bf"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/NoRender.java": {
     "mtime": 1794944316.5023055,
@@ -5607,10 +5607,10 @@
     "semantic_hash": "8ddc29fce1ab3c78f80f03832294b909"
   },
   "src/main/java/ru/mentions/module/impl/render/Particles.java": {
-    "mtime": 1794944316.502839,
-    "seen": 1795338589.1982675,
+    "mtime": 1795720201.852479,
+    "seen": 1795720452.9112458,
     "ast_hash": "059ed7575cf7f64352c4eb456ae3f3ab",
-    "semantic_hash": "059ed7575cf7f64352c4eb456ae3f3ab"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/PearlTracer.java": {
     "mtime": 1794944316.5039287,
@@ -5661,9 +5661,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/SpinBot.java": {
-    "mtime": 1795551366.2410734,
-    "seen": 1795551560.4432821,
-    "ast_hash": "a6f19d97406e0a588d5d514a30595a09",
+    "mtime": 1795799665.6272721,
+    "seen": 1795813248.3590996,
+    "ast_hash": "48027c42d57de3ec15e7561633ce6ef4",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Structures.java": {
@@ -5685,9 +5685,9 @@
     "semantic_hash": "fc4eccd33b7f0a28585b5c4e2b4ffefe"
   },
   "src/main/java/ru/mentions/module/impl/render/TargetEsp.java": {
-    "mtime": 1795551336.0742471,
-    "seen": 1795551560.4432914,
-    "ast_hash": "c0f3f9118dca44bd7949e733176c226a",
+    "mtime": 1795799665.629792,
+    "seen": 1795813248.3591144,
+    "ast_hash": "64eee38f0b8dfca1a99c0109d585e687",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/TntTimer.java": {
@@ -5697,16 +5697,16 @@
     "semantic_hash": "560baefb23247e2a83225b28b6f7c181"
   },
   "src/main/java/ru/mentions/module/impl/render/TotemGhost.java": {
-    "mtime": 1794944316.5148158,
-    "seen": 1795338589.2015631,
-    "ast_hash": "7ae5aa3aaa9bfa1af2ab45a928c8d8ab",
-    "semantic_hash": "7ae5aa3aaa9bfa1af2ab45a928c8d8ab"
+    "mtime": 1795799665.630791,
+    "seen": 1795813248.3591228,
+    "ast_hash": "9179bbd836fd4df3c6fe149396ae1889",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Tracers.java": {
-    "mtime": 1794944316.5153394,
-    "seen": 1795338589.2017837,
-    "ast_hash": "beb59f8c18b10ed95b0a84ebaa37a25f",
-    "semantic_hash": "beb59f8c18b10ed95b0a84ebaa37a25f"
+    "mtime": 1795799665.6317897,
+    "seen": 1795813248.3591273,
+    "ast_hash": "07809c42ac05674201b456d5e260836d",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Trails.java": {
     "mtime": 1794944316.516403,
@@ -5715,10 +5715,10 @@
     "semantic_hash": "acd9b1ee88a5a76ce672cd4aefac9471"
   },
   "src/main/java/ru/mentions/module/impl/render/Trajectories.java": {
-    "mtime": 1794944316.5169346,
-    "seen": 1795338589.2021518,
+    "mtime": 1795720201.8565373,
+    "seen": 1795720452.9113321,
     "ast_hash": "b3e7256b57498e4ae29ea466866b8018",
-    "semantic_hash": "b3e7256b57498e4ae29ea466866b8018"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/ViewModel.java": {
     "mtime": 1794944316.5179994,
@@ -5739,9 +5739,9 @@
     "semantic_hash": "2f44c3ebb6b84aaa6f612ee06b5933ad"
   },
   "src/main/java/ru/mentions/module/impl/render/WorldTweaks.java": {
-    "mtime": 1795551336.0641997,
-    "seen": 1795551560.4433117,
-    "ast_hash": "09fe2ea2dfe60f688ce0f7a1208ba093",
+    "mtime": 1795811715.8585138,
+    "seen": 1795813248.3591614,
+    "ast_hash": "dae368088e726bd77290b0fdea5ce59a",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/lyrics/KineticLyrics.java": {
@@ -6123,28 +6123,28 @@
     "semantic_hash": "20d9ca60568a795e5eda8595aab3ecca"
   },
   "src/main/java/ru/mentions/screen/MainMenuScreen.java": {
-    "mtime": 1795545051.2007475,
-    "seen": 1795548364.1000636,
-    "ast_hash": "94da925c5a9747d4f0019dbdf297e375",
+    "mtime": 1795799665.6343074,
+    "seen": 1795813248.3594325,
+    "ast_hash": "e67b6b18026b40a38833a339e7a93994",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/ManagementPanel.java": {
-    "mtime": 1795359089.698045,
-    "seen": 1795468568.2603443,
-    "ast_hash": "e7cb4a6666e0f5cec2795b8a9a0593a2",
+    "mtime": 1795799665.6353164,
+    "seen": 1795813248.359436,
+    "ast_hash": "790f97d00099b71a468e69529302d418",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/Menu.java": {
-    "mtime": 1795551078.880287,
-    "seen": 1795551560.443473,
-    "ast_hash": "1f22174a435781b2e7c7c3d442b80dd3",
+    "mtime": 1795856877.6261883,
+    "seen": 1795856924.9428968,
+    "ast_hash": "152dbc80a11430dc473d964bfb8680c1",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/Menu2.java": {
-    "mtime": 1795339908.5964522,
-    "seen": 1795358342.7290761,
-    "ast_hash": "17fd37a8965aab9056638b80d6e89b94",
-    "semantic_hash": "17fd37a8965aab9056638b80d6e89b94"
+    "mtime": 1795856800.3413143,
+    "seen": 1795856859.918393,
+    "ast_hash": "01072d75b29622bfefe2199363e0178b",
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/screen/MenuStyle.java": {
     "mtime": 1794944316.5768096,
@@ -6393,10 +6393,10 @@
     "semantic_hash": "e28cfff9a618c7cc3844b35261cc3722"
   },
   "src/main/java/ru/mentions/utils/aura/UAttack.java": {
-    "mtime": 1795295753.8725877,
-    "seen": 1795338589.232725,
+    "mtime": 1795721200.3905866,
+    "seen": 1795721308.4193633,
     "ast_hash": "9aff8662c2b2044b76529ec5a10d8421",
-    "semantic_hash": "9aff8662c2b2044b76529ec5a10d8421"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/aura/UBoxPoints.java": {
     "mtime": 1794944316.610788,
@@ -6753,10 +6753,10 @@
     "semantic_hash": "2edfd7c61a7082e0938c1ae8c4f80305"
   },
   "src/main/java/ru/mentions/utils/render/KawaseBlurPipeline.java": {
-    "mtime": 1794944316.657294,
-    "seen": 1795338589.2499058,
+    "mtime": 1795720201.858545,
+    "seen": 1795720452.911931,
     "ast_hash": "a077438fcf8c754d323be2a0c6745638",
-    "semantic_hash": "a077438fcf8c754d323be2a0c6745638"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/LevelProjection.java": {
     "mtime": 1795267518.325017,
@@ -6837,10 +6837,10 @@
     "semantic_hash": "b810b5d9f97c9ba5b2090bab7d51065d"
   },
   "src/main/java/ru/mentions/utils/render/ScreenBlur.java": {
-    "mtime": 1794944316.6676219,
-    "seen": 1795338589.253402,
+    "mtime": 1795720201.859547,
+    "seen": 1795720452.9119644,
     "ast_hash": "976217457cb4fc073114918c7ca5b293",
-    "semantic_hash": "976217457cb4fc073114918c7ca5b293"
+    "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/ShaderEspOutlinePipeline.java": {
     "mtime": 1794944316.6686785,
@@ -6981,10 +6981,10 @@
     "semantic_hash": "dbdc62e169d57fee9954be88e1f3e52f"
   },
   "src/main/java/ru/mentions/window/DualWindowService.java": {
-    "mtime": 1794944316.6931639,
-    "seen": 1795338589.2604978,
-    "ast_hash": "0f706ed6d0c02c439fa0edda799c5ddf",
-    "semantic_hash": "0f706ed6d0c02c439fa0edda799c5ddf"
+    "mtime": 1795799665.644338,
+    "seen": 1795813248.3599966,
+    "ast_hash": "b649cdd9ec1d59af6b51e162f453c389",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/client/cosmetics/models/cosmetic_0.json": {
     "mtime": 1794944316.6953223,
@@ -7972,11 +7972,10 @@
     "ast_empty": true
   },
   "src/main/resources/assets/minecraft/items/netherite_sword.json": {
-    "mtime": 1794944317.6453035,
-    "seen": 1795338589.2614794,
-    "ast_hash": "02c83982039e4727a2908acb2adc39ff",
-    "semantic_hash": "02c83982039e4727a2908acb2adc39ff",
-    "ast_empty": true
+    "mtime": 1795799665.6602137,
+    "seen": 1795813248.3604934,
+    "ast_hash": "56e06c4fc0a2b7f0a03e496140bd93d5",
+    "semantic_hash": ""
   },
   "src/main/resources/assets/minecraft/items/stone_sword.json": {
     "mtime": 1794944317.6458662,
@@ -10117,9 +10116,9 @@
     "ast_empty": true
   },
   "src/main/resources/lunarix.mixins.json": {
-    "mtime": 1795551176.7205966,
-    "seen": 1795551560.4450147,
-    "ast_hash": "dbb61b0f398b4000c671d91fd8cffe3b",
+    "mtime": 1795799665.661213,
+    "seen": 1795813248.3615272,
+    "ast_hash": "8048173398e6f438398fe407754269cd",
     "semantic_hash": ""
   },
   "version.json": {
@@ -11241,9 +11240,9 @@
     "semantic_hash": "9cb76ce094c36ffcb927af004f5406b8"
   },
   "src/main/java/ru/mentions/module/impl/render/Pet.java": {
-    "mtime": 1795545078.4574323,
-    "seen": 1795548364.0998845,
-    "ast_hash": "a30c292b98caa936b6091ed64bd52d72",
+    "mtime": 1795799665.6252737,
+    "seen": 1795813248.3590622,
+    "ast_hash": "e90cd8ffce4c5a51efb5f7ab253e35a5",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/misc/AutoEZ.java": {
@@ -11253,9 +11252,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/Atmosphere.java": {
-    "mtime": 1795551138.1973178,
-    "seen": 1795551560.4431753,
-    "ast_hash": "933fae39a4777c7cf06bd93da7aa0f80",
+    "mtime": 1795799665.6143618,
+    "seen": 1795813248.3588943,
+    "ast_hash": "8e1692a428389b64387e7a5943e8bcb2",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/net/LunarixNet.java": {
@@ -20319,15 +20318,15 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/misc/RPSpoofer.java": {
-    "mtime": 1795545079.2610364,
-    "seen": 1795548364.0997155,
-    "ast_hash": "bf0f041e5120f108dccd79817865a503",
+    "mtime": 1795814309.478825,
+    "seen": 1795814387.3231914,
+    "ast_hash": "61f68dd93032a3311d34de5a9033aa37",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/misc/StaffAlert.java": {
-    "mtime": 1795551537.1010728,
-    "seen": 1795551560.4430861,
-    "ast_hash": "f97dc856696a201c5905425cdc9c76da",
+    "mtime": 1795799665.6082883,
+    "seen": 1795813248.3587334,
+    "ast_hash": "537ca0a2df743fce9d5c5bc29ef8a3f3",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/movement/EdgeJump.java": {
@@ -20367,9 +20366,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/BodyGlow.java": {
-    "mtime": 1795545079.2713518,
-    "seen": 1795548364.0998075,
-    "ast_hash": "b36275629afb623e6c45f28510672aba",
+    "mtime": 1795799665.6153698,
+    "seen": 1795813248.3589022,
+    "ast_hash": "e97bd0b01b9b17f667b7eb5b02518c30",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/ChatAnimator.java": {
@@ -20378,16 +20377,10 @@
     "ast_hash": "8ecc254fdc0f639b3d3de151754d29ef",
     "semantic_hash": ""
   },
-  "src/main/java/ru/mentions/module/impl/render/HandAura.java": {
-    "mtime": 1795552773.1135676,
-    "seen": 1795552856.8540428,
-    "ast_hash": "3645674b0834cf4aecdac7760cd6a32c",
-    "semantic_hash": ""
-  },
   "src/main/java/ru/mentions/module/impl/render/HitBubble.java": {
-    "mtime": 1795551580.1593924,
-    "seen": 1795551619.8594923,
-    "ast_hash": "960bceb0fa78314c21db5f955e460359",
+    "mtime": 1795799665.620249,
+    "seen": 1795813248.3589864,
+    "ast_hash": "47a3f364d588cf1a36b4434b4b1188bc",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/impl/render/HotbarAnimator.java": {
@@ -20457,9 +20450,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/SpinBotMixin.java": {
-    "mtime": 1795551376.146143,
-    "seen": 1795551560.4427946,
-    "ast_hash": "6521f2d58bb685ea724ba00db06807ba",
+    "mtime": 1795553212.7375324,
+    "seen": 1795618684.5801458,
+    "ast_hash": "259d0f9ba270ad8a0b469ddbb8c54f7f",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/module/api/settings/impl/GroupSetting.java": {
@@ -20469,9 +20462,9 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/utils/render/MotionBlurPipeline.java": {
-    "mtime": 1795551039.9771128,
-    "seen": 1795551560.4437227,
-    "ast_hash": "e009fc19488b0c489824a43098c8e078",
+    "mtime": 1795799665.6428287,
+    "seen": 1795813248.3598697,
+    "ast_hash": "25f4e520996390b527bc33d38cd2f5ec",
     "semantic_hash": ""
   },
   "src/main/resources/assets/minecraft/items/mace.json": {
@@ -20481,8 +20474,8 @@
     "semantic_hash": ""
   },
   "scratch_enum/hxs.txt": {
-    "mtime": 1795551335.5981667,
-    "seen": 1795551560.4450555,
+    "mtime": 1795553039.0116248,
+    "seen": 1795618684.58305,
     "ast_hash": "1d8f1e6b457ef8d37e6958a84ebe8eb5",
     "semantic_hash": ""
   },
@@ -20493,15 +20486,15 @@
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/ChatAnimatorMixin.java": {
-    "mtime": 1795552594.871967,
-    "seen": 1795552856.8533719,
-    "ast_hash": "c3bb34430a72538353301032fc743f28",
+    "mtime": 1795799665.574595,
+    "seen": 1795813248.3579855,
+    "ast_hash": "a29062ff56b9a89aafe1d6a359889e39",
     "semantic_hash": ""
   },
   "src/main/java/ru/mentions/mixin/HotbarAnimatorMixin.java": {
-    "mtime": 1795552554.251121,
-    "seen": 1795552856.8534791,
-    "ast_hash": "ca3828ce35c2ed375ec8b85a4e8aab16",
+    "mtime": 1795799665.5791152,
+    "seen": 1795813248.3581073,
+    "ast_hash": "5f110f093ebc355301c7386051a58224",
     "semantic_hash": ""
   },
   "scratch_enum/gfc.txt": {
@@ -20520,6 +20513,276 @@
     "mtime": 1795552179.231135,
     "seen": 1795552856.8576586,
     "ast_hash": "695b9d4f2bf9b537f82256d62aee14e6",
+    "semantic_hash": ""
+  },
+  "scratch_enum/icd.txt": {
+    "mtime": 1795553189.6038828,
+    "seen": 1795618684.5830529,
+    "ast_hash": "0ee45bc83c6670ac31b7d3634292e2de",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/display/interfaceimpl/Cooldowns.java": {
+    "mtime": 1795799665.600013,
+    "seen": 1795813248.358631,
+    "ast_hash": "aa730ab484d4aa92149e3d6623e00771",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/utils/funtime/AutoEventsService.java": {
+    "mtime": 1795799665.640829,
+    "seen": 1795813248.3596456,
+    "ast_hash": "30d65776fc646143d01922da5a48e9e4",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/client/textures/visuals/bubble_1.png": {
+    "mtime": 1795799665.6538527,
+    "seen": 1795813248.3653743,
+    "ast_hash": "996c702f49d1e3bc7257f1e15b6a0590",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/client/textures/visuals/bubble_2.png": {
+    "mtime": 1795799665.6572058,
+    "seen": 1795813248.3653789,
+    "ast_hash": "5a971625e85bb4813f9eae49a3974547",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/command/impl/MacroCommand.java": {
+    "mtime": 1795799665.5720823,
+    "seen": 1795813248.3576374,
+    "ast_hash": "3132fb7b0f0077cf717cf839500d777b",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/config/MacroManager.java": {
+    "mtime": 1795799665.5730896,
+    "seen": 1795813248.3576512,
+    "ast_hash": "897d82108d293d8fc44660c1306db9de",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/WetWorldApplyMixin.java": {
+    "mtime": 1795799665.5819864,
+    "seen": 1795813248.3582537,
+    "ast_hash": "bc2c055df20f226d44a288aaa812a2de",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/mixin/WetWorldCaptureMixin.java": {
+    "mtime": 1795799665.5825546,
+    "seen": 1795813248.358259,
+    "ast_hash": "1b6e594bbe4c63863c18016eddd5e210",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/DeathCoords.java": {
+    "mtime": 1795799665.60332,
+    "seen": 1795813248.3587055,
+    "ast_hash": "0cd7d21706c21e1ddafbb22a6f689be8",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/ScreenMirror.java": {
+    "mtime": 1795799665.607207,
+    "seen": 1795813248.358731,
+    "ast_hash": "186523b74a9d2abd7a548e2f2127b719",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/player/AutoPenisBuilder.java": {
+    "mtime": 1795799665.6120744,
+    "seen": 1795813248.3588285,
+    "ast_hash": "531a36a1abea4330e228ce13fc8765cd",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/WetWorld.java": {
+    "mtime": 1795799665.6333,
+    "seen": 1795813248.359148,
+    "ast_hash": "56102948801587128d2851b86ea0edef",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/utils/render/WetWorldPipeline.java": {
+    "mtime": 1795799665.6438308,
+    "seen": 1795813248.3599327,
+    "ast_hash": "3395911083d987d8debaad193dd5625f",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/Focus.java": {
+    "mtime": 1795799665.6192493,
+    "seen": 1795813248.3589516,
+    "ast_hash": "94b4852aedd045ff02527845b40ab8e9",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/utils/render/FocusBlurPipeline.java": {
+    "mtime": 1795799665.6418307,
+    "seen": 1795813248.3597894,
+    "ast_hash": "17643c71bfd24db81d08b545feb9fcc3",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/client/models/item/radiance.json": {
+    "mtime": 1795799665.6463504,
+    "seen": 1795813248.360472,
+    "ast_hash": "1e28a2337e5cdf316c4c9dc07419d173",
+    "semantic_hash": ""
+  },
+  "src/main/resources/assets/client/textures/item/radiance.png": {
+    "mtime": 1795799665.651346,
+    "seen": 1795813248.3653078,
+    "ast_hash": "33019b7bf5f1bcc0d1feaf4520dffa16",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/AutoGapple.java": {
+    "mtime": 1795800001.1962202,
+    "seen": 1795813248.3583944,
+    "ast_hash": "3e10f31dc901169664370aebfbaf5cfa",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/AutoPearlCatch.java": {
+    "mtime": 1795800001.229297,
+    "seen": 1795813248.3583977,
+    "ast_hash": "f585e3bd3fdddc69b5f58d0ab2ae707d",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/AutoSoup.java": {
+    "mtime": 1795800001.2041185,
+    "seen": 1795813248.3584013,
+    "ast_hash": "2d0ca29732a37e4a3dce9e3e9ca238a4",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/AutoTrap.java": {
+    "mtime": 1795800001.214242,
+    "seen": 1795813248.3584123,
+    "ast_hash": "e6cfe1c64cd591f1bb1530720cd73a5c",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/CriticalsPlus.java": {
+    "mtime": 1795799665.5938551,
+    "seen": 1795813248.3584323,
+    "ast_hash": "783cbf065801d4cd5c0f81285f1e1a1a",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/Surround.java": {
+    "mtime": 1795800001.2212665,
+    "seen": 1795813248.3584826,
+    "ast_hash": "5fe681a42f7b0dfa4f7c227bc79e291f",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/TargetStrafe.java": {
+    "mtime": 1795799665.5954542,
+    "seen": 1795813248.3584907,
+    "ast_hash": "cceaac57a72e1bab2062350f7d6d6664",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/combat/UHCHelper.java": {
+    "mtime": 1795800001.1871853,
+    "seen": 1795813248.3585114,
+    "ast_hash": "fc1d8d97d8ad182683b66ba5465f078f",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/AutoBridge.java": {
+    "mtime": 1795799665.6088302,
+    "seen": 1795813248.3587403,
+    "ast_hash": "2669be8e906fa316405d2e4bf236ba1c",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/AutoSprintJump.java": {
+    "mtime": 1795799665.6093595,
+    "seen": 1795813248.3587432,
+    "ast_hash": "3a124b58a26f10d5ce3e568bc9de2c3b",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/IceSpeed.java": {
+    "mtime": 1795799665.6100075,
+    "seen": 1795813248.3587487,
+    "ast_hash": "efce13232b46c6731d3d1b6eb03500ea",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/NoCobweb.java": {
+    "mtime": 1795800001.23987,
+    "seen": 1795813248.358751,
+    "ast_hash": "0b977d9e87c3ad3f6d5584f3737cf471",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/movement/Strafe.java": {
+    "mtime": 1795800001.23987,
+    "seen": 1795813248.358767,
+    "ast_hash": "66de73ed1f813f37634bad58327adf41",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/ChatTranslate.java": {
+    "mtime": 1795799929.9737668,
+    "seen": 1795813248.3587003,
+    "ast_hash": "56abba39936726d1b5bc8c14a1b7f39a",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/ConfigAutoBackup.java": {
+    "mtime": 1795799946.9248605,
+    "seen": 1795813248.358703,
+    "ast_hash": "326f2eb4f408818f91a489a3d1ec0f48",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/DiscordRPC.java": {
+    "mtime": 1795801509.5991175,
+    "seen": 1795813248.3587074,
+    "ast_hash": "d47af56ce396025d28c9122f4804c46a",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/misc/Replay.java": {
+    "mtime": 1795807103.8060346,
+    "seen": 1795813248.3587267,
+    "ast_hash": "a99d775f521e513f132dfe7745d536ec",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/ComboCounter.java": {
+    "mtime": 1795802564.2084389,
+    "seen": 1795813248.358919,
+    "ast_hash": "90b34961e8c2375bdfeae714fc79e90d",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/DamageIndicators.java": {
+    "mtime": 1795802564.2104814,
+    "seen": 1795813248.3589292,
+    "ast_hash": "b25d7678349151e7a8bf81e151c9cd9a",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/HitColor.java": {
+    "mtime": 1795799929.266258,
+    "seen": 1795813248.3589902,
+    "ast_hash": "68b4589877cabc208b3ed32ce2c3179c",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/Minimap.java": {
+    "mtime": 1795802564.2074397,
+    "seen": 1795813248.3590329,
+    "ast_hash": "bd1fb234744d1210803b4386beb7a869",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/ReachIndicator.java": {
+    "mtime": 1795802564.2084389,
+    "seen": 1795813248.35908,
+    "ast_hash": "91c82435ca02b72469cd642adccdfac1",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/ShulkerPreview.java": {
+    "mtime": 1795799665.6272721,
+    "seen": 1795813248.3590965,
+    "ast_hash": "e8df85790df417dbfab245efbadb8561",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/module/impl/render/Waypoints.java": {
+    "mtime": 1795800001.2388656,
+    "seen": 1795813248.359144,
+    "ast_hash": "3ee6d50c5ff12031210e9ff1405a19cb",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/screen/AiAgentPanel.java": {
+    "mtime": 1795856756.3961875,
+    "seen": 1795856859.9183333,
+    "ast_hash": "5380990f8d6b791c0ecacc3a1ad7185f",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/screen/AiAgentScreen.java": {
+    "mtime": 1795814488.0046132,
+    "seen": 1795814564.6017962,
+    "ast_hash": "f5d95a2beff511a15bb3113815f50ddf",
+    "semantic_hash": ""
+  },
+  "src/main/java/ru/mentions/screen/ReplayScreen.java": {
+    "mtime": 1795802574.3836126,
+    "seen": 1795813248.3594537,
+    "ast_hash": "c6bac2a0fe678eeb491131d0e8d0f91a",
     "semantic_hash": ""
   }
 }

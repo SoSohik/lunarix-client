@@ -12,7 +12,6 @@ import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
-import ru.mentions.utils.math.TimerUtil;
 
 @ModuleInfo(
    name = "AutoSoup",
@@ -25,7 +24,7 @@ public class AutoSoup extends Module {
    public final SliderSetting delay = new SliderSetting(this, "Задержка (мс)", 100.0F, 0.0F, 500.0F, 25.0F);
    public final BooleanSetting dropBowl = new BooleanSetting(this, "Выбрасывать миску", true);
 
-   private final TimerUtil timer = new TimerUtil();
+   private long timer = 0L;
 
    @EventHandler
    public void onUpdate(EventUpdate e) {
@@ -33,17 +32,17 @@ public class AutoSoup extends Module {
          return;
       }
 
-      if (mc.field_1724.method_6032() <= this.health.getValue() && this.timer.finished(this.delay.getValue().longValue())) {
+      if (mc.field_1724.method_6032() <= this.health.getValue() && (System.currentTimeMillis() - this.timer >= this.delay.getValue().longValue())) {
          int slot = findSoupSlot();
          if (slot != -1) {
-            int old = mc.field_1724.method_31548().field_7545;
-            mc.field_1724.method_31548().field_7545 = slot;
+            int old = mc.field_1724.method_31548().method_67532();
+            mc.field_1724.method_31548().method_61496(slot);
             mc.field_1761.method_2919(mc.field_1724, class_1268.field_5808);
             if (this.dropBowl.getValue()) {
                mc.field_1724.method_7290(false);
             }
-            mc.field_1724.method_31548().field_7545 = old;
-            this.timer.reset();
+            mc.field_1724.method_31548().method_61496(old);
+            this.timer = System.currentTimeMillis();
          }
       }
    }

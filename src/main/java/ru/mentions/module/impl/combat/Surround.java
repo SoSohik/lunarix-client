@@ -16,7 +16,6 @@ import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
-import ru.mentions.utils.math.TimerUtil;
 
 @ModuleInfo(
    name = "Surround",
@@ -28,7 +27,7 @@ public class Surround extends Module {
    public final SliderSetting delay = new SliderSetting(this, "Задержка (мс)", 40.0F, 0.0F, 200.0F, 10.0F);
    public final BooleanSetting disableOnJump = new BooleanSetting(this, "Выключать в прыжке", true);
 
-   private final TimerUtil timer = new TimerUtil();
+   private long timer = 0L;
    private static final int[][] OFFSETS = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
 
    @EventHandler
@@ -42,7 +41,7 @@ public class Surround extends Module {
          return;
       }
 
-      if (!this.timer.finished(this.delay.getValue().longValue())) {
+      if (!(System.currentTimeMillis() - this.timer >= this.delay.getValue().longValue())) {
          return;
       }
 
@@ -55,12 +54,12 @@ public class Surround extends Module {
       for (int[] off : OFFSETS) {
          class_2338 pos = base.method_10069(off[0], off[1], off[2]);
          if (mc.field_1687.method_8320(pos).method_45474()) {
-            int old = mc.field_1724.method_31548().field_7545;
-            mc.field_1724.method_31548().field_7545 = obbySlot;
+            int old = mc.field_1724.method_31548().method_67532();
+            mc.field_1724.method_31548().method_61496(obbySlot);
             class_243 hit = new class_243(pos.method_10263() + 0.5, pos.method_10264() + 0.5, pos.method_10260() + 0.5);
             mc.field_1761.method_2896(mc.field_1724, class_1268.field_5808, new class_3965(hit, class_2350.field_11036, pos, false));
-            mc.field_1724.method_31548().field_7545 = old;
-            this.timer.reset();
+            mc.field_1724.method_31548().method_61496(old);
+            this.timer = System.currentTimeMillis();
             return;
          }
       }

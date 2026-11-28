@@ -45,6 +45,7 @@ public class RPSpoofer extends Module {
          event.cancel();
          java.util.UUID packId = sendPacket.comp_2158();
          mc.method_1562().method_52787(new class_2856(packId, class_2856.class_2857.field_13018)); // ACCEPTED
+         mc.method_1562().method_52787(new class_2856(packId, class_2856.class_2857.field_47704)); // DOWNLOADED
          mc.method_1562().method_52787(new class_2856(packId, class_2856.class_2857.field_13017)); // SUCCESSFULLY_LOADED
       }
    }

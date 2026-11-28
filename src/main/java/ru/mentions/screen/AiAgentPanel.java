@@ -1,0 +1,824 @@
+package ru.mentions.screen;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.awt.Color;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.ToDoubleFunction;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
+import net.minecraft.class_310;
+import ru.mentions.Client;
+import ru.mentions.module.api.Module;
+import ru.mentions.module.api.settings.Setting;
+import ru.mentions.module.api.settings.impl.BooleanSetting;
+import ru.mentions.module.api.settings.impl.ModeSetting;
+import ru.mentions.module.api.settings.impl.MultiBooleanSetting;
+import ru.mentions.module.api.settings.impl.SliderSetting;
+import ru.mentions.module.api.settings.impl.StringSetting;
+import ru.mentions.utils.colors.ColorUtil;
+import ru.mentions.utils.math.MathUtil;
+import ru.mentions.utils.render.font.Font;
+import ru.mentions.utils.render.RenderUtil;
+
+@Environment(EnvType.CLIENT)
+public final class AiAgentPanel {
+   private static final String API_KEY = "AQ.Ab8RN6J5iO1yiK_b9xH4FEP9cROA6KECsXgTBsJYuo1PvwbQQw";
+   private static final String[] MODELS = {
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-3.6-flash",
+      "gemini-3.5-flash",
+      "gemini-flash-latest"
+   };
+   private static volatile int preferredModelIdx = 0;
+   private static final int DAILY_LIMIT = 200_000;
+   private static final Gson GSON = new Gson();
+   private static final HttpClient HTTP = HttpClient.newBuilder()
+      .version(HttpClient.Version.HTTP_2)
+      .connectTimeout(Duration.ofSeconds(5))
+      .build();
+
+   private final List<ChatMsg> history = new ArrayList<>();
+   public boolean open = false;
+   private boolean typing = false;
+   private boolean thinking = false;
+   private String input = "";
+   private static int usedTokens = -1;
+
+   private float wx = -1.0F;
+   private float wy = -1.0F;
+   private boolean dragging = false;
+   private float dragOffX = 0.0F;
+   private float dragOffY = 0.0F;
+
+   static final class ChatMsg {
+      final boolean isAi;
+      String text;
+
+      ChatMsg(boolean isAi, String text) {
+         this.isAi = isAi;
+         this.text = text;
+      }
+   }
+
+   public AiAgentPanel() {
+      loadDailyTokens();
+      this.history.add(new ChatMsg(true, "Привет! Я Lunarix AI. Спрашивай про софт или настройку!"));
+   }
+
+   public void toggle(float menuX, float menuY, float menuW, float S, int screenWidth) {
+      this.open = !this.open;
+      if (this.open && (this.wx < 0.0F || this.wy < 0.0F)) {
+         float pw = 195.0F * S;
+         float rightX = menuX + menuW + 8.0F * S;
+         this.wx = rightX + pw <= screenWidth - 6.0F * S ? rightX : Math.max(6.0F * S, menuX - pw - 8.0F * S);
+         this.wy = menuY;
+      }
+      if (!this.open) {
+         this.typing = false;
+         this.dragging = false;
+      }
+   }
+
+   private static Path getTokenFile() {
+      String player = class_310.method_1551().method_1548() != null ? class_310.method_1551().method_1548().method_1676() : "player";
+      String date = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+      return Paths.get("config", "ai_tokens_" + player + "_" + date + ".txt");
+   }
+
+   static synchronized int getUsedTokens() {
+      if (usedTokens < 0) {
+         loadDailyTokens();
+      }
+      return usedTokens;
+   }
+
+   static synchronized void loadDailyTokens() {
+      try {
+         Path f = getTokenFile();
+         if (Files.exists(f)) {
+            usedTokens = Math.max(0, Integer.parseInt(Files.readString(f, StandardCharsets.UTF_8).trim()));
+         } else {
+            usedTokens = 0;
+         }
+      } catch (Exception ignored) {
+         usedTokens = 0;
+      }
+   }
+
+   static synchronized void addTokens(int delta) {
+      if (usedTokens < 0) {
+         loadDailyTokens();
+      }
+      if (delta <= 0) {
+         return;
+      }
+      usedTokens = Math.min(DAILY_LIMIT, usedTokens + delta);
+      try {
+         Path f = getTokenFile();
+         Files.createDirectories(f.getParent());
+         Files.writeString(f, String.valueOf(usedTokens), StandardCharsets.UTF_8);
+      } catch (Exception ignored) {
+      }
+   }
+
+   private void drawMascot(float x, float y, float s, float alpha, int accent) {
+      int body = ColorUtil.replAlpha(ColorUtil.multDark(ColorUtil.background(), 0.55F), alpha);
+      int glowCol = ColorUtil.replAlpha(accent, alpha);
+      // Antenna + cute rounded head + glowing eyes + smile
+      RenderUtil.Render2D.rect(x + s * 0.44F, y - s * 0.22F, s * 0.12F, s * 0.24F, glowCol, s * 0.06F);
+      RenderUtil.Render2D.rect(x + s * 0.36F, y - s * 0.32F, s * 0.28F, s * 0.16F, glowCol, s * 0.08F);
+      RenderUtil.Render2D.rect(x, y, s, s, body, s * 0.32F);
+      RenderUtil.Render2D.outline(x, y, s, s, Math.max(0.6F, s * 0.08F), glowCol, s * 0.32F);
+      RenderUtil.Render2D.rect(x + s * 0.22F, y + s * 0.32F, s * 0.18F, s * 0.24F, glowCol, s * 0.08F);
+      RenderUtil.Render2D.rect(x + s * 0.60F, y + s * 0.32F, s * 0.18F, s * 0.24F, glowCol, s * 0.08F);
+      RenderUtil.Render2D.rect(x + s * 0.34F, y + s * 0.70F, s * 0.32F, s * 0.10F, ColorUtil.replAlpha(-1, alpha * 0.85F), s * 0.05F);
+   }
+
+   public void render(float S, float globalAnim, float mouseX, float mouseY, Font draw, Font regular) {
+      if (!this.open || globalAnim <= 0.02F) {
+         return;
+      }
+
+      float w = 195.0F * S;
+      float h = 235.0F * S;
+      int accent = ColorUtil.client();
+      int bg = ColorUtil.multDark(ColorUtil.background(), 0.82F);
+
+      RenderUtil.Render2D.glow(this.wx, this.wy, w, h, ColorUtil.replAlpha(accent, globalAnim * 0.14F), 10.0F * S, 10.0F * S, 1.0F);
+      RenderUtil.Blur.blur(this.wx, this.wy, w, h, globalAnim * 0.82F, 10.0F * S, ColorUtil.replAlpha(bg, globalAnim));
+      RenderUtil.Render2D.outline(this.wx, this.wy, w, h, 0.7F * S, ColorUtil.replAlpha(accent, globalAnim * 0.42F), 10.0F * S);
+
+      // Header + Mascot + Close X
+      this.drawMascot(this.wx + 9.0F * S, this.wy + 9.0F * S, 13.0F * S, globalAnim, accent);
+      draw.draw("Lunarix AI", this.wx + 27.0F * S, this.wy + 8.5F * S, 7.5F * S, ColorUtil.replAlpha(-1, globalAnim));
+      regular.draw("Маскот", this.wx + 27.0F * S, this.wy + 16.5F * S, 5.2F * S, ColorUtil.replAlpha(accent, globalAnim * 0.9F));
+      draw.draw("X", this.wx + w - 15.0F * S, this.wy + 10.0F * S, 7.0F * S, ColorUtil.replAlpha(-1, globalAnim * 0.75F));
+
+      // Daily 200k Token Bar
+      float barX = this.wx + 9.0F * S;
+      float barY = this.wy + 27.0F * S;
+      float barW = w - 18.0F * S;
+      int tokensNow = getUsedTokens();
+      float pct = Math.min(1.0F, (float)tokensNow / (float)DAILY_LIMIT);
+      int barCol = pct < 0.6F ? accent : (pct < 0.85F ? new Color(255, 195, 60).getRGB() : new Color(255, 75, 75).getRGB());
+      RenderUtil.Render2D.rect(barX, barY, barW, 4.0F * S, ColorUtil.replAlpha(-1, globalAnim * 0.12F), 2.0F * S);
+      if (pct > 0.0F) {
+         RenderUtil.Render2D.rect(barX, barY, Math.max(4.0F * S, barW * pct), 4.0F * S, ColorUtil.replAlpha(barCol, globalAnim), 2.0F * S);
+      }
+      regular.draw(String.format("Токены: %,d / 200k", tokensNow), barX, barY + 6.0F * S, 5.2F * S, ColorUtil.replAlpha(-1, globalAnim * 0.65F));
+
+      // Chat Area
+      float chatY = this.wy + 43.0F * S;
+      float chatH = h - 72.0F * S;
+      RenderUtil.Render2D.rect(this.wx + 7.0F * S, chatY, w - 14.0F * S, chatH, ColorUtil.replAlpha(0xFF000000, globalAnim * 0.25F), 6.0F * S);
+
+      float lineY = chatY + 5.0F * S;
+      float maxW = w - 32.0F * S;
+      List<String> lines = new ArrayList<>();
+      List<Boolean> lineIsAi = new ArrayList<>();
+      List<Boolean> lineFirst = new ArrayList<>();
+      for (ChatMsg m : this.history) {
+         String prefix = m.isAi ? "" : "Вы: ";
+         List<String> wrapped = wrapText(prefix + m.text, maxW, s -> (double)regular.getWidth(s, 5.3F * S));
+         for (int j = 0; j < wrapped.size(); j++) {
+            lines.add(wrapped.get(j));
+            lineIsAi.add(m.isAi);
+            lineFirst.add(j == 0);
+         }
+      }
+      int maxLines = Math.max(1, (int)((chatH - 12.0F * S) / (10.5F * S)));
+      int start = Math.max(0, lines.size() - maxLines);
+      for (int i = start; i < lines.size(); i++) {
+         boolean ai = lineIsAi.get(i);
+         if (ai && lineFirst.get(i)) {
+            this.drawMascot(this.wx + 11.0F * S, lineY + 0.5F * S, 7.5F * S, globalAnim, accent);
+         }
+         int col = ai ? (lines.get(i).startsWith("⚙") ? ColorUtil.replAlpha(accent, globalAnim * 0.95F) : ColorUtil.replAlpha(-1, globalAnim * 0.92F))
+                      : ColorUtil.replAlpha(accent, globalAnim * 0.95F);
+         regular.draw(lines.get(i), this.wx + (ai ? 21.0F : 11.0F) * S, lineY + 1.0F * S, 5.3F * S, col);
+         lineY += 10.5F * S;
+      }
+
+      if (this.thinking) {
+         this.drawMascot(this.wx + 11.0F * S, chatY + chatH - 12.0F * S, 7.5F * S, globalAnim, accent);
+         regular.draw("Генерирую...", this.wx + 21.0F * S, chatY + chatH - 11.5F * S, 5.2F * S, ColorUtil.replAlpha(accent, globalAnim));
+      }
+
+      // Input Box + Send Button
+      float inX = this.wx + 7.0F * S;
+      float inY = this.wy + h - 24.0F * S;
+      float inW = w - 42.0F * S;
+      float inH = 17.0F * S;
+      RenderUtil.Render2D.rect(inX, inY, inW, inH, ColorUtil.replAlpha(0xFF000000, globalAnim * 0.35F), 5.0F * S);
+      RenderUtil.Render2D.outline(inX, inY, inW, inH, 0.5F * S, ColorUtil.replAlpha(accent, globalAnim * (this.typing ? 0.85F : 0.25F)), 5.0F * S);
+      String shown = this.input.isEmpty() && !this.typing ? "Спросить AI..." : (this.input.length() > 24 ? this.input.substring(this.input.length() - 24) : this.input) + (this.typing ? "_" : "");
+      regular.draw(shown, inX + 5.0F * S, inY + 5.0F * S, 5.5F * S, ColorUtil.replAlpha(-1, globalAnim * (this.input.isEmpty() && !this.typing ? 0.45F : 0.95F)));
+
+      float btnX = inX + inW + 4.0F * S;
+      float btnW = 24.0F * S;
+      boolean btnHov = MathUtil.isHovered(mouseX, mouseY, btnX, inY, btnW, inH);
+      RenderUtil.Render2D.rect(btnX, inY, btnW, inH, ColorUtil.replAlpha(accent, globalAnim * (btnHov ? 0.85F : 0.65F)), 5.0F * S);
+      draw.drawCentered("OK", btnX + btnW * 0.5F, inY + 4.5F * S, 5.8F * S, ColorUtil.replAlpha(-1, globalAnim));
+   }
+
+   public boolean mouseClicked(float mouseX, float mouseY, int button, float S) {
+      if (!this.open || button != 0) {
+         return false;
+      }
+      float w = 195.0F * S;
+      float h = 235.0F * S;
+      if (!MathUtil.isHovered(mouseX, mouseY, this.wx, this.wy, w, h)) {
+         this.typing = false;
+         return false;
+      }
+
+      if (MathUtil.isHovered(mouseX, mouseY, this.wx + w - 20.0F * S, this.wy + 4.0F * S, 16.0F * S, 16.0F * S)) {
+         this.open = false;
+         this.typing = false;
+         return true;
+      }
+
+      if (MathUtil.isHovered(mouseX, mouseY, this.wx, this.wy, w, 26.0F * S)) {
+         this.dragging = true;
+         this.dragOffX = mouseX - this.wx;
+         this.dragOffY = mouseY - this.wy;
+         return true;
+      }
+
+      float inX = this.wx + 7.0F * S;
+      float inY = this.wy + h - 24.0F * S;
+      float inW = w - 42.0F * S;
+      float inH = 17.0F * S;
+      float btnX = inX + inW + 4.0F * S;
+      if (MathUtil.isHovered(mouseX, mouseY, inX, inY, inW, inH)) {
+         this.typing = true;
+         return true;
+      }
+      if (MathUtil.isHovered(mouseX, mouseY, btnX, inY, 24.0F * S, inH)) {
+         this.sendPrompt();
+         return true;
+      }
+
+      this.typing = false;
+      return true;
+   }
+
+   public boolean mouseDragged(float mouseX, float mouseY, float S, int screenWidth, int screenHeight) {
+      if (!this.open || !this.dragging) {
+         return false;
+      }
+      float w = 195.0F * S;
+      float h = 235.0F * S;
+      this.wx = Math.max(4.0F, Math.min(screenWidth - w - 4.0F, mouseX - this.dragOffX));
+      this.wy = Math.max(4.0F, Math.min(screenHeight - h - 4.0F, mouseY - this.dragOffY));
+      return true;
+   }
+
+   public boolean mouseReleased() {
+      if (this.dragging) {
+         this.dragging = false;
+         return true;
+      }
+      return false;
+   }
+
+   public boolean keyPressed(class_11908 keyInput) {
+      if (!this.open || !this.typing) {
+         return false;
+      }
+      int key = keyInput.comp_4795();
+      if (key == 256) {
+         this.typing = false;
+         return true;
+      }
+      if (key == 257 || key == 335) {
+         this.sendPrompt();
+         return true;
+      }
+      if (key == 259 && !this.input.isEmpty()) {
+         this.input = this.input.substring(0, this.input.length() - 1);
+         return true;
+      }
+      return true;
+   }
+
+   public boolean charTyped(class_11905 charInput) {
+      if (!this.open || !this.typing) {
+         return false;
+      }
+      if (charInput.method_74227() && this.input.length() < 160) {
+         this.input += charInput.method_74226();
+      }
+      return true;
+   }
+
+   private void sendPrompt() {
+      if (this.thinking) {
+         return;
+      }
+      String q = this.input.trim();
+      if (q.isEmpty()) {
+         return;
+      }
+      if (getUsedTokens() >= DAILY_LIMIT) {
+         this.history.add(new ChatMsg(true, "Лимит 200k токенов исчерпан!"));
+         return;
+      }
+
+      this.input = "";
+      this.history.add(new ChatMsg(false, q));
+      ChatMsg aiMsg = new ChatMsg(true, "...");
+      this.history.add(aiMsg);
+      this.thinking = true;
+
+      String contextPrompt = buildClientContext(this.history, q);
+      new Thread(() -> streamGemini(
+         contextPrompt,
+         chunkText -> class_310.method_1551().execute(() -> aiMsg.text = chunkText),
+         actionLog -> class_310.method_1551().execute(() -> {
+            int idx = this.history.indexOf(aiMsg);
+            ChatMsg logMsg = new ChatMsg(true, "⚙ " + actionLog);
+            if (idx >= 0) this.history.add(idx, logMsg);
+            else this.history.add(logMsg);
+         }),
+         AiAgentPanel::addTokens,
+         err -> class_310.method_1551().execute(() -> aiMsg.text = err),
+         () -> class_310.method_1551().execute(() -> this.thinking = false)
+      ), "Lunarix-AI-Panel").start();
+   }
+
+   static List<String> wrapText(String text, float maxW, ToDoubleFunction<String> measurer) {
+      List<String> out = new ArrayList<>();
+      if (text == null || text.isEmpty()) {
+         out.add("");
+         return out;
+      }
+      for (String para : text.split("\n")) {
+         StringBuilder cur = new StringBuilder();
+         for (String word : para.split(" ")) {
+            String candidate = cur.isEmpty() ? word : cur + " " + word;
+            if (measurer.applyAsDouble(candidate) <= maxW) {
+               cur.setLength(0);
+               cur.append(candidate);
+            } else {
+               if (!cur.isEmpty()) {
+                  out.add(cur.toString());
+                  cur.setLength(0);
+               }
+               if (measurer.applyAsDouble(word) <= maxW) {
+                  cur.append(word);
+               } else {
+                  for (int i = 0; i < word.length(); i++) {
+                     char c = word.charAt(i);
+                     if (measurer.applyAsDouble(cur.toString() + c) > maxW && !cur.isEmpty()) {
+                        out.add(cur.toString());
+                        cur.setLength(0);
+                     }
+                     cur.append(c);
+                  }
+               }
+            }
+         }
+         if (!cur.isEmpty() || out.isEmpty()) {
+            out.add(cur.toString());
+         }
+      }
+      return out;
+   }
+
+   static String buildClientContext(List<ChatMsg> history, String userQuestion) {
+      class_310 mc = class_310.method_1551();
+      String player = mc.method_1548() != null ? mc.method_1548().method_1676() : "Player";
+      String server = mc.method_1558() != null ? mc.method_1558().field_3761 : (mc.method_1542() ? "Singleplayer" : "Главное меню");
+      String hp = mc.field_1724 != null ? String.format("%.1f/%.1f", mc.field_1724.method_6032(), mc.field_1724.method_6063()) : "N/A";
+      List<String> configs = Client.get().configManager().listConfigs();
+
+      String qLower = userQuestion == null ? "" : userQuestion.toLowerCase(Locale.ROOT);
+      List<String> queryTerms = new ArrayList<>();
+      for (String token : qLower.split("[^\\p{L}\\p{N}]+")) {
+         if (token.length() >= 3) {
+            queryTerms.add(token);
+         }
+      }
+
+      StringBuilder sb = new StringBuilder();
+      sb.append("Игрок: ").append(player).append(" | Сервер: ").append(server).append(" | HP: ").append(hp).append("\n");
+      sb.append("Конфиги: ").append(configs.isEmpty() ? "нет" : String.join(", ", configs)).append("\n");
+
+      List<String> allModules = new ArrayList<>();
+      StringBuilder detailed = new StringBuilder();
+      int detailCount = 0;
+
+      for (Module m : Client.get().moduleManager().values()) {
+         String name = m.getName();
+         allModules.add(m.isEnabled() ? name + "[ON]" : name);
+
+         boolean matched = m.isEnabled();
+         if (!matched && !queryTerms.isEmpty()) {
+            String nLow = name.toLowerCase(Locale.ROOT);
+            String dLow = m.getDesc() == null ? "" : m.getDesc().toLowerCase(Locale.ROOT);
+            for (String term : queryTerms) {
+               if (nLow.contains(term) || dLow.contains(term)) {
+                  matched = true;
+                  break;
+               }
+            }
+         }
+
+         if (matched && detailCount < 24) {
+            List<Setting<?>> settings = m.getSettings();
+            if (settings != null && !settings.isEmpty()) {
+               detailed.append(name).append("(");
+               boolean first = true;
+               for (Setting<?> s : settings) {
+                  if (s instanceof BooleanSetting bs) {
+                     if (!first) detailed.append(", ");
+                     detailed.append(s.getName()).append("=").append(bs.getValue());
+                     first = false;
+                  } else if (s instanceof SliderSetting ss) {
+                     if (!first) detailed.append(", ");
+                     detailed.append(s.getName()).append("=").append(ss.displayValue()).append("[").append(ss.min).append("..").append(ss.max).append("]");
+                     first = false;
+                  } else if (s instanceof ModeSetting ms) {
+                     if (!first) detailed.append(", ");
+                     detailed.append(s.getName()).append("=").append(ms.getValue()).append("{").append(String.join("|", ms.values)).append("}");
+                     first = false;
+                  } else if (s instanceof StringSetting str) {
+                     if (!first) detailed.append(", ");
+                     detailed.append(s.getName()).append("=\"").append(str.getValue()).append("\"");
+                     first = false;
+                  } else if (s instanceof MultiBooleanSetting mb) {
+                     if (!first) detailed.append(", ");
+                     detailed.append(s.getName()).append("=[").append(mb.getNames()).append("]");
+                     first = false;
+                  }
+               }
+               detailed.append(")\n");
+               detailCount++;
+            }
+         }
+      }
+
+      sb.append("Модули: ").append(String.join(", ", allModules)).append("\n");
+      if (detailed.length() > 0) {
+         sb.append("Детали:\n").append(detailed);
+      }
+
+      if (history != null && history.size() > 2) {
+         sb.append("Диалог:\n");
+         int from = Math.max(0, history.size() - 7);
+         for (int i = from; i < history.size() - 2; i++) {
+            ChatMsg msg = history.get(i);
+            if (!msg.text.startsWith("⚙")) {
+               sb.append(msg.isAi ? "AI: " : "User: ").append(msg.text).append("\n");
+            }
+         }
+      }
+
+      sb.append("Вопрос: ").append(userQuestion);
+      return sb.toString();
+   }
+
+   private static final Pattern TAG_PATTERN = Pattern.compile("\\[(ENABLE|DISABLE|SET|CFG_LOAD|CFG_SAVE):([^\\]]+)\\]");
+   private static final String SYSTEM_PROMPT =
+      "Ты — встроенный AI-ассистент Lunarix Client (Minecraft 1.21.11). Отвечай кратко, понятно и на языке пользователя (українська/русский/English).\n"
+      + "Для управления клиентом вставляй в ответ теги (выполнятся автоматически):\n"
+      + "[ENABLE:ИмяМодуля] | [DISABLE:ИмяМодуля] | [SET:ИмяМодуля:ИмяНастройки=Значение] | [CFG_LOAD:ИмяКонфига] | [CFG_SAVE:ИмяКонфига]\n"
+      + "Используй только точные имена модулей и настроек из контекста.";
+
+   private static String buildPayload(String prompt, boolean disableThinking) {
+      JsonObject root = new JsonObject();
+
+      JsonObject sysInst = new JsonObject();
+      JsonArray sysParts = new JsonArray();
+      JsonObject sysPart = new JsonObject();
+      sysPart.addProperty("text", SYSTEM_PROMPT);
+      sysParts.add(sysPart);
+      sysInst.add("parts", sysParts);
+      root.add("systemInstruction", sysInst);
+
+      JsonArray contents = new JsonArray();
+      JsonObject userTurn = new JsonObject();
+      userTurn.addProperty("role", "user");
+      JsonArray userParts = new JsonArray();
+      JsonObject userPart = new JsonObject();
+      userPart.addProperty("text", prompt);
+      userParts.add(userPart);
+      userTurn.add("parts", userParts);
+      contents.add(userTurn);
+      root.add("contents", contents);
+
+      JsonObject genCfg = new JsonObject();
+      genCfg.addProperty("temperature", 0.4);
+      genCfg.addProperty("maxOutputTokens", 512);
+      if (disableThinking) {
+         JsonObject thinkingCfg = new JsonObject();
+         thinkingCfg.addProperty("thinkingBudget", 0);
+         genCfg.add("thinkingConfig", thinkingCfg);
+      }
+      root.add("generationConfig", genCfg);
+      return GSON.toJson(root);
+   }
+
+   static void streamGemini(
+      String prompt,
+      Consumer<String> onTextUpdate,
+      Consumer<String> onActionLog,
+      IntConsumer onTokens,
+      Consumer<String> onError,
+      Runnable onDone
+   ) {
+      try {
+         String payloadWithThinkingOff = buildPayload(prompt, true);
+         String payloadPlain = null;
+         int lastCode = 0;
+         String lastErrDetail = null;
+         boolean success = false;
+
+         int startIdx = Math.max(0, Math.min(preferredModelIdx, MODELS.length - 1));
+         for (int offset = 0; offset < MODELS.length; offset++) {
+            int idx = (startIdx + offset) % MODELS.length;
+            String model = MODELS[idx];
+            boolean retriedWithoutThinking = false;
+
+            while (true) {
+               try {
+                  String bodyStr = retriedWithoutThinking
+                     ? (payloadPlain != null ? payloadPlain : (payloadPlain = buildPayload(prompt, false)))
+                     : payloadWithThinkingOff;
+                  String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse&key=" + API_KEY;
+                  HttpRequest req = HttpRequest.newBuilder(URI.create(url))
+                     .timeout(Duration.ofSeconds(15))
+                     .header("Content-Type", "application/json")
+                     .POST(HttpRequest.BodyPublishers.ofString(bodyStr, StandardCharsets.UTF_8))
+                     .build();
+                  HttpResponse<InputStream> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofInputStream());
+                  lastCode = resp.statusCode();
+                  if (lastCode != 200) {
+                     String errBody = "";
+                     try (InputStream errStream = resp.body()) {
+                        errBody = new String(errStream.readAllBytes(), StandardCharsets.UTF_8);
+                     }
+                     lastErrDetail = extractApiError(errBody);
+                     if (lastCode == 400 && !retriedWithoutThinking && errBody.contains("thinking")) {
+                        retriedWithoutThinking = true;
+                        continue;
+                     }
+                     if (lastCode == 401 || lastCode == 403) {
+                        offset = MODELS.length; // auth error won't be fixed by another model
+                     }
+                     break;
+                  }
+
+                  StringBuilder rawAcc = new StringBuilder();
+                  Set<String> executedTags = new HashSet<>();
+                  int totalTokens = 0;
+                  try (BufferedReader reader = new BufferedReader(new InputStreamReader(resp.body(), StandardCharsets.UTF_8))) {
+                     String line;
+                     while ((line = reader.readLine()) != null) {
+                        if (!line.startsWith("data:")) continue;
+                        String json = line.substring(5).trim();
+                        if (json.isEmpty() || json.equals("[DONE]")) continue;
+
+                        JsonObject obj;
+                        try {
+                           obj = JsonParser.parseString(json).getAsJsonObject();
+                        } catch (Exception parseEx) {
+                           continue;
+                        }
+
+                        String chunk = extractTextFromResponse(obj);
+                        if (chunk != null && !chunk.isEmpty()) {
+                           rawAcc.append(chunk);
+                           String currentRaw = rawAcc.toString();
+                           Matcher m = TAG_PATTERN.matcher(currentRaw);
+                           while (m.find()) {
+                              String fullTag = m.group(0);
+                              if (executedTags.add(fullTag)) {
+                                 String type = m.group(1);
+                                 String arg = m.group(2).trim();
+                                 class_310.method_1551().execute(() -> {
+                                    String result = executeAction(type, arg);
+                                    if (result != null) onActionLog.accept(result);
+                                 });
+                              }
+                           }
+                           String visible = cleanVisibleText(currentRaw);
+                           if (!visible.isEmpty()) {
+                              onTextUpdate.accept(visible);
+                           }
+                        }
+
+                        int tok = extractTotalTokens(obj);
+                        if (tok > 0) totalTokens = Math.max(totalTokens, tok);
+                     }
+                  }
+                  if (totalTokens > 0) {
+                     onTokens.accept(totalTokens);
+                  }
+                  String finalVisible = cleanVisibleText(rawAcc.toString());
+                  if (finalVisible.isEmpty()) {
+                     onTextUpdate.accept(executedTags.isEmpty() ? "Пустой ответ API" : "Готово!");
+                  } else {
+                     onTextUpdate.accept(finalVisible);
+                  }
+                  preferredModelIdx = idx;
+                  success = true;
+                  break;
+               } catch (Exception ex) {
+                  lastErrDetail = ex.getClass().getSimpleName() + (ex.getMessage() != null ? ": " + ex.getMessage() : "");
+                  break;
+               }
+            }
+            if (success) break;
+         }
+
+         if (!success) {
+            String msg = lastCode > 0 ? ("Ошибка API (" + lastCode + ")" + (lastErrDetail != null ? ": " + lastErrDetail : "")) : ("Ошибка сети: " + (lastErrDetail != null ? lastErrDetail : "timeout"));
+            onError.accept(msg);
+         }
+      } catch (Throwable ex) {
+         onError.accept("Ошибка: " + ex.getMessage());
+      } finally {
+         onDone.run();
+      }
+   }
+
+   private static String executeAction(String type, String arg) {
+      try {
+         switch (type) {
+            case "ENABLE": {
+               Module m = findModule(arg);
+               if (m != null) {
+                  m.setEnabled(true, true);
+                  return "Вкл: " + m.getName();
+               }
+               return "Не найден модуль: " + arg;
+            }
+            case "DISABLE": {
+               Module m = findModule(arg);
+               if (m != null) {
+                  m.setEnabled(false, true);
+                  return "Выкл: " + m.getName();
+               }
+               return "Не найден модуль: " + arg;
+            }
+            case "CFG_LOAD": {
+               boolean ok = Client.get().configManager().load(arg);
+               return ok ? "Загружен конфиг: " + arg : "Конфиг не найден: " + arg;
+            }
+            case "CFG_SAVE": {
+               Client.get().configManager().save(arg);
+               return "Сохранён конфиг: " + arg;
+            }
+            case "SET": {
+               int colon = arg.indexOf(':');
+               int eq = arg.indexOf('=');
+               if (colon <= 0 || eq <= colon) return null;
+               String modName = arg.substring(0, colon).trim();
+               String setName = arg.substring(colon + 1, eq).trim();
+               String valStr = arg.substring(eq + 1).trim();
+               Module m = findModule(modName);
+               if (m == null) return "Не найден модуль: " + modName;
+               Setting<?> s = findSetting(m, setName);
+               if (s == null) return "Нет настройки " + modName + "." + setName;
+               if (s instanceof BooleanSetting bs) {
+                  boolean b = valStr.equalsIgnoreCase("true") || valStr.equalsIgnoreCase("on") || valStr.equals("1") || valStr.equalsIgnoreCase("да");
+                  bs.set(b);
+                  return m.getName() + "." + s.getName() + " = " + b;
+               } else if (s instanceof SliderSetting ss) {
+                  float f = Float.parseFloat(valStr.replace(',', '.'));
+                  f = Math.max(ss.min, Math.min(ss.max, f));
+                  ss.set(f);
+                  return m.getName() + "." + s.getName() + " = " + ss.displayValue();
+               } else if (s instanceof ModeSetting ms) {
+                  for (String opt : ms.values) {
+                     if (opt.equalsIgnoreCase(valStr)) {
+                        ms.set(opt);
+                        return m.getName() + "." + s.getName() + " = " + opt;
+                     }
+                  }
+                  return "Нет режима " + valStr + " в " + m.getName();
+               } else if (s instanceof StringSetting str) {
+                  str.set(valStr);
+                  return m.getName() + "." + s.getName() + " = " + valStr;
+               } else if (s instanceof MultiBooleanSetting mb) {
+                  String[] parts = valStr.split(":", 2);
+                  String optName = parts[0].trim();
+                  BooleanSetting opt = mb.get(optName);
+                  if (opt != null) {
+                     boolean b = parts.length > 1 ? (parts[1].equalsIgnoreCase("true") || parts[1].equalsIgnoreCase("on")) : !opt.getValue();
+                     opt.set(b);
+                     return m.getName() + "." + s.getName() + "[" + opt.getName() + "] = " + b;
+                  }
+               }
+            }
+         }
+      } catch (Exception ex) {
+         return "Ошибка действия: " + ex.getMessage();
+      }
+      return null;
+   }
+
+   private static Module findModule(String name) {
+      for (Module m : Client.get().moduleManager().values()) {
+         if (m.getName().equalsIgnoreCase(name)) return m;
+      }
+      return null;
+   }
+
+   private static Setting<?> findSetting(Module m, String name) {
+      for (Setting<?> s : m.getSettings()) {
+         if (s.getName().equalsIgnoreCase(name) || (s.getDisplayName() != null && s.getDisplayName().equalsIgnoreCase(name))) {
+            return s;
+         }
+      }
+      return null;
+   }
+
+   private static String cleanVisibleText(String raw) {
+      return TAG_PATTERN.matcher(raw).replaceAll("")
+         .replaceAll("[ \\t]+", " ")
+         .replaceAll("\\n{3,}", "\n\n")
+         .trim();
+   }
+
+   private static String extractTextFromResponse(JsonObject obj) {
+      if (!obj.has("candidates") || !obj.get("candidates").isJsonArray()) return null;
+      JsonArray cands = obj.getAsJsonArray("candidates");
+      if (cands.isEmpty()) return null;
+      JsonObject c0 = cands.get(0).getAsJsonObject();
+      if (!c0.has("content") || !c0.get("content").isJsonObject()) return null;
+      JsonObject content = c0.getAsJsonObject("content");
+      if (!content.has("parts") || !content.get("parts").isJsonArray()) return null;
+      StringBuilder sb = new StringBuilder();
+      for (JsonElement el : content.getAsJsonArray("parts")) {
+         if (!el.isJsonObject()) continue;
+         JsonObject part = el.getAsJsonObject();
+         if (part.has("thought") && part.get("thought").isJsonPrimitive() && part.get("thought").getAsBoolean()) {
+            continue;
+         }
+         if (part.has("text") && part.get("text").isJsonPrimitive()) {
+            sb.append(part.get("text").getAsString());
+         }
+      }
+      return sb.toString();
+   }
+
+   private static int extractTotalTokens(JsonObject obj) {
+      if (!obj.has("usageMetadata") || !obj.get("usageMetadata").isJsonObject()) return 0;
+      JsonObject u = obj.getAsJsonObject("usageMetadata");
+      if (u.has("totalTokenCount") && u.get("totalTokenCount").isJsonPrimitive()) {
+         return u.get("totalTokenCount").getAsInt();
+      }
+      int pt = u.has("promptTokenCount") ? u.get("promptTokenCount").getAsInt() : 0;
+      int ct = u.has("candidatesTokenCount") ? u.get("candidatesTokenCount").getAsInt() : 0;
+      int tt = u.has("thoughtsTokenCount") ? u.get("thoughtsTokenCount").getAsInt() : 0;
+      return pt + ct + tt;
+   }
+
+   private static String extractApiError(String body) {
+      try {
+         JsonObject obj = JsonParser.parseString(body).getAsJsonObject();
+         if (obj.has("error") && obj.get("error").isJsonObject()) {
+            JsonObject err = obj.getAsJsonObject("error");
+            if (err.has("message")) {
+               String msg = err.get("message").getAsString();
+               return msg.length() > 80 ? msg.substring(0, 80) + "..." : msg;
+            }
+         }
+      } catch (Exception ignored) {
+      }
+      return null;
+   }
+}

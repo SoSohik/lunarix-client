@@ -203,7 +203,9 @@ public class ClickPearlModule extends Module {
                      this.invStep = 3;
                      break;
                   case 3:
-                     this.executeThrowAction(class_1268.field_5808);
+                     if (this.isPearl(mc.field_1724.method_6047())) {
+                        this.executeThrowAction(class_1268.field_5808);
+                     }
                      this.invStep = 4;
                      break;
                   case 4:
@@ -255,8 +257,13 @@ public class ClickPearlModule extends Module {
                      this.step = 2;
                      break;
                   case 2:
-                     this.executeThrowAction(class_1268.field_5808);
-                     this.step = 3;
+                     if (this.isPearl(mc.field_1724.method_6047())) {
+                        this.executeThrowAction(class_1268.field_5808);
+                        this.step = 3;
+                     } else {
+                        this.reset();
+                        this.finishThrow();
+                     }
                      break;
                   case 3:
                      if (this.pearlSlot < 9) {
@@ -377,14 +384,7 @@ public class ClickPearlModule extends Module {
    }
 
    private boolean isPearl(class_1799 stack) {
-      if (stack == null || stack.method_7960()) {
-         return false;
-      } else if (stack.method_31574(class_1802.field_8634)) {
-         return true;
-      } else {
-         String name = stack.method_7964().getString().toLowerCase();
-         return name.contains("перл") || name.contains("pearl");
-      }
+      return stack != null && !stack.method_7960() && stack.method_31574(class_1802.field_8634);
    }
 
    private int findPearlSlot() {

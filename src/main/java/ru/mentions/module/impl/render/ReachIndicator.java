@@ -4,14 +4,13 @@ import java.awt.Color;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_1309;
-import ru.mentions.manager.event_impl.EventRender2D;
+import ru.mentions.manager.event_impl.EventDisplay;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.module.impl.combat.AttackAura;
-import ru.mentions.utils.render.Render2DUtil;
 
 @ModuleInfo(
    name = "ReachIndicator",
@@ -23,8 +22,8 @@ public class ReachIndicator extends Module {
    public final SliderSetting reachDistance = new SliderSetting(this, "Дистанция удара", 3.0F, 2.5F, 6.0F, 0.1F);
 
    @EventHandler
-   public void onRender2D(EventRender2D e) {
-      if (mc.field_1724 == null || e.getContext() == null) {
+   public void onRender2D(EventDisplay e) {
+      if (mc.field_1724 == null || e.getDrawContext() == null) {
          return;
       }
 
@@ -39,7 +38,7 @@ public class ReachIndicator extends Module {
       int cy = mc.method_22683().method_4502() / 2 + 18;
       String text = String.format("%.2fm", dist);
       int color = inReach ? new Color(80, 255, 120).getRGB() : new Color(255, 90, 90).getRGB();
-      Render2DUtil.drawRoundedRect(e.getContext(), cx - 22, cy - 2, 44, 13, 3.0F, new Color(15, 15, 20, 170).getRGB());
-      e.getContext().method_51433(mc.field_1772, text, cx - mc.field_1772.method_1727(text) / 2, cy + 1, color, true);
+      e.getDrawContext().method_25294((int)(cx - 22), (int)(cy - 2), (int)((cx - 22) + (44)), (int)((cy - 2) + (13)), new Color(15, 15, 20, 170).getRGB());
+      e.getDrawContext().method_51433(mc.field_1772, text, cx - mc.field_1772.method_1727(text) / 2, cy + 1, color, true);
    }
 }

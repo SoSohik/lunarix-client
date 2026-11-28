@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import ru.mentions.manager.event_impl.EventRender2D;
+import ru.mentions.manager.event_impl.EventScreenRender;
 import ru.mentions.manager.event_impl.EventUpdate;
 import ru.mentions.manager.events.orbit.EventHandler;
 import ru.mentions.module.api.Category;
@@ -16,8 +16,6 @@ import ru.mentions.module.api.settings.impl.BindSetting;
 import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.SliderSetting;
 import ru.mentions.utils.math.ChatUtils;
-import ru.mentions.utils.math.TimerUtil;
-import ru.mentions.utils.render.Render2DUtil;
 
 @ModuleInfo(
    name = "Waypoints",
@@ -32,7 +30,7 @@ public class Waypoints extends Module {
       .setVisible(() -> !this.permanentMode.getValue());
 
    private final List<WaypointEntry> waypoints = new ArrayList<>();
-   private final TimerUtil keyTimer = new TimerUtil();
+   private long keyTimer = 0L;
 
    public static final class WaypointEntry {
       public final String name;
@@ -65,18 +63,18 @@ public class Waypoints extends Module {
          }
       }
 
-      if (this.fastWaypointKey.isPressed() && this.keyTimer.finished(300L)) {
+      if ((this.fastWaypointKey.getValue() > 0 && org.lwjgl.glfw.GLFW.glfwGetKey(mc.method_22683().method_4490(), this.fastWaypointKey.getValue()) == 1) && (System.currentTimeMillis() - this.keyTimer >= 300L)) {
          long exp = this.permanentMode.getValue() ? 0L : now + (long)(this.tempMinutes.getValue() * 60_000.0F);
          String label = (this.permanentMode.getValue() ? "Base #" : "Fast #") + (this.waypoints.size() + 1);
          this.waypoints.add(new WaypointEntry(label, mc.field_1724.method_23317(), mc.field_1724.method_23318(), mc.field_1724.method_23321(), exp, new Color(110, 210, 255).getRGB()));
          ChatUtils.addChatMessage("§b[Waypoints] §fДобавлена метка §e" + label);
-         this.keyTimer.reset();
+         this.keyTimer = System.currentTimeMillis();
       }
    }
 
    @EventHandler
-   public void onRender2D(EventRender2D e) {
-      if (mc.field_1724 == null || e.getContext() == null || this.waypoints.isEmpty()) {
+   public void onRender2D(EventScreenRender e) {
+      if (mc.field_1724 == null || e.getDrawContext() == null || this.waypoints.isEmpty()) {
          return;
       }
 
@@ -88,8 +86,8 @@ public class Waypoints extends Module {
          double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
          String line = String.format("%s [%.0fm]", w.name, dist);
          int width = mc.field_1772.method_1727(line) + 10;
-         Render2DUtil.drawRoundedRect(e.getContext(), 10, y, width, 14, 3.0F, new Color(14, 14, 20, 175).getRGB());
-         e.getContext().method_51433(mc.field_1772, line, 15, y + 3, w.color, true);
+         e.getDrawContext().method_25294((int)(10), (int)(y), (int)((10) + (width)), (int)((y) + (14)), new Color(14, 14, 20, 175).getRGB());
+         e.getDrawContext().method_51433(mc.field_1772, line, 15, y + 3, w.color, true);
          y += 17;
       }
    }

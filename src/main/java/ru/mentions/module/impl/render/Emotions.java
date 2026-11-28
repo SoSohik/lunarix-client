@@ -137,6 +137,9 @@ public class Emotions extends Module {
    }
 
    public void play(String emotion) {
+      if (!this.isEnabled()) {
+         this.setEnabled(true, false);
+      }
       EmoteMetadata meta = EmoteLibrary.resolve(emotion);
       if (meta != null) {
          this.activeEmotion = meta.id();
