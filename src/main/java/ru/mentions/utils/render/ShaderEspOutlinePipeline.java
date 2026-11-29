@@ -31,7 +31,7 @@ import org.lwjgl.system.MemoryUtil;
 @Environment(EnvType.CLIENT)
 public class ShaderEspOutlinePipeline {
    private static final int MAX_MIPS = 5;
-   private static final int UBO_SIZE = 120;
+   private static final int UBO_SIZE = 128;
    private static final class_2960 VSH = class_2960.method_60655("client", "core/shader_esp_glow");
    private static final RenderPipeline DOWN_PIPELINE = RenderPipelineHelper.invokeMethod67887(
       RenderPipeline.builder(new Snippet[]{RenderPipelineHelper.getField60125()})
@@ -95,14 +95,14 @@ public class ShaderEspOutlinePipeline {
    private void ensureInitialized() {
       if (!this.initialized) {
          this.kawaseData = MemoryUtil.memAlloc(16);
-         this.espData = MemoryUtil.memAlloc(120);
+         this.espData = MemoryUtil.memAlloc(128);
          ByteBuffer dummy = MemoryUtil.memAlloc(4);
          dummy.putInt(0);
          dummy.flip();
          this.dummyVertexBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_dummy_vertex", 32, dummy);
          MemoryUtil.memFree(dummy);
          this.kawaseBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_kawase_ubo", 136, 16L);
-         this.espBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_ubo", 136, 120L);
+         this.espBuffer = RenderSystem.getDevice().createBuffer(() -> "minecraft:shader_esp_ubo", 136, 128L);
          this.initialized = true;
       }
    }
@@ -178,8 +178,10 @@ public class ShaderEspOutlinePipeline {
       this.espData.putFloat(phase(1.0F / Math.max(0.05F, p.pulseSpeed)));
       this.espData.putFloat(Math.max(0.0F, p.saturation));
       this.espData.putFloat(p.outlineEnabled ? 1.0F : 0.0F);
-      this.espData.putFloat(Math.max(0.0F, p.jitter));
+      this.espData.putFloat(p.jitter);  // signed: negative = lean left, positive = lean right
       this.espData.putFloat((float)(System.currentTimeMillis() % 3600000L) / 1000.0F);
+      this.espData.putFloat(p.hitSeed);     // random per-hit [0..1] — changes curvature shape each attack
+      this.espData.putFloat(Math.max(0.1F, p.animSpeed));  // animation speed multiplier
       this.espData.flip();
       encoder.writeToBuffer(this.espBuffer.slice(), this.espData);
    }
@@ -369,5 +371,7 @@ public class ShaderEspOutlinePipeline {
       public float shimmerPeriodSec = 5.0F;
       public float shimmerBrightness = 0.8F;
       public float jitter = 0.0F;
+      public float hitSeed = 0.0F;    // random per-hit, mutated in onAttack
+      public float animSpeed = 1.0F;  // outline animation speed
    }
 }

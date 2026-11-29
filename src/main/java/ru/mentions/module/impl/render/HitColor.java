@@ -50,7 +50,11 @@ public class HitColor extends Module {
       .setVisible(() -> !this.mode.is("Заливка") && this.colorSource.is("Кастом"));
    public final SliderSetting outlineWidth = new SliderSetting(this, "Толщина обводки", 2.0F, 1.0F, 16.0F, 1.0F)
       .setVisible(() -> !this.mode.is("Заливка"));
-   public final SliderSetting neonJitter = new SliderSetting(this, "Кривизна неона", 0.5F, -1.0F, 1.0F, 0.05F)
+   public final SliderSetting neonJitter = new SliderSetting(this, "Кривизна", 0.5F, -1.0F, 1.0F, 0.05F)
+      .setVisible(() -> !this.mode.is("Заливка"));
+   public final SliderSetting animSpeed = new SliderSetting(this, "Швидкість анімації", 1.0F, 0.1F, 4.0F, 0.1F)
+      .setVisible(() -> !this.mode.is("Заливка"));
+   public final BooleanSetting neonGlow = new BooleanSetting(this, "Неон сяяння", true)
       .setVisible(() -> !this.mode.is("Заливка"));
    public final SliderSetting fillAlpha = new SliderSetting(this, "Плотность заливки", 0.45F, 0.05F, 1.0F, 0.05F)
       .setVisible(() -> !this.mode.is("Неон обводка"));
@@ -79,6 +83,8 @@ public class HitColor extends Module {
 
    private final Map<Integer, Long> hitTimes = new ConcurrentHashMap<>();
    private final class_9799 allocator = new class_9799(65536);
+   /** Random seed that changes on every attack — drives per-hit curvature shape */
+   private volatile float hitSeed = 0.0F;
 
    public static HitColor get() {
       return Instance.get(HitColor.class);
@@ -161,6 +167,8 @@ public class HitColor extends Module {
    public void onAttack(AttackEvent e) {
       if (e.getTarget() != null && e.getTarget() != mc.field_1724) {
          this.hitTimes.put(e.getTarget().method_5628(), System.currentTimeMillis());
+         // New random seed each attack — changes curvature shape so it looks different every hit
+         this.hitSeed = (float)(Math.random());
       }
    }
 
@@ -210,8 +218,12 @@ public class HitColor extends Module {
       int fillRgb = this.getFillColorRgb();
       int lineRgb = this.getOutlineColorRgb();
       float jitterAmt = Math.abs(this.neonJitter.getValue().floatValue());
+      float jitterSign = Math.signum(this.neonJitter.getValue().floatValue());
+      float speedMult = this.animSpeed.getValue().floatValue();
       int passes = Math.max(1, Math.round(this.outlineWidth.getValue().floatValue()));
       float fillDensity = this.fillAlpha.getValue().floatValue();
+      // per-hit seed offset bakes into phase so each hit has a different curvature shape
+      double seedPhase = (double)this.hitSeed * 100.0;
 
       boolean drewAny = false;
       for (Map.Entry<Integer, Long> entry : this.hitTimes.entrySet()) {
@@ -245,11 +257,13 @@ public class HitColor extends Module {
          class_4588 lineBuf = immediate.method_73477(BOX_LINE_LAYER);
          for (int p = 0; p < passes; p++) {
             double expand = (double)p * 0.008;
+            // phase bakes in hitSeed + animSpeed so each hit has unique curvature motion
+            double phase = (double)now * 0.012 * (double)speedMult + seedPhase + (double)p * 1.3;
             drawNeonBox(
                lineBuf, matrix,
                minX - expand, minY - expand, minZ - expand,
                maxX + expand, maxY + expand, maxZ + expand,
-               lineCol, jitterAmt, (double)now * 0.012 + (double)p * 1.3
+               lineCol, jitterAmt * jitterSign, phase
             );
          }
          drewAny = true;
@@ -288,7 +302,9 @@ public class HitColor extends Module {
       double bx, double by, double bz,
       int color, float jitter, double phase, int edgeId
    ) {
-      int segs = jitter > 0.01F ? 4 : 1;
+      float absJ = Math.abs(jitter);
+      float signJ = Math.signum(jitter);
+      int segs = absJ > 0.01F ? 6 : 1;  // more segments = smoother curve
       double px = ax;
       double py = ay;
       double pz = az;
@@ -297,11 +313,15 @@ public class HitColor extends Module {
          double nx = ax + (bx - ax) * t;
          double ny = ay + (by - ay) * t;
          double nz = az + (bz - az) * t;
-         if (i < segs && jitter > 0.01F) {
-            double amp = (double)jitter * 0.035;
-            nx += Math.sin(phase + (double)(edgeId * 5 + i * 2)) * amp;
+         if (i < segs && absJ > 0.01F) {
+            double amp = (double)absJ * 0.04;
+            // primary oscillation — changes with phase (time + per-hit seed)
+            double osc1 = Math.sin(phase + (double)(edgeId * 5 + i * 2));
+            // secondary oscillation at a different frequency for organic feel
+            double osc2 = Math.sin(phase * 1.618 + (double)(edgeId * 3 + i * 3) + 1.1);
+            nx += signJ * osc1 * amp + osc2 * amp * 0.4;
             ny += Math.cos(phase * 1.1 + (double)(edgeId * 3 + i)) * amp * 0.5;
-            nz += Math.cos(phase + (double)(edgeId * 7 + i * 2)) * amp;
+            nz += signJ * Math.cos(phase + (double)(edgeId * 7 + i * 2)) * amp + osc2 * amp * 0.3;
          }
          float dx = (float)(nx - px);
          float dy = (float)(ny - py);
@@ -350,15 +370,15 @@ public class HitColor extends Module {
       int baseCol = this.getOutlineColorRgb();
 
       ShaderEspOutlinePipeline.Params p = ShaderEspRenderer.getInstance().params;
-      p.glowEnabled = true;
-      p.glowRadius = 4.0F;
-      p.glowStrength = 2.5F;
-      p.glowFalloff = 1.15F;
+      p.glowEnabled = this.neonGlow.getValue();
+      p.glowRadius = 0.55F;
+      p.glowStrength = 3.0F;
+      p.glowFalloff = 1.1F;
       p.outlineEnabled = true;
-      p.outlineStrength = 2.5F;
+      p.outlineStrength = 2.8F;
       p.outlineWidth = Math.max(1, Math.round(this.outlineWidth.getValue().floatValue()));
       p.outlineMode = 0;
-      p.outlineWhite = 0.45F;
+      p.outlineWhite = 0.4F;
       p.fillEnabled = false;
       p.fillOpacity = 0.0F;
       p.innerGlow = 0.0F;
@@ -369,6 +389,8 @@ public class HitColor extends Module {
       p.color = baseCol;
       p.friendEnabled = false;
       p.jitter = this.neonJitter.getValue().floatValue();
+      p.hitSeed = this.hitSeed;
+      p.animSpeed = this.animSpeed.getValue().floatValue();
 
       ShaderEspRenderer.getInstance().renderFromFbo(outlineFbo, mainFbo.field_1482, mainFbo.field_1481);
    }
