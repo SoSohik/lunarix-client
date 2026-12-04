@@ -1,8 +1,5 @@
 package ru.mentions.mixin;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_10042;
@@ -28,6 +25,7 @@ import ru.mentions.module.impl.pasted.ShowInvisibleSystem;
 import ru.mentions.module.impl.render.HitColor;
 import ru.mentions.module.impl.render.Poprygunchik;
 import ru.mentions.module.impl.render.SpinBot;
+import ru.mentions.utils.render.HitColorFades;
 import ru.mentions.window.DualWindowService;
 
 @Environment(EnvType.CLIENT)
@@ -41,8 +39,6 @@ public abstract class LivingEntityRendererScaleMixin {
 
    @Unique
    private static class_10042 spinBot$localPlayerState;
-   @Unique
-   private static final Map<class_10042, Float> hitColor$fades = Collections.synchronizedMap(new WeakHashMap<>());
 
    @Inject(
       method = {"method_4054"},
@@ -78,12 +74,12 @@ public abstract class LivingEntityRendererScaleMixin {
       if (hitColor != null && hitColor.isEnabled()) {
          float fade = hitColor.getFade(entity);
          if (fade > 0.01F) {
-            hitColor$fades.put(state, fade);
+            HitColorFades.put(state, fade);
          } else {
-            hitColor$fades.remove(state);
+            HitColorFades.remove(state);
          }
       } else {
-         hitColor$fades.remove(state);
+         HitColorFades.remove(state);
       }
       ShowInvisibleSystem sis = ShowInvisibleSystem.getInstance();
       if (sis != null && sis.isEnabled()) {
@@ -118,7 +114,7 @@ public abstract class LivingEntityRendererScaleMixin {
       if (hitColor == null || !hitColor.useFill()) {
          return;
       }
-      Float fade = hitColor$fades.get(state);
+      Float fade = HitColorFades.get(state);
       if (fade == null || fade <= 0.01F) {
          return;
       }
@@ -152,7 +148,7 @@ public abstract class LivingEntityRendererScaleMixin {
       if (hitColor == null || !hitColor.useFill()) {
          return;
       }
-      Float fade = hitColor$fades.get(state);
+      Float fade = HitColorFades.get(state);
       if (fade == null || fade <= 0.01F) {
          return;
       }
@@ -179,7 +175,7 @@ public abstract class LivingEntityRendererScaleMixin {
       if (hitColor == null || !hitColor.isEnabled()) {
          return;
       }
-      Float fade = hitColor$fades.get(state);
+      Float fade = HitColorFades.get(state);
       if (fade == null || fade <= 0.01F) {
          return;
       }

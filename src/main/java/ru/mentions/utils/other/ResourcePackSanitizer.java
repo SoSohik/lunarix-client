@@ -1,5 +1,6 @@
 package ru.mentions.utils.other;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -27,7 +28,7 @@ public final class ResourcePackSanitizer {
    private static final Logger LOGGER = LoggerFactory.getLogger("Lunarix/RPSanitizer");
    private static final Set<String> VERIFIED = new HashSet<>();
    private static final byte[] DEFAULT_MCMETA =
-      "{\"pack\":{\"pack_format\":46,\"description\":\"Lunarix Resource Pack\"}}\n".getBytes(StandardCharsets.UTF_8);
+      "{\"pack\":{\"min_format\":69,\"max_format\":75,\"description\":\"Lunarix Resource Pack\"}}\n".getBytes(StandardCharsets.UTF_8);
 
    private ResourcePackSanitizer() {
    }
@@ -208,16 +209,43 @@ public final class ResourcePackSanitizer {
       String text = new String(raw, hadBom ? 3 : 0, raw.length - (hadBom ? 3 : 0), StandardCharsets.UTF_8);
 
       if (isValidJson(text)) {
-         return hadBom ? text.getBytes(StandardCharsets.UTF_8) : null;
+         String normalized = normalizePackFormats(text);
+         return hadBom || !normalized.equals(text) ? normalized.getBytes(StandardCharsets.UTF_8) : null;
       }
 
       // Try trimming trailing garbage after last '}' and escaping raw newlines inside strings
       String repaired = repairJson(text);
       if (isValidJson(repaired)) {
-         return repaired.getBytes(StandardCharsets.UTF_8);
+         return normalizePackFormats(repaired).getBytes(StandardCharsets.UTF_8);
       }
 
       return DEFAULT_MCMETA;
+   }
+
+   /**
+    * Since MC 1.21.9 pack.mcmeta declares compatibility via min_format/max_format.
+    * Packs carrying only a legacy pack_format (or supported_formats) are reported as
+    * broken/incompatible and get stripped from options.txt on the next launch, so the
+    * format fields are rewritten to the range this client supports.
+    */
+   private static String normalizePackFormats(String json) {
+      try {
+         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+         JsonObject pack = root.getAsJsonObject("pack");
+         if (pack == null) {
+            return json;
+         }
+         if (pack.has("min_format") && pack.has("max_format")) {
+            return json;
+         }
+         pack.remove("pack_format");
+         pack.remove("supported_formats");
+         pack.addProperty("min_format", 69);
+         pack.addProperty("max_format", 75);
+         return root.toString();
+      } catch (Exception ex) {
+         return json;
+      }
    }
 
    private static boolean isValidJson(String s) {

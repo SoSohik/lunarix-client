@@ -31,6 +31,17 @@ float randJitter(float dirHash, float hitSeed, float speed, float t) {
     return 0.5 * sin(t * speed + ph1) + 0.5 * sin(t * speed * 1.618 + ph2);
 }
 
+// Jagged lightning curvature: hash kinks quantized in time so the outline
+// snaps like an electric arc instead of flowing smoothly. Scaled by jitter.
+float lightningKink(float dirHash, float hitSeed, float t) {
+    float tt = floor(t * 9.0 + hitSeed * 31.0);
+    float h1 = fract(sin(dirHash * 12.9898 + tt * 78.233 + hitSeed * 37.719) * 43758.5453);
+    float h2 = fract(sin(dirHash * 39.3461 + tt * 11.135 + hitSeed * 91.317) * 24634.6345);
+    // occasional branch spike - thin lightning forks
+    float branch = step(0.86, h2) * (h2 - 0.86) * 6.0;
+    return (h1 - 0.5) * 1.6 + (h2 - 0.5) * 1.0 + branch;
+}
+
 void main() {
     vec2 uv = texCoord;
     float center = maskAt(uv);
@@ -91,6 +102,15 @@ void main() {
             float curvature = signJitter * leanSide * absJitter * 0.9  // lean
                             + dirOsc * absJitter * 0.6                   // per-hit shape
                             + ripple * absJitter * 0.25;                 // moving ripple
+
+            // Lightning: the bigger |jitter|, the more the smooth wave
+            // breaks into jagged, flickering bolt kinks
+            float boltMix = clamp(absJitter * 1.6, 0.0, 1.0);
+            if (boltMix > 0.001) {
+                float bolt = lightningKink(dirHash, hitSeed, t);
+                float flicker = 0.65 + 0.35 * sin(t * 29.0 + dirHash * 4.2 + hitSeed * 20.0);
+                curvature = mix(curvature, bolt * absJitter * 1.5 * flicker, boltMix);
+            }
 
             float w = max(outlineWidth * (1.0 + curvature), 0.25);
 

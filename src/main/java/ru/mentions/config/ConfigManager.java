@@ -18,10 +18,14 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_310;
+import net.minecraft.class_642;
 import ru.mentions.Client;
 import ru.mentions.manager.event_impl.EventTick;
 import ru.mentions.manager.event_impl.WorldLoadEvent;
@@ -50,7 +54,9 @@ import ru.mentions.screen.Menu2;
 public class ConfigManager {
    public static final String AUTO_CONFIG = "auto";
    private static final Path CONFIG_DIR = Path.of("C:/lunarix/client1_21_11/config");
+   private static final Path SERVER_BINDINGS_FILE = CONFIG_DIR.resolve("server_configs.json");
    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+   private final Map<String, String> serverBindings = new LinkedHashMap<>();
    private int tickTimer = 0;
 
    public void setup() {
@@ -64,11 +70,83 @@ public class ConfigManager {
    }
 
    public void init() {
+      this.loadServerBindings();
       this.load("auto");
    }
 
    @EventHandler
    public void onWorldLoad(WorldLoadEvent event) {
+      if (UnHook.unhooked) {
+         return;
+      }
+      class_310 mc = class_310.method_1551();
+      class_642 entry = mc != null ? mc.method_1558() : null;
+      if (entry == null || entry.field_3761 == null || entry.field_3761.isBlank()) {
+         return;
+      }
+      String addr = entry.field_3761.trim().toLowerCase(Locale.ROOT);
+      String bound = this.serverBindings.get(addr);
+      if (bound != null && !bound.isBlank() && this.load(bound)) {
+         if (Client.get() != null && Client.get().notificationManager() != null) {
+            Client.get().notificationManager().add("Config", "Змінено конфіг на " + bound + " під сервер " + entry.field_3761, 3000);
+         }
+      }
+   }
+
+   public void bindServerConfig(String serverAddress, String configName) {
+      if (serverAddress == null || serverAddress.isBlank() || configName == null || configName.isBlank()) {
+         return;
+      }
+      this.serverBindings.put(serverAddress.trim().toLowerCase(Locale.ROOT), configName.trim());
+      this.saveServerBindings();
+   }
+
+   public void unbindServer(String serverAddress) {
+      if (serverAddress == null || serverAddress.isBlank()) {
+         return;
+      }
+      if (this.serverBindings.remove(serverAddress.trim().toLowerCase(Locale.ROOT)) != null) {
+         this.saveServerBindings();
+      }
+   }
+
+   public String getBoundConfig(String serverAddress) {
+      if (serverAddress == null || serverAddress.isBlank()) {
+         return null;
+      }
+      return this.serverBindings.get(serverAddress.trim().toLowerCase(Locale.ROOT));
+   }
+
+   private void loadServerBindings() {
+      this.serverBindings.clear();
+      if (!Files.exists(SERVER_BINDINGS_FILE)) {
+         return;
+      }
+      try (Reader reader = Files.newBufferedReader(SERVER_BINDINGS_FILE, StandardCharsets.UTF_8)) {
+         JsonElement el = JsonParser.parseReader(reader);
+         if (el != null && el.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> e : el.getAsJsonObject().entrySet()) {
+               if (e.getValue() != null && e.getValue().isJsonPrimitive()) {
+                  this.serverBindings.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue().getAsString());
+               }
+            }
+         }
+      } catch (Exception var6) {
+         var6.printStackTrace();
+      }
+   }
+
+   private void saveServerBindings() {
+      try {
+         Files.createDirectories(CONFIG_DIR);
+         JsonObject obj = new JsonObject();
+         for (Map.Entry<String, String> e : this.serverBindings.entrySet()) {
+            obj.addProperty(e.getKey(), e.getValue());
+         }
+         Files.writeString(SERVER_BINDINGS_FILE, GSON.toJson(obj), StandardCharsets.UTF_8);
+      } catch (Exception var4) {
+         var4.printStackTrace();
+      }
    }
 
    @EventHandler

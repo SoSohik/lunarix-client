@@ -11,6 +11,7 @@ import net.minecraft.class_1657;
 import net.minecraft.class_1713;
 import net.minecraft.class_1799;
 import net.minecraft.class_1802;
+import net.minecraft.class_1839;
 import net.minecraft.class_1844;
 import net.minecraft.class_2246;
 import net.minecraft.class_2338;
@@ -84,6 +85,8 @@ public class AutoTotem extends Module {
       .setVisible(() -> this.swapBack.getValue() && this.requireHeal.getValue());
 
    public final BooleanSetting ignoreWhenUsing = new BooleanSetting(this, "Игнор при использовании", false);
+
+   public final BooleanSetting preserveEnchanted = new BooleanSetting(this, "Сохранять зачарованные тотемы", true);
 
    public final MultiBooleanSetting ignoreOnlyItems = new MultiBooleanSetting(
       this,
@@ -261,6 +264,9 @@ public class AutoTotem extends Module {
       boolean holdingTotem = offhand.method_7909() == class_1802.field_8288;
 
       if (needTotem) {
+         if (!this.ignoreWhenUsing.getValue() && this.isEating()) {
+            mc.field_1724.method_6104(mc.field_1724.method_6058());
+         }
          this.equipTotem(offhand, holdingTotem);
          return;
       }
@@ -288,7 +294,7 @@ public class AutoTotem extends Module {
 
       boolean foundGlint = hasGlint(mc.field_1724.method_31548().method_5438(totemSlot));
       boolean offhandGlint = holdingTotem && hasGlint(offhand);
-      boolean needsSwap = !holdingTotem || (offhandGlint && !foundGlint);
+      boolean needsSwap = !holdingTotem || (this.preserveEnchanted.getValue() && offhandGlint && !foundGlint);
 
       if (this.totemSwapPending) {
          if (!needsSwap || class_1799.method_31577(offhand, this.pendingTotem)) {
@@ -372,6 +378,14 @@ public class AutoTotem extends Module {
          return false;
       }
       return !this.hasExceptThreat();
+   }
+
+   private boolean isEating() {
+      if (mc.field_1724 == null || !mc.field_1724.method_6115()) {
+         return false;
+      }
+      class_1799 active = mc.field_1724.method_6030();
+      return !active.method_7960() && active.method_7976() == class_1839.field_8950;
    }
 
    private boolean isUsingIgnoredItem() {
@@ -589,10 +603,12 @@ public class AutoTotem extends Module {
       for (int slot = 0; slot < 36; ++slot) {
          class_1799 stack = mc.field_1724.method_31548().method_5438(slot);
          if (stack.method_7909() != class_1802.field_8288) continue;
-         if (!hasGlint(stack)) {
+         if (!this.preserveEnchanted.getValue() || !hasGlint(stack)) {
             return slot;
          }
-         enchanted = slot;
+         if (enchanted == -1) {
+            enchanted = slot;
+         }
       }
       return enchanted;
    }

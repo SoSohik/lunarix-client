@@ -479,28 +479,30 @@ public class KillEffect extends Module implements ModulePreview {
          return;
       }
 
-      float h = Math.max(2.4F, this.beamHeight.getValue() * 0.85F);
-      float hw = Math.max(0.6F, this.beamWidth.getValue() * 2.4F) * beam.radius * 0.55F;
+      float h = Math.max(3.0F, this.beamHeight.getValue());
+      float hw = Math.max(0.9F, this.beamWidth.getValue() * 3.2F) * beam.radius * 0.6F;
       float elapsed = (float)(System.currentTimeMillis() - beam.start) / 1000.0F;
       Matrix4f bill = camBillboard(matrices, cam, beam.x, beam.y + 0.02, beam.z);
       float spin = elapsed * 3.4F;
       float flick = 0.82F + 0.18F * class_3532.method_15374((double)((float)(System.currentTimeMillis() % 850L) / 850.0F * (float) (Math.PI * 2)));
-      drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, h, hw, spin, 255, 80, 10, (int)(175.0F * beam.alpha * flick), 8);
-      drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, h * 0.72F, hw * 0.5F, -spin * 1.6F, 255, 215, 95, (int)(160.0F * beam.alpha), 6);
+      drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, h, hw, spin, 255, 70, 5, (int)(210.0F * beam.alpha * flick), 9);
+      drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, h * 0.75F, hw * 0.55F, -spin * 1.6F, 255, 225, 110, (int)(190.0F * beam.alpha), 7);
+      drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, h * 0.45F, hw * 0.3F, spin * 2.2F, 255, 255, 200, (int)(150.0F * beam.alpha), 5);
       Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.04, beam.z);
-      float fr = hw * (0.9F + beam.progress * 1.6F);
-      drawSoftDisc(buf, ground, 0.0F, 0.03F, 0.0F, fr, 255, 120, 25, (int)((1.0F - beam.progress * 0.55F) * 85.0F * beam.alpha));
+      float fr = hw * (1.1F + beam.progress * 1.8F);
+      drawSoftDisc(buf, ground, 0.0F, 0.03F, 0.0F, fr, 255, 110, 20, (int)((1.0F - beam.progress * 0.5F) * 130.0F * beam.alpha));
+      drawRing(buf, ground, 0.0F, 0.05F, 0.0F, fr * 0.8F, 0.15F, 255, 140, 30, (int)((1.0F - beam.progress) * 120.0F * beam.alpha));
 
-      for (int i = 0; i < 12; i++) {
+      for (int i = 0; i < 18; i++) {
          float ph = (beam.progress * 1.5F + hash01(beam.start, i, 21)) % 1.0F;
          float ang = hash01(beam.start, i, 22) * (float) (Math.PI * 2);
-         float rr = (0.15F + hash01(beam.start, i, 23) * 0.8F) * hw * (1.0F - ph * 0.35F);
+         float rr = (0.2F + hash01(beam.start, i, 23) * 1.0F) * hw * (1.0F - ph * 0.35F);
          double ex = beam.x + class_3532.method_15362((double)ang) * rr;
          double ez = beam.z + class_3532.method_15374((double)ang) * rr;
          double ey = beam.y + 0.25 + (double)ph * h * 1.15;
          Matrix4f eb = camBillboard(matrices, cam, ex, ey, ez);
-         int ea = (int)((1.0F - ph) * (1.0F - ph) * 170.0F * beam.alpha);
-         drawFaceDisc(buf, eb, 0.05F + hash01(beam.start, i, 24) * 0.06F, 255, 190, 80, ea);
+         int ea = (int)((1.0F - ph) * (1.0F - ph) * 210.0F * beam.alpha);
+         drawFaceDisc(buf, eb, 0.07F + hash01(beam.start, i, 24) * 0.09F, 255, 190, 80, ea);
       }
    }
 
@@ -511,30 +513,32 @@ public class KillEffect extends Module implements ModulePreview {
 
       Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
       float rad = beam.radius;
-      drawSoftDisc(buf, ground, 0.0F, 0.03F, 0.0F, rad * (1.2F + beam.progress * 1.4F), 150, 210, 255, (int)(60.0F * beam.alpha * (1.0F - beam.progress * 0.4F)));
-      drawRing(buf, ground, 0.0F, 0.05F, 0.0F, rad * (0.8F + beam.progress * 2.2F), 0.12F, 200, 235, 255, (int)((1.0F - beam.progress) * 140.0F * beam.alpha));
+      drawSoftDisc(buf, ground, 0.0F, 0.03F, 0.0F, rad * (1.5F + beam.progress * 1.6F), 170, 220, 255, (int)(110.0F * beam.alpha * (1.0F - beam.progress * 0.4F)));
+      drawRing(buf, ground, 0.0F, 0.05F, 0.0F, rad * (0.9F + beam.progress * 2.4F), 0.22F, 210, 240, 255, (int)((1.0F - beam.progress) * 190.0F * beam.alpha));
 
-      int spikes = 14;
+      int spikes = 20;
 
       for (int i = 0; i < spikes; i++) {
          float ang = (float)i / (float)spikes * (float) (Math.PI * 2) + hash01(beam.start, i, 40) * 0.5F;
-         float dist = rad * (0.75F + hash01(beam.start, i, 41) * 0.5F);
+         float dist = rad * (0.65F + hash01(beam.start, i, 41) * 0.65F);
          float grow = smooth(class_3532.method_15363(beam.progress * 1.8F - hash01(beam.start, i, 42) * 0.5F, 0.0F, 1.0F));
          if (grow <= 0.01F) {
             continue;
          }
 
-         float hgt = (0.9F + hash01(beam.start, i, 43) * 1.5F) * grow;
-         float w = (0.09F + hash01(beam.start, i, 44) * 0.08F) * (0.6F + grow * 0.4F);
+         float hgt = (1.3F + hash01(beam.start, i, 43) * 2.2F) * grow * beam.radius * 0.55F + 0.6F * grow;
+         float w = (0.16F + hash01(beam.start, i, 44) * 0.16F) * (0.6F + grow * 0.4F);
          float fade = beam.progress > 0.6F ? 1.0F - (beam.progress - 0.6F) / 0.4F : 1.0F;
-         int sa = (int)(beam.alpha * 210.0F * grow * fade);
+         int sa = (int)(beam.alpha * 235.0F * grow * fade);
          if (sa <= 2) {
             continue;
          }
 
-         int shade = 170 + (int)(hash01(beam.start, i, 45) * 85.0F);
-         drawSpike(buf, ground, class_3532.method_15362((double)ang) * dist, class_3532.method_15374((double)ang) * dist, hgt, w, shade, 225, 255, sa);
+         int shade = 160 + (int)(hash01(beam.start, i, 45) * 95.0F);
+         drawSpike(buf, ground, class_3532.method_15362((double)ang) * dist, class_3532.method_15374((double)ang) * dist, hgt, w, shade, 230, 255, sa);
       }
+
+      drawSpike(buf, ground, 0.0F, 0.0F, 1.6F + beam.progress * 1.2F, 0.3F, 220, 245, 255, (int)(beam.alpha * 200.0F * (1.0F - beam.progress * 0.5F)));
 
       if (beam.progress > 0.55F) {
          float life = (beam.progress - 0.55F) / 0.45F;
@@ -570,19 +574,25 @@ public class KillEffect extends Module implements ModulePreview {
 
       Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
       float close = smooth(beam.progress * 1.4F);
-      float rad = beam.radius * (1.9F - 0.7F * close);
-      float hgt = Math.max(1.6F, beam.radius * 1.1F) * smooth(Math.min(beam.progress * 3.0F, 1.0F));
-      int bars = 10;
+      float rad = beam.radius * (1.8F - 0.6F * close);
+      float hgt = Math.max(2.2F, beam.radius * 1.35F) * smooth(Math.min(beam.progress * 3.0F, 1.0F));
+      int bars = 12;
 
       for (int i = 0; i < bars; i++) {
          float ang = (float)i / (float)bars * (float) (Math.PI * 2);
-         int ba = (int)(beam.alpha * (140.0F + 80.0F * close));
-         drawBar(buf, ground, ang, rad, 0.0F, hgt, 0.05F, r, g, b, ba);
+         int ba = (int)(beam.alpha * (190.0F + 65.0F * close));
+         drawBar(buf, ground, ang, rad, -0.15F, hgt, 0.11F, r, g, b, ba);
       }
 
-      drawRing(buf, ground, 0.0F, 0.02F, 0.0F, rad + 0.08F, 0.06F, r, g, b, (int)(beam.alpha * 160.0F));
-      drawRing(buf, ground, 0.0F, hgt, 0.0F, rad + 0.08F, 0.07F, 255, 255, 255, (int)(beam.alpha * 200.0F));
-      drawSoftDisc(buf, ground, 0.0F, 0.04F, 0.0F, rad * 0.9F, r, g, b, (int)(beam.alpha * 30.0F));
+      for (int i = 0; i < 4; i++) {
+         float ang = (float)i / 4.0F * (float) (Math.PI * 2) + (float) (Math.PI / 4.0);
+         int ba = (int)(beam.alpha * 220.0F);
+         drawBar(buf, ground, ang, rad * 0.55F, -0.15F, hgt * 0.9F, 0.09F, 255, 255, 255, ba);
+      }
+
+      drawRing(buf, ground, 0.0F, 0.02F, 0.0F, rad + 0.12F, 0.1F, r, g, b, (int)(beam.alpha * 200.0F));
+      drawRing(buf, ground, 0.0F, hgt, 0.0F, rad + 0.12F, 0.12F, 255, 255, 255, (int)(beam.alpha * 230.0F));
+      drawSoftDisc(buf, ground, 0.0F, 0.04F, 0.0F, rad * 0.95F, r, g, b, (int)(beam.alpha * 55.0F));
    }
 
    private void drawShahedFx(class_4588 buf, class_4587 matrices, class_243 cam, KillEffect.KillBeam beam, int r, int g, int b) {
@@ -591,44 +601,45 @@ public class KillEffect extends Module implements ModulePreview {
       }
 
       float p = beam.progress;
-      float dq = Math.min(1.0F, p / 0.45F);
+      float dq = Math.min(1.0F, p / 0.55F);
 
       if (dq < 1.0F) {
          float ease = 1.0F - (1.0F - dq) * (1.0F - dq);
          double ox = 0.55;
          double oz = 0.35;
-         double px = beam.x + ox * (1.0F - ease) * 10.0;
-         double py = beam.y + 0.9 + (1.0F - ease) * 7.0;
-         double pz = beam.z + oz * (1.0F - ease) * 10.0;
+         double px = beam.x + ox * (1.0F - ease) * 12.0;
+         double py = beam.y + 1.0 + (1.0F - ease) * 8.0;
+         double pz = beam.z + oz * (1.0F - ease) * 12.0;
 
-         for (int t = 0; t < 6; t++) {
-            float back = (float)t * 0.45F + 0.15F;
+         for (int t = 0; t < 8; t++) {
+            float back = (float)t * 0.55F + 0.2F;
             double tx = px - ox * back;
-            double ty = py - (1.0F - ease) * 0.9 - 0.35 * back;
+            double ty = py - (1.0F - ease) * 1.1 - 0.4 * back;
             double tz = pz - oz * back;
             Matrix4f tb = camBillboard(matrices, cam, tx, ty, tz);
-            int ta = (int)((1.0F - (float)t / 6.0F) * 120.0F * beam.alpha);
-            drawFaceDisc(buf, tb, 0.1F - (float)t * 0.01F, 255, 120 + t * 15, 30, ta);
+            int ta = (int)((1.0F - (float)t / 8.0F) * 170.0F * beam.alpha);
+            drawFaceDisc(buf, tb, 0.14F - (float)t * 0.012F, 255, 120 + t * 15, 30, ta);
          }
 
          Matrix4f db = camBillboard(matrices, cam, px, py, pz);
-         drawFaceQuad(buf, db, 0.55F, 0.1F, 255, 150, 40, (int)(200.0F * beam.alpha));
-         drawFaceQuad(buf, db, 0.1F, 0.4F, 255, 200, 90, (int)(160.0F * beam.alpha));
+         drawFaceQuad(buf, db, 0.85F, 0.16F, 255, 150, 40, (int)(230.0F * beam.alpha));
+         drawFaceQuad(buf, db, 0.16F, 0.6F, 255, 200, 90, (int)(190.0F * beam.alpha));
+         drawFaceQuad(buf, db, 1.1F, 0.05F, 120, 120, 130, (int)(140.0F * beam.alpha));
          float spin = (float)(System.currentTimeMillis() - beam.start) / 1000.0F * 30.0F;
-         drawVerticalPetals(buf, db, 0.0F, 0.32F, 0.0F, 0.015F, 0.5F, spin, 200, 200, 210, (int)(90.0F * beam.alpha), 2);
+         drawVerticalPetals(buf, db, 0.0F, 0.45F, 0.0F, 0.02F, 0.7F, spin, 210, 210, 220, (int)(120.0F * beam.alpha), 2);
       }
 
-      if (p > 0.45F) {
-         float q = (p - 0.45F) / 0.55F;
-         Matrix4f bill = camBillboard(matrices, cam, beam.x, beam.y + 0.9, beam.z);
-         drawFaceDisc(buf, bill, 0.4F + q * 2.2F, 255, 190, 90, (int)((1.0F - q) * 220.0F * beam.alpha));
-         drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, 1.4F * (1.0F - q * 0.5F), 0.5F, 0.0F, 255, 140, 40, (int)((1.0F - q) * 160.0F * beam.alpha), 6);
+      if (p > 0.5F) {
+         float q = (p - 0.5F) / 0.5F;
+         Matrix4f bill = camBillboard(matrices, cam, beam.x, beam.y + 1.0, beam.z);
+         drawFaceDisc(buf, bill, 0.6F + q * 3.0F, 255, 190, 90, (int)((1.0F - q) * 240.0F * beam.alpha));
+         drawVerticalPetals(buf, bill, 0.0F, 0.0F, 0.0F, 2.0F * (1.0F - q * 0.5F), 0.7F, 0.0F, 255, 140, 40, (int)((1.0F - q) * 200.0F * beam.alpha), 7);
          Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.05, beam.z);
-         float er = 0.4F + q * (2.4F + beam.radius * 1.6F);
-         int ea = (int)((1.0F - q) * 180.0F * beam.alpha);
-         drawRing(buf, ground, 0.0F, 0.05F, 0.0F, er, 0.1F + q * 0.15F, 255, 140, 40, ea);
-         drawRing(buf, ground, 0.0F, 0.06F, 0.0F, er * 0.7F, 0.08F, r, g, b, (int)(ea * 0.7F));
-         drawSoftDisc(buf, ground, 0.0F, 0.04F, 0.0F, er * 0.55F, 255, 160, 60, (int)(ea * 0.5F));
+         float er = 0.5F + q * (3.2F + beam.radius * 2.0F);
+         int ea = (int)((1.0F - q) * 210.0F * beam.alpha);
+         drawRing(buf, ground, 0.0F, 0.05F, 0.0F, er, 0.16F + q * 0.2F, 255, 140, 40, ea);
+         drawRing(buf, ground, 0.0F, 0.06F, 0.0F, er * 0.7F, 0.12F, r, g, b, (int)(ea * 0.7F));
+         drawSoftDisc(buf, ground, 0.0F, 0.04F, 0.0F, er * 0.6F, 255, 160, 60, (int)(ea * 0.55F));
       }
    }
 
@@ -639,30 +650,31 @@ public class KillEffect extends Module implements ModulePreview {
 
       Matrix4f ground = groundMatrix(matrices, cam, beam.x, beam.y + 0.06, beam.z);
       float p = beam.progress;
-      drawSoftDisc(buf, ground, 0.0F, 0.05F, 0.0F, 0.5F + p * 0.4F, 255, 245, 220, (int)(beam.alpha * 140.0F * (1.0F - p * 0.5F)));
-      float rad = Math.max(0.35F, beam.radius * (1.5F - p * 0.9F));
-      drawRing(buf, ground, 0.0F, 0.08F, 0.0F, rad, 0.1F + p * 0.08F, 255, 230, 170, (int)(beam.alpha * (120.0F + p * 120.0F)));
-      drawRing(buf, ground, 0.0F, 0.07F, 0.0F, rad * 0.7F, 0.06F, r, g, b, (int)(beam.alpha * 90.0F));
+      drawSoftDisc(buf, ground, 0.0F, 0.05F, 0.0F, 0.7F + p * 0.5F, 255, 245, 220, (int)(beam.alpha * 190.0F * (1.0F - p * 0.5F)));
+      float rad = Math.max(0.4F, beam.radius * (1.7F - p * 1.0F));
+      drawRing(buf, ground, 0.0F, 0.08F, 0.0F, rad, 0.16F + p * 0.1F, 255, 230, 170, (int)(beam.alpha * (160.0F + p * 140.0F)));
+      drawRing(buf, ground, 0.0F, 0.07F, 0.0F, rad * 0.7F, 0.1F, r, g, b, (int)(beam.alpha * 130.0F));
+      drawRing(buf, ground, 0.0F, 0.09F, 0.0F, rad * 1.25F, 0.07F, 255, 200, 120, (int)(beam.alpha * 80.0F * (1.0F - p * 0.5F)));
 
       for (int arm = 0; arm < 3; arm++) {
-         for (int s = 0; s <= 16; s++) {
-            float frac = ((float)s / 16.0F + p * 0.8F + (float)arm / 3.0F) % 1.0F;
+         for (int s = 0; s <= 18; s++) {
+            float frac = ((float)s / 18.0F + p * 0.8F + (float)arm / 3.0F) % 1.0F;
             float ang = frac * (float) (Math.PI * 3.0) + (float)arm * (float) (Math.PI * 2.0 / 3.0);
-            float rr = (0.3F + frac * 2.4F) * (1.0F - p * 0.2F);
-            int a = (int)(beam.alpha * (1.0F - frac) * 120.0F);
+            float rr = (0.35F + frac * 2.8F) * (1.0F - p * 0.2F);
+            int a = (int)(beam.alpha * (1.0F - frac) * 170.0F);
             if (a <= 2) {
                continue;
             }
 
-            drawSoftDisc(buf, ground, class_3532.method_15362((double)ang) * rr, 0.06F + frac * 0.55F, class_3532.method_15374((double)ang) * rr, 0.07F * (1.0F - frac * 0.5F) + 0.02F, 255, 220, 160, a);
+            drawSoftDisc(buf, ground, class_3532.method_15362((double)ang) * rr, 0.06F + frac * 0.6F, class_3532.method_15374((double)ang) * rr, 0.1F * (1.0F - frac * 0.5F) + 0.03F, 255, 220, 160, a);
          }
       }
 
-      for (int i = 0; i < 14; i++) {
+      for (int i = 0; i < 20; i++) {
          float life = (p * 1.6F + hash01(beam.start, i, 60)) % 1.0F;
          float ang = life * 5.0F + (float)i;
-         float rr = beam.radius * 2.0F * (1.0F - life) + 0.2F;
-         int a = (int)((1.0F - life) * 140.0F * beam.alpha);
+         float rr = beam.radius * 2.2F * (1.0F - life) + 0.25F;
+         int a = (int)((1.0F - life) * 180.0F * beam.alpha);
          if (a <= 2) {
             continue;
          }
@@ -671,9 +683,9 @@ public class KillEffect extends Module implements ModulePreview {
             buf,
             ground,
             class_3532.method_15362((double)ang) * rr,
-            0.4F + hash01(beam.start, i, 61) * 1.4F,
+            0.4F + hash01(beam.start, i, 61) * 1.6F,
             class_3532.method_15374((double)ang) * rr,
-            0.04F + life * 0.05F,
+            0.05F + life * 0.07F,
             255,
             235,
             200,

@@ -50,6 +50,7 @@ public class ScriptEditorScreen extends class_437 {
    private int activeTab;
    private final Deque<ScriptEditorScreen.ClosedDoc> closedDocs = new ArrayDeque<>();
    private final List<ScriptEditorScreen.Hit> hits = new ArrayList<>();
+   private final AiAgentPanel aiPanel = new AiAgentPanel();
    private int scrollLine;
    private boolean selecting;
    private boolean dragging;
@@ -457,6 +458,9 @@ public class ScriptEditorScreen extends class_437 {
    public boolean method_25402(class_11909 click, boolean doubled) {
       float mx = (float)click.comp_4798();
       float my = (float)click.comp_4799();
+      if (this.aiPanel.mouseClicked(mx, my, click.method_74245(), 1.0F)) {
+         return true;
+      }
       if (click.method_74245() == 0) {
          for (int hi = this.hits.size() - 1; hi >= 0; hi--) {
             ScriptEditorScreen.Hit hit = this.hits.get(hi);
@@ -505,6 +509,9 @@ public class ScriptEditorScreen extends class_437 {
    public boolean method_25403(class_11909 click, double deltaX, double deltaY) {
       float mx = (float)click.comp_4798();
       float my = (float)click.comp_4799();
+      if (this.aiPanel.mouseDragged(mx, my, 1.0F, this.field_22789, this.field_22790)) {
+         return true;
+      }
       if (this.resizing) {
          int maxW = this.field_22789 - this.winX - 8;
          int maxH = this.field_22790 - this.winY - 8;
@@ -534,6 +541,7 @@ public class ScriptEditorScreen extends class_437 {
 
    @Override
    public boolean method_25406(class_11909 click) {
+      this.aiPanel.mouseReleased();
       this.selecting = false;
       this.dragging = false;
       this.resizing = false;
@@ -542,6 +550,9 @@ public class ScriptEditorScreen extends class_437 {
 
    @Override
    public boolean method_25401(double mouseXRaw, double mouseYRaw, double horizontalAmount, double verticalAmount) {
+      if (this.aiPanel.mouseScrolled((float)mouseXRaw, (float)mouseYRaw, verticalAmount, 1.0F)) {
+         return true;
+      }
       if (mouseXRaw >= this.winX && mouseXRaw <= this.winX + this.winW && mouseYRaw >= this.editorY() && mouseYRaw <= this.editorY() + this.editorH()) {
          this.scrollLine -= (int)Math.signum(verticalAmount) * 3;
          ScriptEditorScreen.Tab t = this.tab();
@@ -554,6 +565,9 @@ public class ScriptEditorScreen extends class_437 {
 
    @Override
    public boolean method_25404(class_11908 input) {
+      if (this.aiPanel.keyPressed(input)) {
+         return true;
+      }
       int key = input.comp_4795();
       boolean ctrl = this.ctrlDown();
       if (key == 256) {
@@ -628,6 +642,9 @@ public class ScriptEditorScreen extends class_437 {
 
    @Override
    public boolean method_25400(class_11905 input) {
+      if (this.aiPanel.charTyped(input)) {
+         return true;
+      }
       if (input.method_74227()) {
          String text = input.method_74226();
          if (text != null && !text.isEmpty()) {
@@ -681,9 +698,10 @@ public class ScriptEditorScreen extends class_437 {
          {"Check", "check"},
          {"Undo", "undo"},
          {"Dir", "dir"},
-         {"Close", "close"}
+         {"Close", "close"},
+         {"AI Agent", "ai"}
       };
-      boolean[] enabled = {true, true, true, !this.closedDocs.isEmpty(), true, this.tabs.size() > 1};
+      boolean[] enabled = {true, true, true, !this.closedDocs.isEmpty(), true, this.tabs.size() > 1, true};
       int n = specs.length;
       int gap = 6;
       float totalText = 0.0F;
@@ -703,6 +721,7 @@ public class ScriptEditorScreen extends class_437 {
             case "check" -> this::checkActive;
             case "undo" -> this::undoClosed;
             case "dir" -> this::openFolder;
+            case "ai" -> () -> this.aiPanel.toggle(this.winX + this.winW - 220.0F, this.winY + TITLE_H + TAB_H + TOOL_H + 4.0F, 200.0F, 1.0F, this.field_22789);
             default -> () -> this.closeTab(this.activeTab);
          };
          this.button(x, by, w, TOOL_H - 8, specs[i][0], enabled[i], action);
@@ -864,6 +883,7 @@ public class ScriptEditorScreen extends class_437 {
          RenderUtil.Render2D.rect(this.winX + this.winW - 8 - g * 4, this.winY + this.winH - 6 - g * 4, 3.0F, 3.0F, ColorUtil.replAlpha(accent, gripHov ? 0.9F : 0.4F), 1.0F);
       }
 
+      this.aiPanel.render(1.0F, 1.0F, mouseX, mouseY, Fonts.sf_medium, Fonts.sf_regular);
       super.method_25394(context, mouseX, mouseY, delta);
    }
 
