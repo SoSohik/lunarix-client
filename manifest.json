@@ -5,9 +5,9 @@
     "files": [
         {
             "path": "mods/Lunarix-Client-v1.2.1.jar",
-            "size": 144655627,
-            "sha1": "b248706198d15a077c842b56fb40e710c177772a",
-            "url": "https://github.com/SoSohik/lunarix-client/releases/download/v2.0/Lunarix-Client-v1.2.1.jar"
+            "size": 144656432,
+            "sha1": "be74a9b1326d5870166f068c55c9be5a0250df88",
+            "url": "https://github.com/SoSohik/lunarix-client/releases/download/v2.2/Lunarix-Client-v1.2.1.jar"
         },
         {
             "path": "mods/fabric-api-0.141.6-1.21.11.jar",
