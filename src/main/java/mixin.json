@@ -67,7 +67,6 @@
     "DisconnectedScreenAccessor",
     "ScreenRenderMixin",
     "ItemReplacerMixin",
-    "SpinBotMixin",
     "HotbarAnimatorMixin",
     "ChatAnimatorMixin"
   ],

@@ -14,7 +14,6 @@ import net.minecraft.class_583;
 import net.minecraft.class_922;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,7 +23,6 @@ import ru.mentions.Client;
 import ru.mentions.module.impl.pasted.ShowInvisibleSystem;
 import ru.mentions.module.impl.render.HitColor;
 import ru.mentions.module.impl.render.Poprygunchik;
-import ru.mentions.module.impl.render.SpinBot;
 import ru.mentions.utils.render.HitColorFades;
 import ru.mentions.window.DualWindowService;
 
@@ -37,9 +35,6 @@ public abstract class LivingEntityRendererScaleMixin {
    @Shadow
    protected abstract class_1921 method_24302(class_10042 state, boolean showBody, boolean translucent, boolean showOutline);
 
-   @Unique
-   private static class_10042 spinBot$localPlayerState;
-
    @Inject(
       method = {"method_4054"},
       at = {@At("HEAD")},
@@ -51,9 +46,6 @@ public abstract class LivingEntityRendererScaleMixin {
          if (module != null) {
             module.applySquash(state, matrices);
          }
-         if (SpinBot.isSpinActive() && state == spinBot$localPlayerState) {
-            matrices.method_22907(net.minecraft.class_7833.field_40716.rotationDegrees(SpinBot.getSpinYaw()));
-         }
       }
    }
 
@@ -63,13 +55,6 @@ public abstract class LivingEntityRendererScaleMixin {
       require = 0
    )
    private void showInvis$updateRenderState(class_1309 entity, class_10042 state, float tickDelta, CallbackInfo ci) {
-      net.minecraft.class_310 mc = net.minecraft.class_310.method_1551();
-      if (mc != null && entity == mc.field_1724 && !mc.field_1690.method_31044().method_31034()) {
-         spinBot$localPlayerState = state;
-      } else if (spinBot$localPlayerState == state) {
-         spinBot$localPlayerState = null;
-      }
-
       HitColor hitColor = HitColor.get();
       if (hitColor != null && hitColor.isEnabled()) {
          float fade = hitColor.getFade(entity);
