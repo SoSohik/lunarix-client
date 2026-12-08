@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.mentions.module.impl.render.NameTag;
 import ru.mentions.module.impl.render.SpinBot;
 import ru.mentions.utils.render.ChinaHatFeatureRenderer;
+import ru.mentions.window.DualWindowService;
 
 @Environment(EnvType.CLIENT)
 @Mixin({class_1007.class})
@@ -42,7 +43,13 @@ public class MixinPlayerEntityRenderer {
       }
 
       net.minecraft.class_310 mc = net.minecraft.class_310.method_1551();
-      if (SpinBot.isSpinActive() && mc.field_1724 != null && player == mc.field_1724 && !mc.field_1690.method_31044().method_31034()) {
+      // Only change the local third-person model state, never entity/camera yaw.
+      // Vanilla applies 180 - bodyRot; an additional +spin matrix rotation cancels it.
+      if (!DualWindowService.isCleanPass()
+         && SpinBot.isSpinActive()
+         && mc.field_1724 != null
+         && player == mc.field_1724
+         && !mc.field_1690.method_31044().method_31034()) {
          float spin = SpinBot.getSpinYaw();
          state.field_53446 = spin;
          state.field_53447 = 0.0F;
