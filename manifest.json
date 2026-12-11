@@ -29,11 +29,11 @@
     }
   ],
   "launcher": {
-    "version": "2.3.3",
-    "url": "https://github.com/SoSohik/lunarix-client/releases/download/v2.3.3/Lunarix.Launcher.exe",
-    "size": 17041920,
-    "sha1": "fe2b02a75f056a90b49243d589f8c90f71ebb9d8",
+    "version": "2.3.4",
+    "url": "https://github.com/SoSohik/lunarix-client/releases/download/v2.3.4/Lunarix.Launcher.exe",
+    "size": 17100800,
+    "sha1": "0a58f83fb9a855e98a7029b9ce202b6c1913305c",
     "filename": "Lunarix Launcher.exe",
-    "sha256": "52f5f91b37077455da4209fe84b73b8973a8abcf53c41b0087862150bf4699e4"
+    "sha256": "7a077ed269cdd0afab93d9bfb62db9e55fdfe88745c859043e61039424317a31"
   }
 }
