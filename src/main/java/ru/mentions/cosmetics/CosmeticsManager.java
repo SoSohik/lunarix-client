@@ -295,6 +295,7 @@ public final class CosmeticsManager {
             try (Writer writer = new OutputStreamWriter(Files.newOutputStream(path), StandardCharsets.UTF_8)) {
                writer.write(root.toString());
             }
+            ru.mentions.net.LunarixNet.pushLoadout();
          } catch (Exception var8) {
          }
       }

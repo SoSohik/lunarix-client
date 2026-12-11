@@ -314,6 +314,48 @@ public final class LunarixNet {
       } catch (Throwable ignored) {}
    }
 
+   /** Saves the worn cosmetics to this player's own cloud_configs row (COSMETICS_<NICK>), shared with the site and launcher. */
+   public static void pushLoadout() {
+      scheduler.submit(() -> {
+         try {
+            String name = getMyUsername();
+            if (!name.matches("[A-Za-z0-9_]{2,32}") || "Player".equals(name)) return;
+
+            CosmeticsManager mgr = CosmeticsManager.get();
+            JsonObject content = new JsonObject();
+            for (CosmeticType type : CosmeticType.values()) {
+               CosmeticEntry w = mgr.worn(type);
+               if (w != null) content.addProperty(type.name(), w.index);
+            }
+            content.addProperty("updated_at", System.currentTimeMillis() / 1000L);
+
+            JsonObject payload = new JsonObject();
+            payload.addProperty("id", "COSMETICS_" + name.toUpperCase(Locale.ROOT));
+            payload.addProperty("name", "cosmetic_loadout");
+            payload.addProperty("author", name);
+            payload.addProperty("description", "cosmetic_loadout");
+            payload.add("content", content);
+            payload.addProperty("downloads", 0);
+
+            byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
+            URL url = URI.create(SUPABASE_URL + "/rest/v1/cloud_configs").toURL();
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(6000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("apikey", SUPABASE_KEY);
+            conn.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setRequestProperty("Prefer", "resolution=merge-duplicates");
+            try (OutputStream os = conn.getOutputStream()) {
+               os.write(body);
+            }
+            conn.getResponseCode();
+         } catch (Throwable ignored) {}
+      });
+   }
+
    private static void pollSupabasePresence() {
       try {
          URL url = URI.create(SUPABASE_URL + "/rest/v1/cloud_configs?name=eq.player_status&select=*").toURL();
