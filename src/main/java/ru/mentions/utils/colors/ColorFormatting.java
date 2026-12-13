@@ -91,8 +91,9 @@ public final class ColorFormatting {
       if (text == null || index < 0 || index >= text.length() - 1) {
          return null;
       } else if (text.charAt(index) == '$' && text.charAt(index + 1) == '{') {
-         Matcher matcher = PATTERN.matcher(text);
-         if (!matcher.find(index) || matcher.start() != index) {
+         // lookingAt() on a region anchors at `index`; find(index) would scan the whole tail when there is no tag here.
+         Matcher matcher = PATTERN.matcher(text).region(index, text.length());
+         if (!matcher.lookingAt()) {
             return null;
          } else if (matcher.group().equalsIgnoreCase(reset())) {
             return new ColorFormatting.ColorTag(defaultColor, matcher.end() - index);

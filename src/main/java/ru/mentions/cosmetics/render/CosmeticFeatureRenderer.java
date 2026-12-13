@@ -23,6 +23,8 @@ import ru.mentions.module.impl.render.Wings;
 public class CosmeticFeatureRenderer extends class_3887<class_10055, class_591> {
    private static final int FULL_BRIGHT = 15728880;
    private static final Quaternionf ROLL_180 = new Quaternionf().rotationZ((float) Math.PI);
+   private static final Quaternionf ROTATION_SCRATCH = new Quaternionf();
+   private static final CosmeticType[] TYPES = CosmeticType.values();
    private static final CosmeticAnimator ANIMATOR = new CosmeticAnimator();
 
    public CosmeticFeatureRenderer(class_3883<class_10055, class_591> context) {
@@ -57,14 +59,16 @@ public class CosmeticFeatureRenderer extends class_3887<class_10055, class_591> 
                   }
                }
 
-               for (CosmeticType type : CosmeticType.values()) {
+               java.util.Map<CosmeticType, CosmeticEntry> shared = isSelf ? null : ru.mentions.net.LunarixNet.getPlayerCosmetics(otherPlayerName);
+
+               for (CosmeticType type : TYPES) {
                   if (!wingsModuleActive || type != CosmeticType.WINGS) {
                      CosmeticEntry cosmeticEntry = null;
                      if (isSelf) {
                         cosmeticEntry = manager.worn(type);
                      } else {
                         // Check if we have shared cosmetics for this player
-                        cosmeticEntry = ru.mentions.net.LunarixNet.getPlayerCosmetic(otherPlayerName, type);
+                        cosmeticEntry = shared != null ? shared.get(type) : null;
                         // If no specific cosmetic received from network, fallback to our worn only if audience allows all
                         if (cosmeticEntry == null && module.audience.is("Всем игрокам")) {
                            cosmeticEntry = manager.worn(type);
@@ -138,7 +142,7 @@ public class CosmeticFeatureRenderer extends class_3887<class_10055, class_591> 
       local.method_22907(ROLL_180);
       local.method_46416(cosmetic.offsetX, cosmetic.offsetY, cosmetic.offsetZ);
       local.method_22907(
-         new Quaternionf()
+         ROTATION_SCRATCH
             .rotationZYX(
                (float)Math.toRadians((double)cosmetic.roll), (float)Math.toRadians((double)cosmetic.yaw), (float)Math.toRadians((double)cosmetic.pitch)
             )

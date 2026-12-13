@@ -12,7 +12,23 @@ public final class Draw {
    private static final float GLASS_DISTORTION = 125.0F;
    private static final float GLASS_WAVE_SIZE = 75.0F;
 
+   // Scratch arrays reused across calls: all Draw entry points run on the render thread and every
+   // pipeline copies the values into its uniform buffer before returning, so no reference escapes.
+   private static final float[] RADII = new float[4];
+   private static final int[] COLORS9 = new int[9];
+   private static final int[] COLORS8 = new int[8];
+   private static final int[] COLORS4 = new int[4];
+   private static final float[] THICKNESSES8 = new float[8];
+
    private Draw() {
+   }
+
+   private static float[] radii(float topLeft, float topRight, float bottomRight, float bottomLeft) {
+      RADII[0] = topLeft;
+      RADII[1] = topRight;
+      RADII[2] = bottomRight;
+      RADII[3] = bottomLeft;
+      return RADII;
    }
 
    private static Render2D r2d() {
@@ -34,7 +50,7 @@ public final class Draw {
    public static void blur(
       float x, float y, float width, float height, float alpha, float topLeft, float topRight, float bottomRight, float bottomLeft, int tintColor
    ) {
-      float[] radii = new float[]{topLeft, topRight, bottomRight, bottomLeft};
+      float[] radii = radii(topLeft, topRight, bottomRight, bottomLeft);
       BlurPipeline pipeline = r2d().getBlurPipeline();
       if (ThemeColor.getDistortion()) {
          pipeline.drawGlassBlur(x, y, width, height, alpha, radii, tintColor, 125.0F, 75.0F, 0.0F, 0.0F);
@@ -46,7 +62,7 @@ public final class Draw {
    public static void glass(
       float x, float y, float width, float height, float alpha, float topLeft, float topRight, float bottomRight, float bottomLeft, int tintColor
    ) {
-      float[] radii = new float[]{topLeft, topRight, bottomRight, bottomLeft};
+      float[] radii = radii(topLeft, topRight, bottomRight, bottomLeft);
       r2d().getBlurPipeline().drawGlassBlur(x, y, width, height, alpha, radii, tintColor, 125.0F, 75.0F, 0.0F, 0.0F);
    }
 
@@ -59,8 +75,9 @@ public final class Draw {
    }
 
    public static void rect(float x, float y, float width, float height, int color, float topLeft, float topRight, float bottomRight, float bottomLeft) {
-      int[] colors = ColorUtil.solid(color);
-      float[] radii = new float[]{topLeft, topRight, bottomRight, bottomLeft};
+      java.util.Arrays.fill(COLORS9, color);
+      int[] colors = COLORS9;
+      float[] radii = radii(topLeft, topRight, bottomRight, bottomLeft);
       r2d().getRectPipeline().drawRect(x, y, width, height, colors, radii);
    }
 
@@ -71,7 +88,7 @@ public final class Draw {
    public static void gradientRect(
       float x, float y, float width, float height, int[] colors, float topLeft, float topRight, float bottomRight, float bottomLeft
    ) {
-      float[] radii = new float[]{topLeft, topRight, bottomRight, bottomLeft};
+      float[] radii = radii(topLeft, topRight, bottomRight, bottomLeft);
       r2d().getRectPipeline().drawRect(x, y, width, height, colors, radii);
    }
 
@@ -97,7 +114,7 @@ public final class Draw {
       float strength,
       float softness
    ) {
-      float[] radii = new float[]{topLeft, topRight, bottomRight, bottomLeft};
+      float[] radii = radii(topLeft, topRight, bottomRight, bottomLeft);
       r2d().getRectPipeline().drawGlow(x, y, width, height, color, radii, glowSize, strength, softness);
    }
 
@@ -112,9 +129,11 @@ public final class Draw {
    public static void outline(
       float x, float y, float width, float height, float thickness, int color, float topLeft, float topRight, float bottomRight, float bottomLeft
    ) {
-      int[] colors = ColorUtil.solid8(color);
-      float[] thicknesses = new float[]{thickness, thickness, thickness, thickness, thickness, thickness, thickness, thickness};
-      float[] radii = new float[]{topLeft, topRight, bottomRight, bottomLeft};
+      java.util.Arrays.fill(COLORS8, color);
+      int[] colors = COLORS8;
+      java.util.Arrays.fill(THICKNESSES8, thickness);
+      float[] thicknesses = THICKNESSES8;
+      float[] radii = radii(topLeft, topRight, bottomRight, bottomLeft);
       r2d().getOutlinePipeline().drawOutline(x, y, width, height, colors, thicknesses, radii, 1.0F);
    }
 
@@ -157,7 +176,7 @@ public final class Draw {
          thickness * 0.84F,
          thickness + hot * 0.24F
       };
-      float[] radii = new float[]{topLeft, topRight, bottomRight, bottomLeft};
+      float[] radii = radii(topLeft, topRight, bottomRight, bottomLeft);
       r2d().getOutlinePipeline().drawOutline(x, y, width, height, colors, thicknesses, radii, 1.35F);
    }
 
@@ -176,8 +195,12 @@ public final class Draw {
    public static void texture(
       class_2960 id, float x, float y, float width, float height, float u0, float v0, float u1, float v1, int color, float smoothness, float radius
    ) {
-      int[] colors = new int[]{color, color, color, color};
-      float[] radii = new float[]{radius, radius, radius, radius};
+      COLORS4[0] = color;
+      COLORS4[1] = color;
+      COLORS4[2] = color;
+      COLORS4[3] = color;
+      int[] colors = COLORS4;
+      float[] radii = radii(radius, radius, radius, radius);
       r2d().getTexturePipeline().drawTexture(id, x, y, width, height, u0, v0, u1, v1, colors, radii, smoothness);
    }
 }

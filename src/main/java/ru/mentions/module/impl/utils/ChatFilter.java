@@ -90,12 +90,15 @@ public class ChatFilter extends Module {
       }
    }
 
+   private static final Pattern BRACKET_NAME_PATTERN = Pattern.compile("<([^>\\s]+)>");
+   private static final Pattern PLAIN_NAME_PATTERN = Pattern.compile("^([A-Za-z0-9_]{3,16})");
+
    private static String extractName(String raw) {
-      Matcher m = Pattern.compile("<([^>\\s]+)>").matcher(raw);
+      Matcher m = BRACKET_NAME_PATTERN.matcher(raw);
       if (m.find()) {
          return m.group(1);
       } else {
-         m = Pattern.compile("^([A-Za-z0-9_]{3,16})").matcher(raw);
+         m = PLAIN_NAME_PATTERN.matcher(raw);
          return m.find() ? m.group(1) : null;
       }
    }
