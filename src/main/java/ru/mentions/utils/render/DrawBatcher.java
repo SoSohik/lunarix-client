@@ -21,6 +21,7 @@ public final class DrawBatcher {
    private static final Vector3f MODEL_OFFSET = new Vector3f(0.0F, 0.0F, 0.0F);
    private static final Matrix4f TEXTURE_MATRIX = new Matrix4f();
    private static final ArrayList<DrawBatcher.Batched> active = new ArrayList<>(8);
+   private static final Comparator<DrawBatcher.Batched> BY_LAYER = Comparator.comparingInt(DrawBatcher.Batched::batchLayer);
    private static boolean enabled = false;
 
    private DrawBatcher() {
@@ -50,7 +51,7 @@ public final class DrawBatcher {
       if (!active.isEmpty()) {
          DrawBatcher.Batched[] pending = active.toArray(new DrawBatcher.Batched[0]);
          active.clear();
-         Arrays.sort(pending, Comparator.comparingInt(DrawBatcher.Batched::batchLayer));
+         Arrays.sort(pending, BY_LAYER);
          class_310 client = class_310.method_1551();
          if (client != null && client.method_1522() != null) {
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();

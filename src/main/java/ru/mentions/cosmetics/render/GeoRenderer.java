@@ -14,6 +14,8 @@ import ru.mentions.cosmetics.geo.GeoQuad;
 public final class GeoRenderer {
    private static final Vector3f POSITION = new Vector3f();
    private static final Vector3f NORMAL = new Vector3f();
+   // Scratch matrix: PoseStack.multiply() copies it, so one instance serves every bone/cube (render thread only).
+   private static final Matrix4f SCRATCH = new Matrix4f();
 
    private GeoRenderer() {
    }
@@ -39,7 +41,7 @@ public final class GeoRenderer {
          stack.method_22903();
 
          try {
-            stack.method_34425(GeoTransforms.bone(new Matrix4f(), bone));
+            stack.method_34425(GeoTransforms.bone(SCRATCH.identity(), bone));
 
             for (GeoCube cube : bone.cubes) {
                cube(cube, stack, consumer, light, tint, cosmetic, now);
@@ -58,7 +60,7 @@ public final class GeoRenderer {
       stack.method_22903();
 
       try {
-         stack.method_34425(GeoTransforms.cube(new Matrix4f(), cube));
+         stack.method_34425(GeoTransforms.cube(SCRATCH.identity(), cube));
          class_4665 current = stack.method_23760();
          Matrix4f matrix = current.method_23761();
 

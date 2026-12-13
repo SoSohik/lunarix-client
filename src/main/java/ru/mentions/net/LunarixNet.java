@@ -257,6 +257,11 @@ public final class LunarixNet {
       return map != null ? map.get(type) : null;
    }
 
+   /** Per-player lookup done once per frame by the renderer instead of one lowercase+hash per cosmetic type. */
+   public static Map<CosmeticType, CosmeticEntry> getPlayerCosmetics(String playerName) {
+      return playerName == null ? null : playerCosmetics.get(playerName.toLowerCase(Locale.ROOT));
+   }
+
    public static boolean hasPlayerCosmetics(String playerName) {
       if (playerName == null) return false;
       return playerCosmetics.containsKey(playerName.toLowerCase(Locale.ROOT));

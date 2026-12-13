@@ -933,6 +933,13 @@ public class FontPipeline implements DrawBatcher.Batched {
    }
 
    private FontPipeline.ColorAdvance tryParseColorCode(String text, int index, int defaultColor, int currentColor) {
+      // Hot path: runs once per glyph. Only '$', '§' and '&' can start a colour code; every other
+      // character returns a shared "no match" (callers read color() only when matched()).
+      char first = text.charAt(index);
+      if (first != '$' && first != 167 && first != '&') {
+         return NO_COLOR_CODE;
+      }
+
       ColorFormatting.ColorTag tag = ColorFormatting.parseTag(text, index, defaultColor);
       if (tag != null) {
          return new FontPipeline.ColorAdvance(tag.length(), tag.color(), true);
@@ -1048,6 +1055,8 @@ public class FontPipeline implements DrawBatcher.Batched {
       SMALL_CAPS_MAP.put(7458, 122);
       LIGHTNING_CP = "⚡".codePointAt(0);
    }
+
+   private static final FontPipeline.ColorAdvance NO_COLOR_CODE = new FontPipeline.ColorAdvance(0, 0, false);
 
    @Environment(EnvType.CLIENT)
    private static record ColorAdvance(int skip, int color, boolean matched) {

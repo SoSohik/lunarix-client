@@ -74,6 +74,8 @@ public class ShaderSkyRenderer {
    private static final Vector4f COLOR_MODULATOR = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
    private static final Vector3f MODEL_OFFSET = new Vector3f(0.0F, 0.0F, 0.0F);
    private static final Matrix4f TEXTURE_MATRIX = new Matrix4f();
+   // Scratch copy of the model-view matrix (render thread only; DynamicUniforms copies it on write).
+   private static final Matrix4f SKY_VIEW = new Matrix4f();
    private static final int BUFFER_SIZE = 144;
    private static ShaderSkyRenderer instance;
    private final class_310 client;
@@ -177,14 +179,14 @@ public class ShaderSkyRenderer {
       float intensity = 1.0F;
       float stars = 0.85F;
       float vanillaSky = 0.0F;
-      Color color1;
-      Color color2;
-      Color accentColor;
+      int color1;
+      int color2;
+      int accentColor;
       if (csModule != null && csModule.isEnabled()) {
          alpha = csModule.vanillaSky.getValue() ? 0.78F : 1.0F;
-         color1 = new Color(csModule.getResolvedColor1(), true);
-         color2 = new Color(csModule.getResolvedColor2(), true);
-         accentColor = new Color(csModule.getResolvedColor1() | 0xFF000000, true);
+         color1 = csModule.getResolvedColor1();
+         color2 = csModule.getResolvedColor2();
+         accentColor = csModule.getResolvedColor1() | 0xFF000000;
          modeName = csModule.mode.getValue();
          speed = csModule.speed.getValue();
          scale = csModule.scale.getValue();
@@ -194,9 +196,9 @@ public class ShaderSkyRenderer {
       } else if (ssModule != null && ssModule.isEnabled()) {
          WorldTweaks wt = WorldTweaks.get();
          alpha = getShaderAlpha(ssModule);
-         color1 = new Color(ShaderSky.geteColor1(), true);
-         color2 = new Color(ShaderSky.geteColor2(), true);
-         accentColor = new Color(ShaderSky.geteColor1() | 0xFF000000, true);
+         color1 = ShaderSky.geteColor1();
+         color2 = ShaderSky.geteColor2();
+         accentColor = ShaderSky.geteColor1() | 0xFF000000;
          if (wt != null && wt.isEnabled()) {
             modeName = wt.skyMode.getValue();
             speed = wt.skySpeed.getValue();
@@ -213,8 +215,8 @@ public class ShaderSkyRenderer {
             vanillaSky = ssModule.vanillaSky.getValue() ? 1.0F : 0.0F;
          }
       } else {
-         color1 = new Color(-11695873, true);
-         color2 = new Color(-2145032, true);
+         color1 = -11695873;
+         color2 = -2145032;
          accentColor = color1;
       }
 
@@ -294,7 +296,7 @@ public class ShaderSkyRenderer {
 
    private void drawSkybox(class_276 framebuffer) {
       CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-      Matrix4f skyView = new Matrix4f(RenderSystem.getModelViewMatrix());
+      Matrix4f skyView = SKY_VIEW.set(RenderSystem.getModelViewMatrix());
       skyView.m30(0.0F).m31(0.0F).m32(0.0F);
       GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().method_71106(skyView, COLOR_MODULATOR, MODEL_OFFSET, TEXTURE_MATRIX);
       if (!this.passLogged) {
@@ -339,11 +341,11 @@ public class ShaderSkyRenderer {
       buffer.putFloat(0.0F);
    }
 
-   private static void putColor(ByteBuffer buffer, Color color, float opacity) {
-      buffer.putFloat((float)color.getRed() / 255.0F);
-      buffer.putFloat((float)color.getGreen() / 255.0F);
-      buffer.putFloat((float)color.getBlue() / 255.0F);
-      buffer.putFloat((float)color.getAlpha() / 255.0F * opacity);
+   private static void putColor(ByteBuffer buffer, int argb, float opacity) {
+      buffer.putFloat((float)(argb >> 16 & 0xFF) / 255.0F);
+      buffer.putFloat((float)(argb >> 8 & 0xFF) / 255.0F);
+      buffer.putFloat((float)(argb & 0xFF) / 255.0F);
+      buffer.putFloat((float)(argb >>> 24) / 255.0F * opacity);
    }
 
    private static int getModeId(String mode) {
