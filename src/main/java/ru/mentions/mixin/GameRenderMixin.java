@@ -38,6 +38,7 @@ import ru.mentions.inventorypreset.InventoryPresetOverlay;
 import ru.mentions.module.impl.pasted.ZoomSystem;
 import ru.mentions.module.impl.render.AspectRatio;
 import ru.mentions.module.impl.render.ColorGrade;
+import ru.mentions.module.impl.render.FrameGen;
 import ru.mentions.module.impl.render.MotionBlur;
 import ru.mentions.module.impl.render.NoRender;
 import ru.mentions.screen.ClickGuiScreen;
@@ -73,6 +74,7 @@ public abstract class GameRenderMixin {
    private void onClose(CallbackInfo ci) {
       ColorGrade.closeRenderer();
       MotionBlur.closeRenderer();
+      FrameGen.closeRenderer();
       if (Client.get() != null && Client.get().render2D() != null) {
          Client.get().render2D().close();
       }

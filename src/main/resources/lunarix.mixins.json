@@ -12,6 +12,7 @@
     "KeyboardMixin",
     "MouseMixin",
     "GameRenderMixin",
+    "FrameGenWindowMixin",
     "ClientWorldMixin",
     "EntityRendererMixin",
     "LivingEntityRendererScaleMixin",

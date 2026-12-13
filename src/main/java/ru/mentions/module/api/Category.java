@@ -108,7 +108,7 @@ public enum Category {
    );
    private static final Set<String> RENDER_WORLD = Set.of(
       "Atmosphere", "AspectRatio", "ColorGrade", "FogBlur", "Gamma", "GlassBlock",
-      "Grybochki", "MotionBlur", "NoRender", "Prism", "ShaderSky", "WetWorld",
+      "FrameGen", "Grybochki", "MotionBlur", "NoRender", "Prism", "ShaderSky", "WetWorld",
       "WorldCubes", "WorldTweaks", "ChatAnimator", "HotbarAnimator", "ItemPhysics",
       "ItemReplacer", "Focus", "Globals", "KineticLyrics"
    );
