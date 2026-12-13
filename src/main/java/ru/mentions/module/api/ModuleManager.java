@@ -171,6 +171,7 @@ import ru.mentions.module.impl.misc.ProxyModule;
 import ru.mentions.module.impl.misc.StaffAlert;
 import ru.mentions.module.impl.render.ChatAnimator;
 import ru.mentions.module.impl.render.HotbarAnimator;
+import ru.mentions.module.impl.render.FrameGen;
 import ru.mentions.module.impl.render.MotionBlur;
 import ru.mentions.module.impl.render.SpinBot;
 import ru.mentions.module.impl.render.HitBubble;
@@ -368,6 +369,7 @@ public final class ModuleManager extends LinkedHashMap<Class<? extends Module>, 
          new ChatAnimator(),
          new HotbarAnimator(),
          new MotionBlur(),
+         new FrameGen(),
          new HitBubble(),
          new AutoPenisBuilder(),
          new DeathCoords(),
