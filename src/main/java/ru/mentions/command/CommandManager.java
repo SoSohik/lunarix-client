@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import ru.mentions.command.impl.BaseFinderCommand;
 import ru.mentions.command.impl.BindCommand;
 import ru.mentions.command.impl.BlockEspCommand;
 import ru.mentions.command.impl.CfgCommand;
@@ -40,6 +41,9 @@ public class CommandManager {
       GlobalsCommand globalsCmd = new GlobalsCommand();
       this.register(globalsCmd);
       this.commands.put("global", globalsCmd);
+      BaseFinderCommand baseFinderCmd = new BaseFinderCommand();
+      this.register(baseFinderCmd);
+      this.commands.put("bf", baseFinderCmd);
    }
 
    public void register(Command command) {
