@@ -48,6 +48,7 @@ public class FrameGenPipeline {
          .withVertexFormat(class_290.field_60033, class_5596.field_27379)
          .withUniform("FrameGenData", class_10789.field_60031)
          .withSampler("Sampler0")
+         .withSampler("Sampler1")
          .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
          .withDepthWrite(false)
          .withCull(false)
@@ -57,6 +58,10 @@ public class FrameGenPipeline {
    private GpuBuffer dummyVertexBuffer;
    private GpuTexture sceneTexture;
    private GpuTextureView sceneTextureView;
+   /** World-only snapshot (after world + hand, before HUD); used to keep the HUD static. */
+   private GpuTexture worldTexture;
+   private GpuTextureView worldTextureView;
+   private boolean useWorld;
    private ByteBuffer dataBuffer;
    private int width;
    private int height;
@@ -86,8 +91,29 @@ public class FrameGenPipeline {
       this.closeTexture();
       this.sceneTexture = RenderSystem.getDevice().createTexture(() -> "client:frame_gen_scene", 7, TextureFormat.RGBA8, w, h, 1, 1);
       this.sceneTextureView = RenderSystem.getDevice().createTextureView(this.sceneTexture);
+      this.worldTexture = RenderSystem.getDevice().createTexture(() -> "client:frame_gen_world", 7, TextureFormat.RGBA8, w, h, 1, 1);
+      this.worldTextureView = RenderSystem.getDevice().createTextureView(this.worldTexture);
+      this.useWorld = false;
       this.width = w;
       this.height = h;
+   }
+
+   /**
+    * Snapshots the world-only image (call at the end of renderWorld, before the HUD is drawn).
+    * Must be followed by {@link #capture} in the same frame; the size is shared with the scene texture.
+    */
+   public void captureWorld(class_276 target) {
+      this.ensureInitialized();
+      this.ensureTexture(target.field_1482, target.field_1481);
+      DrawBatcher.flushPending();
+      RenderSystem.getDevice()
+         .createCommandEncoder()
+         .copyTextureToTexture(target.method_30277(), this.worldTexture, 0, 0, 0, 0, 0, this.width, this.height);
+   }
+
+   /** Whether the next {@link #warp} should use the world snapshot + HUD mask. */
+   public void setUseWorld(boolean useWorld) {
+      this.useWorld = useWorld && this.worldTextureView != null;
    }
 
    /** Snapshots the target's colour attachment; call once per real frame. */
@@ -112,7 +138,8 @@ public class FrameGenPipeline {
       CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
       this.dataBuffer.clear();
       this.dataBuffer.putFloat(tanHalfFov).putFloat(aspect).putFloat(yawDiff).putFloat(negNewPitch);
-      this.dataBuffer.putFloat(oldPitch).putFloat(0.0F).putFloat(0.0F).putFloat(0.0F);
+      // b.y = 1 -> keep pixels that differ between final and world snapshot (HUD) static; b.z = diff threshold
+      this.dataBuffer.putFloat(oldPitch).putFloat(this.useWorld ? 1.0F : 0.0F).putFloat(3.0F / 255.0F).putFloat(0.0F);
       this.dataBuffer.flip();
       encoder.writeToBuffer(this.uniformBuffer.slice(), this.dataBuffer);
       GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
@@ -124,6 +151,7 @@ public class FrameGenPipeline {
          pass.setPipeline(PIPELINE);
          pass.setVertexBuffer(0, this.dummyVertexBuffer);
          pass.bindTexture("Sampler0", this.sceneTextureView, sampler);
+         pass.bindTexture("Sampler1", this.useWorld ? this.worldTextureView : this.sceneTextureView, sampler);
          RenderSystem.bindDefaultUniforms(pass);
          pass.setUniform("DynamicTransforms", dynamicTransforms);
          pass.setUniform("FrameGenData", this.uniformBuffer);
@@ -141,6 +169,18 @@ public class FrameGenPipeline {
          this.sceneTexture.close();
          this.sceneTexture = null;
       }
+
+      if (this.worldTextureView != null) {
+         this.worldTextureView.close();
+         this.worldTextureView = null;
+      }
+
+      if (this.worldTexture != null) {
+         this.worldTexture.close();
+         this.worldTexture = null;
+      }
+
+      this.useWorld = false;
 
       this.width = 0;
       this.height = 0;

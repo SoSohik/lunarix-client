@@ -88,6 +88,7 @@ public abstract class GameRenderMixin {
       if (!DualWindowService.isCleanPass()) {
          ColorGrade.renderScene();
          MotionBlur.renderScene();
+         FrameGen.onWorldRendered();
       }
    }
 

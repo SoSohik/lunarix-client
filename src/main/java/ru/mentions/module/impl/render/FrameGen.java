@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import ru.mentions.module.api.Category;
 import ru.mentions.module.api.Module;
 import ru.mentions.module.api.ModuleInfo;
+import ru.mentions.module.api.settings.impl.BooleanSetting;
 import ru.mentions.module.api.settings.impl.ModeSetting;
 import ru.mentions.utils.render.FrameGenPipeline;
 import ru.mentions.utils.render.IrisCompat;
@@ -42,12 +43,15 @@ public class FrameGen extends Module {
    private static FrameGen instance;
    private static boolean generating;
    private static boolean captured;
+   private static boolean worldCaptured;
    private static float capturedYaw;
    private static float capturedPitch;
    private static long lastLoopEndNanos;
    private static long realFrameNanos;
 
    public final ModeSetting mode = new ModeSetting(this, "Режим", "2x", "3x", "4x", "5x", "6x");
+   /** Keep the HUD/crosshair in place: only pixels identical to the world-only snapshot are rotated. */
+   public final BooleanSetting staticHud = new BooleanSetting(this, "Статичний HUD", true);
    private final FrameGenPipeline pipeline = new FrameGenPipeline();
 
    public FrameGen() {
@@ -85,6 +89,27 @@ public class FrameGen extends Module {
          && !IrisCompat.shadersActive();
    }
 
+   /** Hook: end of {@code GameRenderer.renderWorld} (world + hand drawn, HUD not yet). */
+   public static void onWorldRendered() {
+      worldCaptured = false;
+      FrameGen self = instance;
+      if (self == null || generating || !self.isEnabled() || !self.staticHud.getValue()) {
+         return;
+      }
+
+      class_310 mc = class_310.method_1551();
+      if (!canGenerate(mc)) {
+         return;
+      }
+
+      try {
+         self.pipeline.captureWorld(mc.method_1522());
+         worldCaptured = true;
+      } catch (Throwable t) {
+         self.failSafe(t);
+      }
+   }
+
    /** Hook: start of {@code Window.updateDisplay}, before the real frame is shown. */
    public static void onBeforePresent() {
       FrameGen self = instance;
@@ -99,6 +124,8 @@ public class FrameGen extends Module {
       }
 
       captured = false;
+      boolean haveWorld = worldCaptured;
+      worldCaptured = false;
       if (!self.isEnabled()) {
          return;
       }
@@ -110,6 +137,7 @@ public class FrameGen extends Module {
 
       try {
          self.pipeline.capture(mc.method_1522());
+         self.pipeline.setUseWorld(haveWorld && self.staticHud.getValue());
          capturedYaw = mc.field_1724.method_36454();
          capturedPitch = mc.field_1724.method_36455();
          captured = true;
@@ -175,6 +203,7 @@ public class FrameGen extends Module {
    private void failSafe(Throwable t) {
       LOG.error("Frame Generation failed; disabling the module", t);
       captured = false;
+      worldCaptured = false;
       this.pipeline.close();
       this.setEnabled(false, false);
    }
@@ -182,6 +211,7 @@ public class FrameGen extends Module {
    @Override
    protected void onDisable() {
       captured = false;
+      worldCaptured = false;
       lastLoopEndNanos = 0L;
       realFrameNanos = 0L;
       this.pipeline.close();
