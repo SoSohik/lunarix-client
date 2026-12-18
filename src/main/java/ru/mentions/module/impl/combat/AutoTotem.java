@@ -11,8 +11,6 @@ import net.minecraft.class_1657;
 import net.minecraft.class_1713;
 import net.minecraft.class_1799;
 import net.minecraft.class_1802;
-import net.minecraft.class_1839;
-import net.minecraft.class_1844;
 import net.minecraft.class_2246;
 import net.minecraft.class_2338;
 import net.minecraft.class_243;
@@ -20,9 +18,6 @@ import net.minecraft.class_2663;
 import net.minecraft.class_2815;
 import net.minecraft.class_2960;
 import net.minecraft.class_7923;
-import net.minecraft.class_9334;
-import net.minecraft.class_1293;
-import net.minecraft.class_1294;
 import ru.mentions.Client;
 import ru.mentions.manager.event_impl.EventPacket;
 import ru.mentions.manager.event_impl.EventUpdate;
@@ -84,26 +79,10 @@ public class AutoTotem extends Module {
    public final SliderSetting healHp = new SliderSetting(this, "Количество дохила", 2.0F, 0.5F, 10.0F, 0.5F)
       .setVisible(() -> this.swapBack.getValue() && this.requireHeal.getValue());
 
-   public final BooleanSetting ignoreWhenUsing = new BooleanSetting(this, "Игнор при использовании", false);
-
    public final BooleanSetting preserveEnchanted = new BooleanSetting(this, "Сохранять зачарованные тотемы", true);
 
-   public final MultiBooleanSetting ignoreOnlyItems = new MultiBooleanSetting(
-      this,
-      "Только если:",
-      new BooleanSetting("GApple", false),
-      new BooleanSetting("Чарка", false),
-      new BooleanSetting("Зелье Исцеления", false)
-   ).setVisible(() -> this.ignoreWhenUsing.getValue());
-
-   public final MultiBooleanSetting ignoreExceptThreats = new MultiBooleanSetting(
-      this,
-      "За исключением",
-      new BooleanSetting("Падение", false),
-      new BooleanSetting("Кристаллы", false),
-      new BooleanSetting("Якорь", false),
-      new BooleanSetting("Булава", false)
-   ).setVisible(() -> this.ignoreWhenUsing.getValue());
+   // Автототем тепер ЗАВЖДИ спрацьовує, навіть під час використання іншого предмета і примусово
+   // перериває його використання (більше ніяких "ігнорувати" чи винятків немає).
 
    // Notifications
    public final BooleanSetting notif = new BooleanSetting(this, "Уведомление", true);
@@ -232,10 +211,6 @@ public class AutoTotem extends Module {
          this.inventoryActionDelayTicks--;
       }
 
-      if (this.shouldIgnoreWhileUsing()) {
-         return;
-      }
-
       AutoSwap autoSwap = AutoSwap.getInstance();
       if (autoSwap != null && autoSwap.isEnabled() && autoSwap.isBypassActive()) {
          return;
@@ -264,8 +239,10 @@ public class AutoTotem extends Module {
       boolean holdingTotem = offhand.method_7909() == class_1802.field_8288;
 
       if (needTotem) {
-         if (!this.ignoreWhenUsing.getValue() && this.isEating()) {
-            mc.field_1724.method_6104(mc.field_1724.method_6058());
+         // Завжди примусово перериваємо будь-яке використання предмета (їжа/питтся/лук/щит і т.д.) —
+         // без винятків, справжній stopUsingItem(), а не просто замах рукою.
+         if (mc.field_1724.method_6115()) {
+            mc.field_1724.method_6021();
          }
          this.equipTotem(offhand, holdingTotem);
          return;
@@ -368,80 +345,6 @@ public class AutoTotem extends Module {
       if (--this.pendingOffhandTicks <= 0) {
          this.expectedOffhand = class_1799.field_8037;
       }
-   }
-
-   private boolean shouldIgnoreWhileUsing() {
-      if (!this.ignoreWhenUsing.getValue()) {
-         return false;
-      }
-      if (!this.isUsingIgnoredItem()) {
-         return false;
-      }
-      return !this.hasExceptThreat();
-   }
-
-   private boolean isEating() {
-      if (mc.field_1724 == null || !mc.field_1724.method_6115()) {
-         return false;
-      }
-      class_1799 active = mc.field_1724.method_6030();
-      return !active.method_7960() && active.method_7976() == class_1839.field_8950;
-   }
-
-   private boolean isUsingIgnoredItem() {
-      if (mc.field_1724 == null || !mc.field_1724.method_6115()) {
-         return false;
-      }
-
-      boolean filterGApple = this.ignoreOnlyItems.getValue("gapple");
-      boolean filterEnchanted = this.ignoreOnlyItems.getValue("чарка");
-      boolean filterHealthPot = this.ignoreOnlyItems.getValue("зелье исцеления");
-
-      if (!filterGApple && !filterEnchanted && !filterHealthPot) {
-         return true;
-      }
-
-      class_1799 active = mc.field_1724.method_6030();
-      if (active.method_7960()) {
-         return false;
-      }
-      if (filterGApple && (active.method_31574(class_1802.field_8463) || active.method_31574(class_1802.field_8436))) {
-         return true;
-      }
-      if (filterEnchanted && active.method_31574(class_1802.field_8367)) {
-         return true;
-      }
-      return filterHealthPot && this.isHealingPotion(active);
-   }
-
-   private boolean isHealingPotion(class_1799 stack) {
-      if (!stack.method_31574(class_1802.field_8574)) {
-         return false;
-      }
-      class_1844 contents = (class_1844) stack.method_57381(class_9334.field_49651);
-      if (contents == null) {
-         return false;
-      }
-      for (class_1293 effect : contents.method_57397()) {
-         if (effect.method_5579().equals(class_1294.field_5915)) {
-            return true;
-         }
-      }
-      return false;
-   }
-
-   private boolean hasExceptThreat() {
-      if (mc.field_1724 == null) return false;
-      if (this.ignoreExceptThreats.getValue("кристаллы") && this.isNearExplosive(mc.field_1724)) {
-         return true;
-      }
-      if (this.ignoreExceptThreats.getValue("якорь") && this.isNearCobweb(mc.field_1724)) {
-         return true;
-      }
-      if (this.ignoreExceptThreats.getValue("падение") && this.isFallingFar(mc.field_1724)) {
-         return true;
-      }
-      return this.ignoreExceptThreats.getValue("булава") && this.isMaceThreat(mc.field_1724);
    }
 
    public float getEffectiveHealth(class_1657 player) {
@@ -597,20 +500,23 @@ public class AutoTotem extends Module {
       return name.contains("mace");
    }
 
+   // Якщо preserveEnchanted увімкнено — спочатку беремо НЕзачарований тотем, і лише якщо таких немає —
+   // беремо зачарований (зберігаємо зачаровані на потім).
    private int findTotemSlot() {
       if (mc.field_1724 == null) return -1;
-      int enchanted = -1;
+      int enchantedFallback = -1;
       for (int slot = 0; slot < 36; ++slot) {
          class_1799 stack = mc.field_1724.method_31548().method_5438(slot);
          if (stack.method_7909() != class_1802.field_8288) continue;
-         if (!this.preserveEnchanted.getValue() || !hasGlint(stack)) {
-            return slot;
+         boolean enchanted = hasGlint(stack);
+         if (!this.preserveEnchanted.getValue() || !enchanted) {
+            return slot; // незачарований (або preserveEnchanted вимкнено) — беремо одразу
          }
-         if (enchanted == -1) {
-            enchanted = slot;
+         if (enchantedFallback == -1) {
+            enchantedFallback = slot; // запам'ятаємо на випадок, якщо незачарованих більше немає
          }
       }
-      return enchanted;
+      return enchantedFallback;
    }
 
    private int findMatchingSlot(class_1799 target) {
@@ -651,7 +557,7 @@ public class AutoTotem extends Module {
    private void swapToOffhand(int containerSlot) {
       if (mc.field_1724 == null || mc.field_1761 == null) return;
 
-      // Якщо тотем у хотбарі (слоти 36..44) — миттєвий свап через F (без InventoryClick детекту!)
+      // Якщо тотем у хотбарі (слоти 36..44) — миттєвий своп через F (без InventoryClick детекту!)
       if (containerSlot >= 36 && containerSlot <= 44 && mc.field_1724.field_3944 != null) {
          int hotbarSlot = containerSlot - 36;
          int prevSlot = mc.field_1724.method_31548().method_67532();
