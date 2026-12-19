@@ -1,13 +1,13 @@
 {
-  "client_version": "2.0",
+  "client_version": "2.3",
   "minecraft_version": "1.21.11",
   "fabric_loader": "0.20.1",
   "files": [
     {
-      "path": "mods/Lunarix-Client-v1.2.1.jar",
-      "size": 141965454,
-      "sha1": "1c2c59b2239d1931c96916996ef634c85c586049",
-      "url": "https://github.com/SoSohik/lunarix-client/releases/download/v2.2.1/Lunarix-Client-v1.2.1.jar"
+      "path": "mods/Lunarix-Client-v1.3.0.jar",
+      "size": 0,
+      "sha1": "",
+      "url": "https://github.com/SoSohik/lunarix-client/releases/download/v1.3.0/Lunarix-Client-v1.3.0.jar"
     },
     {
       "path": "mods/fabric-api-0.141.6-1.21.11.jar",
@@ -17,15 +17,15 @@
     },
     {
       "path": "versions/Lunarix Client 1.21.11/Lunarix Client 1.21.11.json",
-      "size": 52132,
-      "sha1": "e99dae2ff66756770bb09d47e876bff49ca634fc",
-      "url": "https://github.com/SoSohik/lunarix-client/releases/download/v1.0.0/Lunarix Client 1.21.11.json"
+      "size": 0,
+      "sha1": "",
+      "url": "https://github.com/SoSohik/lunarix-client/releases/download/v2.3/Lunarix Client 1.21.11.json"
     },
     {
       "path": "versions/Lunarix Client 1.21.11/Lunarix Client 1.21.11.jar",
-      "size": 31152600,
-      "sha1": "ba2df812c2d12e0219c489c4cd9a5e1f0760f5bd",
-      "url": "https://github.com/SoSohik/lunarix-client/releases/download/v1.0.0/Lunarix Client 1.21.11.jar"
+      "size": 0,
+      "sha1": "",
+      "url": "https://github.com/SoSohik/lunarix-client/releases/download/v2.3/Lunarix Client 1.21.11.jar"
     }
   ],
   "launcher": {
