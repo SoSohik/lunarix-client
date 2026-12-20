@@ -1,0 +1,89 @@
+plugins {
+	id 'fabric-loom' version '1.14-SNAPSHOT'
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// PlayerAnimationLib (and the mochafloats runtime bundled inside it)
+	maven {
+		name = 'KosmX maven'
+		url = 'https://maven.kosmx.dev/'
+	}
+	mavenCentral()
+
+	// media-player-info is published on GitHub Packages and needs an authenticated
+	// GitHub token to resolve via Gradle. Uncomment and add your credentials if you
+	// want Gradle to fetch it automatically, otherwise drop the jar into 'libs/' and
+	// use a flatDir repo / files() dependency instead - see NOTES below.
+	// maven {
+	//     name = 'MediaPlayerInfo (GitHub Packages)'
+	//     url = 'https://maven.pkg.github.com/Redstonecrafter0/MediaPlayerInfo'
+	//     credentials {
+	//         username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+	//         password = project.findProperty('gpr.token') ?: System.getenv('GITHUB_TOKEN')
+	//     }
+	// }
+}
+
+// Your fabric.mod.json / mixin configs / accesswidener currently live under
+// src/main/java instead of src/main/resources. Rather than moving dozens of
+// files, we also treat src/main/java as a resources source so everything that
+// isn't a .java file (fabric.mod.json, lunarix.mixins.json, mixin.json,
+// client.accesswidener, assets/, META-INF/) still ends up in the built jar.
+sourceSets {
+	main {
+		resources {
+			srcDir 'src/main/java'
+			exclude '**/*.java'
+		}
+	}
+}
+
+loom {
+	accessWidenerPath = file('src/main/java/client.accesswidener')
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	// Bundled libraries matching your previous build's META-INF/jars.
+	// 'include' embeds them inside the mod jar, same as before.
+	include modImplementation("dev.kosmx.player-anim:player-animation-lib-fabric:${project.player_anim_version}")
+	include implementation("org.javassist:javassist:${project.javassist_version}")
+	include implementation("org.jetbrains.kotlin:kotlin-stdlib:${project.kotlin_version}")
+	include implementation("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:${project.kotlinx_serialization_version}")
+	include implementation("net.java.dev.jna:jna:${project.jna_version}")
+	include implementation("net.java.dev.jna:jna-platform:${project.jna_version}")
+
+	// media-player-info (dev.redstones.mediaplayerinfo:media-player-info:0.1.0-rc.1) -
+	// see the commented-out GitHub Packages repo above. Once you add credentials, add:
+	// include implementation("dev.redstones.mediaplayerinfo:media-player-info:0.1.0-rc.1")
+}
+
+processResources {
+	inputs.property 'version', project.version
+	filesMatching('fabric.mod.json') {
+		expand 'version': project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = 'UTF-8'
+	it.options.release = 21
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
